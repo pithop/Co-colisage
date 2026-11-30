@@ -345,44 +345,44 @@ export function TrackingPage({
 
   return (
     <div className="bv-expansion bv-tracking-page bg-[#F8FAFC] tabular-nums">
-      <header className="bv-page-heading rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-6">
+      <header className="bv-page-heading rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3.5 sm:p-6">
         <div>
           <span className="bv-eyebrow text-[#059669]">
-            <Package size={14} /> VOTRE ESPACE LOGISTIQUE &amp; SUIVI SATELLITE
+            <Package size={14} /> SUIVI &amp; SÉCURITÉ DES COLIS
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
             Chaque colis, suivi en direct.
           </h1>
-          <p>
+          <p className="hidden sm:block">
             De la pesée au départ jusqu'à la remise avec code PIN, suivez vos
             marchandises avec télémétrie certifiée.
           </p>
         </div>
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-5 sm:py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer"
           onClick={() => setRadarRef("AH1021")}
         >
-          <Radio size={17} />
+          <Radio size={15} />
           Radar Méditerranée
-          <ArrowRight size={16} />
+          <ArrowRight size={15} />
         </button>
       </header>
 
       {/* Interactive Demonstration Banner when showing mock data */}
       {isDemonstrationMode && (
         <div
-          className="bv-demo-banner rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-5"
+          className="bv-demo-banner rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3.5 sm:p-5"
           role="region"
           aria-label="Mode démonstration"
         >
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-2.5 sm:gap-3">
             <span className="bv-demo-badge !bg-[#ECFDF5] !text-[#059669] !border-[#059669]/20">
-              <Sparkles size={12} /> EXEMPLES DE MISSIONS
+              <Sparkles size={12} /> EXEMPLES
             </span>
             <div className="bv-demo-info">
-              <h3>Suivi d&apos;Acheminement &amp; Points de Passage</h3>
-              <p>
+              <h3 className="text-sm sm:text-base">Suivi d&apos;Acheminement &amp; Code PIN</h3>
+              <p className="hidden sm:block">
                 {hasUserShipments
                   ? "Les missions témoin ci-dessous illustrent le suivi étape par étape et la validation par code PIN."
                   : "Voici 3 exemples de missions illustrant le suivi étape par étape et la remise contre code PIN."}

@@ -289,34 +289,14 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             }}
           />
         </div>
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <div className="space-y-1 max-w-2xl">
-            <h1 className="text-[16px] sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+            <h1 className="text-[15px] sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
               Commandez en boutique &amp; Duty-Free dans le monde entier
             </h1>
             <p className="hidden sm:block text-xs sm:text-sm text-sky-100/95 leading-relaxed max-w-xl">
               Parcourez les demandes actives ci-dessous ou publiez votre panier d'achat en 30 secondes.
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveView(activeView === 'order' ? 'browse' : 'order')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              {activeView === 'order' ? (
-                <>
-                  <Search size={14} />
-                  <span>Voir les offres ({shoppingRequests.length})</span>
-                </>
-              ) : (
-                <>
-                  <Plus size={14} strokeWidth={2.5} />
-                  <span>Créer une commande (30 s)</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </section>
@@ -341,30 +321,30 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       </div>
 
       {/* 2-Segment Mode Switcher */}
-      <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
+      <div className="grid grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] sm:grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
-          className={`py-2 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer tabular-nums min-w-0 ${
+          className={`py-2 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 cursor-pointer tabular-nums min-w-0 ${
             activeView === 'browse'
               ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Search size={14} className={`shrink-0 ${activeView === 'browse' ? 'text-[#0284C7]' : ''}`} />
+          <Search size={13} className={`shrink-0 ${activeView === 'browse' ? 'text-[#0284C7]' : ''}`} />
           <span className="truncate">Demandes ({shoppingRequests.length})</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView('order')}
-          className={`py-2 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
+          className={`py-2 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 cursor-pointer min-w-0 ${
             activeView === 'order'
               ? 'bg-gradient-to-r from-[#06B6D4] to-[#0284C7] text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Plus size={14} className="shrink-0" />
-          <span className="truncate">Créer ma commande</span>
+          <Plus size={13} className="shrink-0" />
+          <span className="truncate">Créer une commande (30 s)</span>
         </button>
       </div>
 

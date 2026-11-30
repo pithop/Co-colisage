@@ -69,7 +69,7 @@ export function BrandMark({ platform = "voyageur" }: { platform?: ActivePlatform
       {/* High-end typography */}
       <div className="flex flex-col text-left leading-none min-w-0">
         <div className="flex items-center gap-1 min-w-0">
-          <span className="font-extrabold tracking-tight text-base sm:text-lg text-slate-900 dark:text-white truncate">
+          <span className="bagvoyage-wordmark font-extrabold tracking-tight text-base sm:text-lg text-slate-900 dark:text-white truncate">
             BagVoyage<span className="text-blue-600 dark:text-blue-400 font-black">.</span>
           </span>
           <span className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider border shrink-0 ${details.badgeBg}`}>

@@ -7021,7 +7021,7 @@
 .bv-auth-brand { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 48px; overflow: hidden; background: #0a1628; color: #fff; }
 .bv-auth-brand > a { color: white; position: relative; z-index: 1; align-self: flex-start; }
 .bv-auth-brand .bagvoyage-insignia { background: #ffffff14; border-color: #ffffff30; }
-.bv-auth-brand .bagvoyage-wordmark { color: #fff; background: none; -webkit-text-fill-color: #fff; }
+.bv-auth-brand .bagvoyage-wordmark { color: #ffffff !important; background: none; -webkit-text-fill-color: #ffffff; }
 .bv-auth-brand-copy { position: relative; z-index: 1; padding-top: 72px; max-width: 360px; }
 .bv-auth-brand-copy .bv-eyebrow { color: #bbd9d1; font-size: 9px; }
 .bv-auth-brand-copy h1 { font-size: clamp(44px, 4.8vw, 68px); font-weight: 450; letter-spacing: -.06em; line-height: 1.08; margin: 20px 0 24px; }

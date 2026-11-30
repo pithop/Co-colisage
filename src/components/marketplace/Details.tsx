@@ -248,7 +248,9 @@ export function TripDetails({
         <div className="trip-banner-content">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="trip-vehicle-pill">
-              {vehicleLabel(t)} · {t.transportLabel}
+              {t.transportLabel && !t.transportLabel.toLowerCase().includes(vehicleLabel(t).toLowerCase())
+                ? `${vehicleLabel(t)} · ${t.transportLabel}`
+                : t.transportLabel || vehicleLabel(t)}
             </span>
             {t.flightNumber && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-blue-500/20 text-blue-200 border border-blue-400/30">
@@ -257,18 +259,20 @@ export function TripDetails({
               </span>
             )}
           </div>
-          <h1>
-            {t.origin} <ArrowRight size={24} className="shrink-0 text-blue-300" aria-hidden="true" /> {t.destination}
+          <h1 className="!text-xl sm:!text-3xl !gap-2.5 !my-2">
+            <span>{t.origin}</span>
+            <ArrowRight size={20} className="shrink-0 text-blue-300" aria-hidden="true" />
+            <span>{t.destination}</span>
           </h1>
           <p>
-            <CalendarDays size={18} aria-hidden="true" />
+            <CalendarDays size={16} aria-hidden="true" />
             {dateLabel(t.departureDate, true)} · Départ{" "}
             {timeLabel(t.departureTime)}
           </p>
         </div>
         {t.image && (
           <img
-            className="trip-hero-vehicle"
+            className="trip-hero-vehicle hidden sm:block"
             src={t.image}
             alt={vehicleLabel(t)}
           />
@@ -357,7 +361,9 @@ export function TripDetails({
             <Info />
             <dt>Véhicule</dt>
             <dd>
-              {vehicleLabel(t)} · {t.transportLabel}
+              {t.transportLabel && !t.transportLabel.toLowerCase().includes(vehicleLabel(t).toLowerCase())
+                ? `${vehicleLabel(t)} · ${t.transportLabel}`
+                : t.transportLabel || vehicleLabel(t)}
             </dd>
           </div>
           <div>

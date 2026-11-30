@@ -517,6 +517,8 @@ function Marketplace() {
         setPublishKind("trips");
         setPublish(true);
       }
+    } else if (previousRoute.current !== route) {
+      setPublish(false);
     }
   }, [route, setActivePlatform]);
   useEffect(() => {

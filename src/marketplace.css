@@ -1342,12 +1342,12 @@ img.vehicle-illustration {
   color: #cbd5e1;
 }
 .trip-hero-vehicle {
-  width: 150px;
-  height: 88px;
-  object-fit: contain;
-  background: #ffffffeb;
+  width: 156px;
+  height: 92px;
+  object-fit: cover;
   border-radius: 14px;
-  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
   position: relative;
   z-index: 1;
 }
@@ -2929,12 +2929,13 @@ img.vehicle-illustration {
     font-size: 13px;
   }
   .detail-actions {
+    position: static;
     width: 100%;
-    bottom: calc(var(--nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 8px);
-    padding: 14px;
+    padding: 16px;
     gap: 12px;
     flex-wrap: wrap;
     border-radius: 16px;
+    margin-top: 8px;
   }
   .action-reward {
     width: 100%;
@@ -3893,6 +3894,29 @@ img.vehicle-illustration {
   background: #eff6ff;
   border-color: #93c5fd;
   color: #1d4ed8;
+}
+.publish-form .check-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+:is(.dark, [data-theme="dark"]) .publish-form .check-row {
+  color: #f8fafc;
+}
+.publish-form .check-row input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
 }
 .publish-form label > small {
   color: #64748b;

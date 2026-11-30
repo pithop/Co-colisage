@@ -87,9 +87,9 @@ export function SmartFlightArbitrage({ requests, reservedRequestIds = [], initia
     <section className="flight-arbitrage" aria-labelledby={`${id}-title`}>
       <header className="arbitrage-heading">
         <div>
-          <span className="arbitrage-eyebrow"><Plane size={15} /> ALGORITHME D'ARBITRAGE IA · VOYAGEZ GRATUIT & GAGNEZ DE L'ARGENT</span>
-          <h2 id={`${id}-title`}>Monétisez votre vol avec l'arbitrage automatique</h2>
-          <p>L'algorithme rapproche les billets d'avion les moins chers avec les commandes en attente pour financer votre vol et dégager un bénéfice net.</p>
+          <span className="arbitrage-eyebrow"><Plane size={15} /> OPPORTUNITÉS DE VOLS · RENTABILISEZ VOTRE TRAJET</span>
+          <h2 id={`${id}-title`}>Rentabilisez votre billet avec les colis compatibles</h2>
+          <p className="hidden sm:block">Associez les billets d&apos;avion disponibles aux demandes de livraison vérifiées pour couvrir votre vol et générer un gain net.</p>
         </div>
         <div className="arbitrage-source">
           <span>{snapshot.source === "live" ? "Tarifs IATA vérifiés" : "Tarifs indicatifs"}</span>

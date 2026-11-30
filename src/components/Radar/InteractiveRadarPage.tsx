@@ -317,41 +317,38 @@ export function InteractiveRadarPage({
     : { grossFreight: 0, estimatedTicketCost: 0, netGain: 0 };
 
   return (
-    <div className="bv-expansion bv-radar-page bg-[#0F172A] text-white rounded-2xl p-4 sm:p-6 lg:p-8 space-y-6 tabular-nums">
+    <div className="bv-expansion bv-radar-page bg-[#0F172A] text-white rounded-2xl p-3 sm:p-6 lg:p-8 space-y-3.5 sm:space-y-6 tabular-nums">
       {/* En-tête Radar Thème Sombre #0F172A */}
-      <header className="backdrop-blur-md bg-slate-900/80 border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-2">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-extrabold uppercase tracking-widest text-slate-300">
-            <Radio size={14} className="text-[#059669]" />
-            RADAR MULTIMODAL &amp; ARBITRAGE CORRIDORS
+      <header className="backdrop-blur-md bg-slate-900/80 border border-white/10 rounded-2xl p-3.5 sm:p-6 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
+        <div className="space-y-1 sm:space-y-2">
+          <span className="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-300">
+            <Radio size={13} className="text-[#059669]" />
+            RADAR MULTIMODAL EN DIRECT
           </span>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h1 className="text-lg sm:text-4xl font-extrabold tracking-tight text-white">
             Le réseau mondial en direct
           </h1>
-          <p className="text-sm text-slate-300 max-w-xl">
+          <p className="hidden sm:block text-sm text-slate-300 max-w-xl">
             Suivez les vols et traversées maritimes en temps réel et identifiez les meilleures opportunités d&apos;arbitrage bagage.
           </p>
         </div>
-        <div className="flex flex-col sm:items-end gap-1.5 tabular-nums">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#059669]/20 border border-[#059669]/40 text-xs font-bold text-[#059669] w-fit">
+        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-1.5 tabular-nums">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#059669]/20 border border-[#059669]/40 text-[11px] sm:text-xs font-bold text-[#059669] w-fit">
             <span className="w-2 h-2 rounded-full bg-[#059669] animate-pulse" />
             Corridors actifs
           </span>
           <time
             dateTime={new Date(snapshot.updatedAt).toISOString()}
-            className="text-2xl sm:text-3xl font-black text-white tabular-nums"
+            className="text-lg sm:text-3xl font-black text-white tabular-nums"
           >
             {time(snapshot.updatedAt)}{" "}
             <small className="text-xs font-semibold text-slate-400">UTC</small>
           </time>
-          <span className="text-xs text-slate-400">
-            Simulation indicative des liaisons
-          </span>
         </div>
       </header>
 
       {/* Grille KPI Glassmorphism */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 tabular-nums">
         {[
           {
             label: "Vols en route",
@@ -388,7 +385,7 @@ export function InteractiveRadarPage({
         ].map(({ label, value, Icon, detail, accent }) => (
           <section
             key={label}
-            className="backdrop-blur-md bg-slate-900/80 border border-white/10 rounded-2xl p-5 flex flex-col justify-between gap-2"
+            className="backdrop-blur-md bg-slate-900/80 border border-white/10 rounded-2xl p-3 sm:p-5 flex flex-col justify-between gap-1 sm:gap-2"
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-400">
               <span>{label}</span>

@@ -230,7 +230,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
       date: new Date().toISOString().slice(0, 10),
       budget: totalShipperCost,
       reward: travelerNetReward,
-      image: photoPreview || '/images/parcel.svg',
+      image: photoPreview || '/images/scene-handover-people.jpg',
       buyer: user?.name || recipient || 'Expéditeur vérifié',
       specifications: `Dimensions: ${lengthCm}×${widthCm}×${heightCm} cm (${volumeLitres}L) · Poids réel: ${weightKg} kg · Facturé: ${billableWeightKg} kg · Prise en charge: ${pickupOption === 'home_pickup' ? 'Domicile (+8€)' : 'Rendez-vous'} · Livraison: ${deliveryOption === 'home_delivery' ? 'Domicile (+10€)' : 'Main propre'} · Tags: ${tagsList || 'Standard'} · Urgence: ${urgency}${parcelNotes ? ` · Note: ${parcelNotes}` : ''}`,
       location: destination || 'Paris, France',
@@ -285,34 +285,14 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             }}
           />
         </div>
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <div className="space-y-1 max-w-2xl">
-            <h1 className="text-[16px] sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+            <h1 className="text-[15px] sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
               Expédiez vos colis au millimètre près en toute confiance
             </h1>
             <p className="hidden sm:block text-xs sm:text-sm text-sky-100/95 leading-relaxed max-w-xl">
               Consultez les offres actives ci-dessous ou publiez votre colis en 30 secondes.
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveView(activeView === 'send' ? 'browse' : 'send')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              {activeView === 'send' ? (
-                <>
-                  <Truck size={14} />
-                  <span>Voir les offres ({_trips.length + parcelRequests.length})</span>
-                </>
-              ) : (
-                <>
-                  <Plus size={14} strokeWidth={2.5} />
-                  <span>Publier un colis (30 s)</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </section>
@@ -326,31 +306,31 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
       )}
 
       {/* 2-Segment Control: Offres & Transporteurs (Default) vs Express Form */}
-      <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 max-w-lg mx-auto border border-slate-200 dark:border-slate-700 shadow-2xs">
+      <div className="grid grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] sm:grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 max-w-lg mx-auto border border-slate-200 dark:border-slate-700 shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
-          className={`py-2.5 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer min-w-0 ${
+          className={`py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 cursor-pointer min-w-0 ${
             activeView === 'browse'
               ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Truck size={15} className={`shrink-0 ${activeView === 'browse' ? 'text-blue-600 dark:text-blue-400' : ''}`} />
+          <Truck size={14} className={`shrink-0 ${activeView === 'browse' ? 'text-blue-600 dark:text-blue-400' : ''}`} />
           <span className="truncate">Offres ({_trips.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveView('send')}
-          className={`py-2.5 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer min-w-0 ${
+          className={`py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 cursor-pointer min-w-0 ${
             activeView === 'send'
-              ? 'bg-[#2563EB] text-white shadow-xs'
+              ? 'bg-gradient-to-r from-[#06B6D4] to-[#0284C7] text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Plus size={15} className="shrink-0" />
-          <span className="truncate">Expédier un colis</span>
+          <Plus size={14} className="shrink-0" />
+          <span className="truncate">Publier un colis (30 s)</span>
         </button>
       </div>
 
