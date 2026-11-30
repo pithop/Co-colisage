@@ -1,31 +1,27 @@
 /**
- * BagVoyage PWA Service Worker (v1.0.0)
- * Standards: Apple WebKit PWA / Google Workbox Best Practices
- * Provides offline navigation resilience, static asset caching, and atomic updates.
+ * BagVoyage PWA Service Worker (v3.0.0)
+ * Never serves stale HTML shells over network deploys; purges legacy caches on activate.
  */
 
-const CACHE_NAME = 'bagvoyage-cache-v1';
+const CACHE_NAME = 'bagvoyage-cache-v3';
 
 const STATIC_PRECACHE_URLS = [
-  '/',
-  '/index.html',
   '/manifest.webmanifest',
   '/icon.svg'
 ];
 
-// Install: Precache vital entrypoints
+// Install: Precache lightweight static shell metadata only
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(STATIC_PRECACHE_URLS).catch((err) => {
-        // Precache error should not break service worker registration
         console.warn('[SW] Precache non-blocking warning:', err);
       });
     }).then(() => self.skipWaiting())
   );
 });
 
-// Activate: Prune stale caches from older builds
+// Activate: Prune all stale caches from older deploys immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -43,30 +39,16 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Only handle GET requests for same origin or fonts
   if (request.method !== 'GET') return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/v1/')) return;
 
-  // Bypass API calls, websockets, and telemetry
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/v1/')) {
-    return;
-  }
-
-  // 1. Navigation requests (HTML pages): Network-first with cache fallback
+  // 1. Navigation requests (HTML pages): Strictly fresh network with no-store
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
+      fetch(new Request(request, { cache: 'no-store' }))
         .catch(async () => {
           const cached = await caches.match(request);
-          if (cached) return cached;
-          const fallback = await caches.match('/index.html');
-          return fallback || new Response('Offline - BagVoyage', {
+          return cached || new Response('Hors ligne - BagVoyage', {
             status: 503,
             headers: { 'Content-Type': 'text/plain; charset=utf-8' }
           });
@@ -75,12 +57,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Static hashed assets (/assets/*): Cache-first with network fallback
-  if (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.svg') || url.pathname.endsWith('.woff2')) {
+  // 2. Static hashed assets (/assets/*): Cache-first immutable
+  if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
         if (cachedResponse) return cachedResponse;
-
         return fetch(request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone();
@@ -92,19 +73,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
-  // 3. Default: Network with cache fallback
-  event.respondWith(
-    fetch(request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return networkResponse;
-      })
-      .catch(() => caches.match(request))
-  );
 });
 
 // Listen for update notifications from client

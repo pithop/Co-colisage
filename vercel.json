@@ -2,8 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true,
-  "trailingSlash": false,
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -47,7 +45,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|icon\\.svg|manifest\\.webmanifest|sw\\.js|health).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]

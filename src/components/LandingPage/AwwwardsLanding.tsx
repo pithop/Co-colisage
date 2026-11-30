@@ -19,9 +19,6 @@ import {
   ShieldCheck,
   Ship,
   ShoppingBag,
-  Smartphone,
-  Ticket,
-  WifiOff,
   X,
 } from "lucide-react";
 import { AppStoreBadges } from "./AppStoreBadges";
@@ -118,30 +115,6 @@ const faqs = {
     ],
   ],
 };
-
-const barcodePath = Array.from({ length: 12 }, (_, row) =>
-  Array.from({ length: 80 }, (_, column) =>
-    column < 3 ||
-    column > 76 ||
-    (column * 17 + row * 31 + column * row * 7) % 11 < 6
-      ? `M${column * 3} ${row * 4}h2v3h-2z`
-      : "",
-  ).join(""),
-).join("");
-
-function PassBarcode() {
-  return (
-    <svg
-      className="w-full h-10 text-slate-900"
-      viewBox="0 0 240 48"
-      fill="currentColor"
-      aria-hidden="true"
-      shapeRendering="crispEdges"
-    >
-      <path d={barcodePath} />
-    </svg>
-  );
-}
 
 export function AwwwardsLanding({
   initialLanguage = "fr",
@@ -542,7 +515,7 @@ export function AwwwardsLanding({
       />
 
       {/* Hero Photographique Humain + Trajectoires Avion / Bateau / Voiture */}
-      <section className="relative overflow-hidden bg-[#071024] pt-10 pb-12 sm:pt-14 sm:pb-16 px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-[#071024] pt-7 pb-8 sm:pt-12 sm:pb-14 px-4 sm:px-6">
         {/* Full-bleed editorial background photo reacting live to mode & transport */}
         <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
           <img
@@ -567,13 +540,13 @@ export function AwwwardsLanding({
         />
 
         <div className="relative z-10 max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 items-center pb-8 sm:pb-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 items-center pb-6 sm:pb-12">
             {/* Left Column: Instant Human Clarity + Streamlined Console */}
             <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-              <div className="text-center lg:text-left space-y-2.5 sm:space-y-3.5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-bold tracking-[0.14em] uppercase text-sky-100">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span>{text("Communauté de voyageurs · France · Maghreb · Monde", "Traveler community · France · Maghreb · Global")}</span>
+              <div className="text-center lg:text-left space-y-2 sm:space-y-3.5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-sky-100 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  <span>{text("France · Maghreb · Monde", "France · Maghreb · Global")}</span>
                 </div>
 
                 <h1 className="bv-hero-headline text-[26px] sm:text-5xl xl:text-[52px] font-extrabold tracking-[-0.035em] text-white leading-[1.08] drop-shadow-xs">
@@ -591,7 +564,7 @@ export function AwwwardsLanding({
                 </p>
 
                 {/* Human community social proof strip */}
-                <div className="hidden sm:flex items-center gap-3 pt-0.5 justify-center lg:justify-start">
+                <div className="flex items-center gap-2.5 pt-0.5 justify-center lg:justify-start">
                   <div className="flex -space-x-2">
                     {[
                       "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg",
@@ -603,12 +576,12 @@ export function AwwwardsLanding({
                         key={src}
                         src={src}
                         alt=""
-                        className="w-7 h-7 rounded-full object-cover ring-2 ring-[#071024]"
+                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover ring-2 ring-[#071024]"
                       />
                     ))}
                   </div>
-                  <p className="text-xs font-semibold text-slate-200">
-                    {text("Voyageurs & expéditeurs vérifiés · Remise main propre", "Verified travelers & senders · Hand-to-hand delivery")}
+                  <p className="text-[11px] sm:text-xs font-semibold text-slate-200">
+                    {text("Membres vérifiés · Remise main propre", "Verified members · Hand-to-hand delivery")}
                   </p>
                 </div>
               </div>
@@ -993,8 +966,8 @@ export function AwwwardsLanding({
               </div>
             </div>
 
-            {/* Right Column / Mobile Showcase Above-the-Fold (clear horizon corridor gap on mobile) */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center pt-10 lg:pt-2">
+            {/* Right Column / Mobile Showcase Above-the-Fold */}
+            <div className="lg:col-span-5 flex flex-col items-center justify-center pt-2 lg:pt-2">
               <BagVoyageLiveShowcase
                 activeScenario={heroMode}
                 onScenarioChange={setHeroMode}
@@ -1006,8 +979,8 @@ export function AwwwardsLanding({
             </div>
           </div>
 
-          {/* Architectural Trust Strip Floating on Photographic Hero */}
-          <div className="mt-8 sm:mt-10 bg-[#FFFFFF]/95 backdrop-blur-xl border border-white/60 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] overflow-hidden shadow-2xl shadow-black/20">
+          {/* Architectural Trust Strip Floating on Photographic Hero (Compact 2x2 on Mobile, 4x1 on Desktop) */}
+          <div className="mt-4 sm:mt-8 bg-[#FFFFFF]/95 backdrop-blur-xl border border-white/60 rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E2E8F0] overflow-hidden shadow-2xl shadow-black/20">
             {[
               {
                 Icon: ShieldCheck,
@@ -1036,17 +1009,17 @@ export function AwwwardsLanding({
             ].map(({ Icon, title, desc, green }) => (
               <div
                 key={title}
-                className="bv-trust-bar-item px-5 py-4 flex items-center gap-3"
+                className="bv-trust-bar-item bg-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3"
               >
                 <Icon
-                  size={18}
+                  size={17}
                   className={green ? "text-[#059669] shrink-0" : "text-[#2563EB] shrink-0"}
                 />
                 <div className="min-w-0">
-                  <strong className="block text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                  <strong className="block text-[11px] sm:text-sm font-extrabold text-slate-900 leading-tight sm:truncate">
                     {title}
                   </strong>
-                  <p className="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
+                  <p className="hidden sm:block text-xs text-slate-500 truncate mt-0.5">
                     {desc}
                   </p>
                 </div>
@@ -1056,35 +1029,35 @@ export function AwwwardsLanding({
         </div>
       </section>
 
-      {/* Catégories Visuelles & Demandes Populaires de la Communauté */}
-      <section className="bv-reveal-section bg-[#F8FAFC] py-12 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto space-y-10">
+      {/* Catégories Visuelles & Demandes Populaires (Carrousel Horizontal Tactile Mobile, Grille Desktop) */}
+      <section className="bv-reveal-section bg-[#F8FAFC] py-9 sm:py-14 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
           {/* Strip Catégories Photos */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
                   {text("Explorer par univers", "Browse by category")}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
-                  {text("Ce que les voyageurs rapportent chaque jour", "What travelers bring back every day")}
+                <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+                  {text("Ce que les voyageurs rapportent", "What travelers bring back")}
                 </h2>
               </div>
               <a
                 href="/#shopandgo"
-                className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:underline no-underline shrink-0"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#2563EB] hover:underline no-underline shrink-0"
               >
-                <span>{text("Tout explorer", "Explore all")}</span>
-                <ArrowRight size={15} />
+                <span>{text("Explorer", "Explore")}</span>
+                <ArrowRight size={14} />
               </a>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 no-scrollbar sm:grid sm:grid-cols-3 lg:grid-cols-6 sm:gap-4">
               {visualCategories.map((cat) => (
                 <a
                   key={cat.id}
                   href={cat.href}
-                  className="group relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] sm:aspect-[5/4] shadow-sm border border-[#E2E8F0] no-underline block"
+                  className="group relative w-[40vw] max-w-[170px] sm:w-auto sm:max-w-none shrink-0 snap-start rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] sm:aspect-[5/4] shadow-sm border border-[#E2E8F0] no-underline block"
                 >
                   <img
                     src={cat.image}
@@ -1093,7 +1066,7 @@ export function AwwwardsLanding({
                     className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-3">
+                  <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
                     <strong className="block text-xs sm:text-sm font-extrabold text-white leading-tight">
                       {cat.label}
                     </strong>
@@ -1106,14 +1079,14 @@ export function AwwwardsLanding({
             </div>
           </div>
 
-          {/* Demandes & Colis Populaires (Style Dossier Client) */}
-          <div className="space-y-4">
+          {/* Demandes & Colis Populaires (Carrousel Horizontal sur Mobile -> zéro défilement sans fin !) */}
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669]">
                   {text("Communauté active", "Active community")}
                 </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-1">
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
                   {text("Demandes populaires à rentabiliser", "Popular requests to fulfill")}
                 </h2>
               </div>
@@ -1126,41 +1099,41 @@ export function AwwwardsLanding({
               </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
               {popularCommunityOffers.map((offer) => (
                 <a
                   key={offer.id}
                   href={offer.href}
-                  className="group bg-[#FFFFFF] rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between no-underline"
+                  className="group w-[72vw] max-w-[265px] sm:w-auto sm:max-w-none shrink-0 snap-start bg-[#FFFFFF] rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between no-underline"
                 >
                   <div>
-                    <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                    <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
                       <img
                         src={offer.image}
                         alt={offer.title}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
-                      <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-bold">
-                        <MapPin size={11} className="text-emerald-400" />
+                      <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-bold">
+                        <MapPin size={10} className="text-emerald-400" />
                         {offer.destination}
                       </span>
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold shadow-sm tabular-nums">
+                      <span className="absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#059669] text-white text-xs font-extrabold shadow-sm tabular-nums">
                         {text("Gain :", "Earn:")} {offer.gain}
                       </span>
                     </div>
 
-                    <div className="p-4 space-y-2">
+                    <div className="p-3.5 sm:p-4 space-y-1">
                       <span className="text-[11px] font-bold text-slate-500 block">
                         {offer.route}
                       </span>
-                      <h3 className="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#2563EB] transition-colors">
+                      <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#2563EB] transition-colors">
                         {offer.title}
                       </h3>
                     </div>
                   </div>
 
-                  <div className="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <img
                         src={offer.avatar}
@@ -1186,24 +1159,24 @@ export function AwwwardsLanding({
       {/* Corridors Actifs + Comparateur Direct */}
       <section
         id="simulator"
-        className="bv-reveal-section bg-[#FFFFFF] border-y border-[#E2E8F0] py-12 sm:py-16 px-4 sm:px-6"
+        className="bv-reveal-section bg-[#FFFFFF] border-y border-[#E2E8F0] py-9 sm:py-14 px-4 sm:px-6"
       >
-        <div className="max-w-6xl mx-auto space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 {text("Corridors & Tarifs", "Corridors & Pricing")}
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
                 {c.compare}
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 max-w-md">{c.compareText}</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Clickable Photographic Corridors List */}
-            <div className="lg:col-span-6 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl divide-y divide-[#E2E8F0] overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            {/* Compact 2x2 Grid on Mobile, Editorial List on Desktop */}
+            <div className="lg:col-span-6 grid grid-cols-2 lg:grid-cols-1 gap-2.5 lg:gap-0 lg:bg-[#F8FAFC] lg:border lg:border-[#E2E8F0] lg:rounded-2xl lg:divide-y lg:divide-[#E2E8F0] overflow-hidden">
               {corridors.map((item) => {
                 const isActive = origin === item.from && destination === item.to;
                 return (
@@ -1215,34 +1188,29 @@ export function AwwwardsLanding({
                       setDestination(item.to);
                       setHasCustomQuote(false);
                     }}
-                    className={`w-full px-4 py-3.5 flex items-center justify-between gap-3.5 text-left transition-colors cursor-pointer ${
+                    className={`p-3 lg:px-4 lg:py-3.5 rounded-2xl lg:rounded-none border lg:border-0 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-left transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#FFFFFF] ring-1 ring-inset ring-[#2563EB]/30"
-                        : "hover:bg-[#FFFFFF]/70"
+                        ? "bg-[#FFFFFF] border-[#2563EB] ring-1 ring-inset ring-[#2563EB]/30 shadow-xs lg:shadow-none"
+                        : "bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#FFFFFF]/70"
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                       <img
                         src={item.image}
                         alt={`${item.from} - ${item.to}`}
                         loading="lazy"
-                        className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#E2E8F0]"
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-[#E2E8F0]"
                       />
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <strong className="text-sm sm:text-base font-extrabold text-slate-900">
-                            {item.from} → {item.to}
-                          </strong>
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-[#E2E8F0] text-[10px] font-bold text-slate-600 tabular-nums">
-                            {item.code}
-                          </span>
-                        </div>
-                        <span className="text-xs text-slate-500 block mt-0.5">
-                          {item.carrier} · {item.delay}
+                        <strong className="block text-xs sm:text-base font-extrabold text-slate-900 truncate">
+                          {item.from} → {item.to}
+                        </strong>
+                        <span className="text-[11px] sm:text-xs text-slate-500 block truncate">
+                          {item.delay} · {item.code}
                         </span>
                       </div>
                     </div>
-                    <strong className="text-base sm:text-lg font-black text-[#059669] tabular-nums shrink-0">
+                    <strong className="text-sm sm:text-lg font-black text-[#059669] tabular-nums shrink-0">
                       {item.price}
                     </strong>
                   </button>
@@ -1365,19 +1333,19 @@ export function AwwwardsLanding({
         </div>
       </section>
 
-      {/* 3 Univers Humains & Photographiques */}
-      <section id="features" className="bv-reveal-section py-12 sm:py-16 px-4 sm:px-6 bg-[#F8FAFC]">
-        <div className="max-w-6xl mx-auto space-y-6">
+      {/* 3 Univers Humains & Photographiques (Carrousel Horizontal Tactile Mobile, Grille 3 Colonnes Desktop) */}
+      <section id="features" className="bv-reveal-section py-9 sm:py-14 px-4 sm:px-6 bg-[#F8FAFC]">
+        <div className="max-w-6xl mx-auto space-y-5">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
               {text("Trois modes intégrés", "Three integrated modes")}
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+            <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
               {c.universes}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 no-scrollbar md:grid md:grid-cols-3 md:gap-5">
             {[
               {
                 href: "/#voyageur",
@@ -1421,7 +1389,7 @@ export function AwwwardsLanding({
             ].map(({ href, Icon, badge, image, stat, title, desc, cta }) => (
               <article
                 key={badge}
-                className="group bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                className="group w-[80vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-start bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
@@ -1441,7 +1409,7 @@ export function AwwwardsLanding({
                     </span>
                   </div>
 
-                  <div className="p-5 sm:p-6 space-y-2">
+                  <div className="p-4 sm:p-5 space-y-1.5">
                     <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
                       {title}
                     </h3>
@@ -1449,7 +1417,7 @@ export function AwwwardsLanding({
                   </div>
                 </div>
 
-                <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5">
                   <a
                     href={href}
                     className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#2563EB] hover:underline no-underline"
@@ -1467,25 +1435,25 @@ export function AwwwardsLanding({
       {/* Protocole Sécurité 4 Étapes, Photographie Confiance & App Mobile */}
       <section
         id="mobile"
-        className="bv-reveal-section bg-[#FFFFFF] text-slate-900 py-12 sm:py-16 px-4 sm:px-6 border-t border-[#E2E8F0]"
+        className="bv-reveal-section bg-[#FFFFFF] text-slate-900 py-9 sm:py-14 px-4 sm:px-6 border-t border-[#E2E8F0]"
         aria-labelledby="mobile-title"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669]">
                 {text("Confiance & Sécurité", "Trust & Security")}
               </span>
               <h2
                 id="mobile-title"
-                className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1"
+                className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5"
               >
                 {c.trust}
               </h2>
             </div>
 
             {/* 4-Step Compact Protocol Row */}
-            <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3 list-none p-0 m-0">
+            <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 list-none p-0 m-0">
               {[
                 { n: "01", title: "KYC Vérifié", sub: text("Identité contrôlée", "Verified ID") },
                 { n: "02", title: "Séquestre Stripe", sub: text("Fonds cantonnés", "Escrow held") },
@@ -1494,12 +1462,12 @@ export function AwwwardsLanding({
               ].map((step) => (
                 <li
                   key={step.n}
-                  className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1"
+                  className="p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5"
                 >
                   <span className="text-[10px] font-extrabold text-[#059669] tabular-nums">
                     {step.n}
                   </span>
-                  <strong className="block text-xs sm:text-sm font-bold text-slate-900">
+                  <strong className="block text-xs font-bold text-slate-900">
                     {step.title}
                   </strong>
                   <span className="block text-[11px] text-slate-500">{step.sub}</span>
@@ -1507,24 +1475,14 @@ export function AwwwardsLanding({
               ))}
             </ol>
 
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-4">
-                <AppStoreBadges language={language} onClick={openMobileLaunch} />
-                <a
-                  href="#download"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:text-[#1D4ED8] no-underline"
-                >
-                  <Smartphone size={16} />
-                  <span>{text("Découvrir l’app mobile", "Explore mobile app")}</span>
-                  <ArrowUpRight size={15} />
-                </a>
-              </div>
+            <div className="space-y-3.5">
+              <AppStoreBadges language={language} onClick={openMobileLaunch} />
               <MobileWaitlistForm language={language} />
             </div>
           </div>
 
-          {/* Photographie Confiance Humaine + Passe Fret Hors-Ligne */}
-          <div className="lg:col-span-6 space-y-4">
+          {/* Photographie Confiance Humaine (Zero Fake Barcode Clutter) */}
+          <div className="lg:col-span-6">
             <div className="relative rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-xl aspect-[16/10] bg-slate-900">
               <img
                 src="/images/scene-trust-passport.jpg"
@@ -1551,37 +1509,20 @@ export function AwwwardsLanding({
                 </span>
               </div>
             </div>
-
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-slate-900 p-4 sm:p-5 space-y-2.5 shadow-xs tabular-nums">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="inline-flex items-center gap-1.5">
-                  <Ticket size={15} className="text-[#2563EB]" />
-                  {text("Passe hors-ligne aéroport", "Offline airport cargo pass")}
-                </span>
-                <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] font-extrabold">BV-447B</span>
-              </div>
-              <PassBarcode />
-              <div className="flex items-center justify-between text-[11px] text-slate-600 font-semibold pt-0.5">
-                <span>Vol AH1021 · 5 kg · Porte K34</span>
-                <span className="inline-flex items-center gap-1 text-slate-700">
-                  <WifiOff size={12} /> {text("Mode aéroport", "Offline ready")}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Comparatif Groupes Informels vs BagVoyage + FAQ (#F8FAFC) */}
-      <section id="faq" className="bv-reveal-section bg-[#F8FAFC] border-t border-[#E2E8F0] py-12 sm:py-16 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto space-y-12">
-          {/* Comparatif Confiance */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 space-y-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+      {/* Comparatif Unifié + FAQ Compacte (#F8FAFC) */}
+      <section id="faq" className="bv-reveal-section bg-[#F8FAFC] border-t border-[#E2E8F0] py-9 sm:py-14 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto space-y-8 sm:space-y-10">
+          {/* Comparatif Confiance Unifié */}
+          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0] overflow-hidden shadow-2xs">
+            <div className="p-4 sm:p-6 space-y-2.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                 {text("Groupes informels", "Informal groups")}
               </span>
-              <ul className="space-y-2 text-sm text-slate-600 list-none p-0 m-0">
+              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 list-none p-0 m-0">
                 {[
                   text("Risque d’arnaque et désistements", "Risk of scams and no-shows"),
                   text("Aucune garantie financière", "No financial guarantee"),
@@ -1589,18 +1530,18 @@ export function AwwwardsLanding({
                   text("Aucune traçabilité de remise", "No handover traceability"),
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <CircleMinus size={16} className="text-slate-400 shrink-0" />
+                    <CircleMinus size={15} className="text-slate-400 shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-[#F8FAFC] border border-[#059669]/40 rounded-2xl p-6 space-y-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#059669]">
+            <div className="p-4 sm:p-6 space-y-2.5 bg-[#ECFDF5]/35">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
                 BagVoyage · {text("Protocole certifié", "Certified protocol")}
               </span>
-              <ul className="space-y-2 text-sm font-medium text-slate-800 list-none p-0 m-0">
+              <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-slate-800 list-none p-0 m-0">
                 {[
                   text("Séquestre bancaire Stripe Connect 100 % garanti", "100% guaranteed Stripe Connect escrow"),
                   text("Identité et justificatifs vérifiés", "Verified identity and documents"),
@@ -1608,7 +1549,7 @@ export function AwwwardsLanding({
                   text("Assistance dédiée en cas de litige", "Dedicated dispute support"),
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <CircleCheck size={16} className="text-[#059669] shrink-0" />
+                    <CircleCheck size={15} className="text-[#059669] shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -1616,33 +1557,33 @@ export function AwwwardsLanding({
             </div>
           </div>
 
-          {/* FAQ */}
-          <div className="space-y-4">
+          {/* FAQ Compacte */}
+          <div className="space-y-3.5">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
                 FAQ
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
                 {c.faq}
               </h2>
             </div>
 
             <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-2xl bg-[#FFFFFF] overflow-hidden">
               {faqs[language].map(([question, answer], index) => (
-                <details key={question} className="group p-5">
-                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-sm sm:text-base text-slate-900">
-                    <span className="flex items-center gap-3">
+                <details key={question} className="group p-4 sm:p-5">
+                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-xs sm:text-base text-slate-900">
+                    <span className="flex items-center gap-2.5 sm:gap-3">
                       <span className="text-xs font-extrabold text-slate-400 tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       {question}
                     </span>
                     <ArrowRight
-                      size={16}
+                      size={15}
                       className="text-slate-400 group-open:rotate-90 transition-transform shrink-0"
                     />
                   </summary>
-                  <p className="text-sm text-slate-600 leading-relaxed mt-3 pl-7">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2.5 pl-6 sm:pl-7">
                     {answer}
                   </p>
                 </details>

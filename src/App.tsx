@@ -80,10 +80,22 @@ import { ProofUploadModal } from "./components/Modals/ProofUploadModal";
 import { GpsTrackingModal } from "./components/Modals/GpsTrackingModal";
 import { PinDeliveryModal } from "./components/Modals/PinDeliveryModal";
 import { products } from "./data/mockData";
+const safeLazy = <T,>(loader: () => Promise<T>): Promise<T> =>
+  loader().catch((err) => {
+    const key = "bv-chunk-reload";
+    if (typeof window !== "undefined" && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      window.location.reload();
+    }
+    throw err;
+  });
+
 const AwwwardsLanding = lazy(() =>
-  import("./components/LandingPage/AwwwardsLanding").then((module) => ({
-    default: module.AwwwardsLanding,
-  })),
+  safeLazy(() =>
+    import("./components/LandingPage/AwwwardsLanding").then((module) => ({
+      default: module.AwwwardsLanding,
+    })),
+  ),
 );
 const HowItWorksPage = lazy(() =>
   import("./components/Pages/HowItWorksPage").then((m) => ({
