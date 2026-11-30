@@ -1878,8 +1878,15 @@ img.vehicle-illustration {
   background: var(--soft);
   padding: 12px;
   font-size: 14px;
+  font-weight: 400;
   color: var(--ink);
   min-height: 48px;
+}
+.publish-form textarea::placeholder,
+.publish-form input::placeholder {
+  font-weight: 400;
+  font-size: 13px;
+  color: #94a3b8;
 }
 .publish-form textarea {
   min-height: 88px;
@@ -2283,17 +2290,24 @@ img.vehicle-illustration {
 }
 
 /* Handover Pass Card */
+.message > div:has(.handover-pass-card) {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+}
 .handover-pass-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 8px;
+  padding: 12px 14px;
   border-radius: 16px;
   background: white;
   border: 1px solid #cbd5e1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 .dark .handover-pass-card {
   background: #0f172a;
@@ -2320,8 +2334,8 @@ img.vehicle-illustration {
   border: 1px solid #e2e8f0;
 }
 .handover-qr-container img {
-  width: 140px;
-  height: 140px;
+  width: 112px;
+  height: 112px;
   display: block;
 }
 .handover-pin-display {
@@ -3112,6 +3126,12 @@ img.vehicle-illustration {
   .messages-container {
     padding: 0;
   }
+  .marketplace:has(.messages-page.has-conversation) .site-header.unified-header {
+    display: none;
+  }
+  .marketplace:has(.messages-page.has-conversation) .messages-container {
+    height: calc(100dvh - var(--nav-height, 64px) - env(safe-area-inset-bottom, 0px));
+  }
   .messages-page {
     display: block;
     margin: 0;
@@ -3119,6 +3139,10 @@ img.vehicle-illustration {
     min-height: 420px;
     border: 0;
     border-radius: 0;
+  }
+  .messages-page.has-conversation {
+    height: 100%;
+    min-height: 0;
   }
   .conversation-list {
     height: 100%;
@@ -4162,7 +4186,8 @@ img.vehicle-illustration {
   text-align: center;
 }
 .handover-qr .qr-image {
-  width: min(100%, 260px);
+  width: min(100%, 168px);
+  margin-inline: auto;
   height: auto;
   aspect-ratio: 1;
   border-radius: 0;
@@ -4326,21 +4351,26 @@ img.vehicle-illustration {
   color: #475569;
 }
 .flight-delay-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .flight-delay-options legend {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-weight: 600;
 }
 .flight-delay-options label {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
   border: 1px solid #cbd5e1;
-  padding: 12px;
+  padding: 10px 8px;
   border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
 }
 .flight-delay-options input {
   width: 16px;

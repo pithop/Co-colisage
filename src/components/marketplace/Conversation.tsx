@@ -299,18 +299,18 @@ export function Conversation({
             <div
               role="region"
               aria-label="Action contextuelle de la mission"
-              className="mx-2.5 sm:mx-3 mt-2 sm:mt-3 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 tabular-nums"
+              className="mx-2.5 sm:mx-3 mt-1.5 sm:mt-3 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-2.5 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4 tabular-nums"
             >
-              <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0 w-full">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] flex items-center justify-center shrink-0">
+              <div className="flex items-start sm:items-center gap-2 sm:gap-3.5 min-w-0 w-full">
+                <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] flex items-center justify-center shrink-0">
                   {c.stage === "discussion" ? (
-                    <LockKeyhole size={16} />
+                    <LockKeyhole size={15} />
                   ) : c.stage === "secured" ? (
-                    <Camera size={16} />
+                    <Camera size={15} />
                   ) : c.stage === "collected" ? (
-                    <KeyRound size={16} />
+                    <KeyRound size={15} />
                   ) : (
-                    <Check size={16} strokeWidth={2.5} />
+                    <Check size={15} strokeWidth={2.5} />
                   )}
                 </div>
                 <div className="space-y-0.5 min-w-0 flex-1">
@@ -468,15 +468,6 @@ export function Conversation({
             </div>
           )}
 
-          <div className="chat-safety-note mx-2.5 sm:mx-3 mt-1.5 sm:mt-2 rounded-xl sm:rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] !px-3 !py-1.5 sm:!px-4 sm:!py-2.5 items-center">
-            <ShieldCheck size={15} className="text-[#059669] shrink-0" />
-            <p className="text-[10px] sm:text-xs leading-snug">
-              <span className="sm:hidden">Échanges protégés · Ne partagez le code PIN qu&apos;à la remise.</span>
-              <span className="hidden sm:inline">
-                Gardez vos échanges et paiements ici. Ne partagez jamais votre code PIN 4 chiffres avant la remise effective.
-              </span>
-            </p>
-          </div>
           <div
             className="message-feed"
             ref={feed}
@@ -484,6 +475,15 @@ export function Conversation({
             aria-label={`Conversation avec ${c.name}`}
             aria-live="polite"
           >
+            <div className="chat-safety-note rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] !px-3 !py-2 mb-1 items-center">
+              <ShieldCheck size={15} className="text-[#059669] shrink-0" />
+              <p className="text-[10px] sm:text-xs leading-snug">
+                <span className="sm:hidden">Échanges protégés · Ne partagez le code PIN qu&apos;à la remise.</span>
+                <span className="hidden sm:inline">
+                  Gardez vos échanges et paiements ici. Ne partagez jamais votre code PIN 4 chiffres avant la remise effective.
+                </span>
+              </p>
+            </div>
             <p className="chat-date">Votre échange à propos de cette annonce</p>
             {c.messages.map((m, i) => (
                 <div key={m.id} className={`message ${m.mine ? "mine" : ""}`}>
