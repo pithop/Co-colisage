@@ -269,8 +269,8 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
         }}
       />
 
-      {/* 1. Compact Photographic Human Handover Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#071024] text-white shadow-sm border border-slate-800/40 p-3.5 sm:p-6">
+      {/* 1. Compact Oceanic Hero Banner with Express Publish Button */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#0C2340] text-white shadow-sm border border-sky-900/30 p-3 sm:p-5">
         <div className="absolute inset-0 z-0" aria-hidden="true">
           <img
             src="/images/scene-handover-people.jpg"
@@ -281,29 +281,17 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(95deg, rgba(7,16,36,0.92) 0%, rgba(10,22,51,0.78) 54%, rgba(7,16,36,0.34) 100%)",
+                "linear-gradient(95deg, rgba(12,35,64,0.92) 0%, rgba(14,74,111,0.80) 56%, rgba(12,35,64,0.38) 100%)",
             }}
           />
         </div>
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
-          <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-sky-200 text-[10px] sm:text-[11px] font-bold">
-                <Package size={11} />
-                <span>Bag &amp; Go · Expédition Express</span>
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-200 font-medium">
-                <ShieldCheck size={13} className="text-emerald-400" />
-                <span>Séquestre Stripe · Validation PIN &amp; QR · Poids IATA</span>
-              </span>
-            </div>
-
-            <h1 className="text-[17px] sm:text-2xl md:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <h1 className="text-[16px] sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
               Expédiez vos colis au millimètre près en toute confiance
             </h1>
-
-            <p className="hidden sm:block text-xs sm:text-sm text-slate-200/95 leading-relaxed font-normal max-w-xl">
-              Renseignez les dimensions précises, le poids exact et vos exigences de sécurité. Séquestre bancaire Stripe et validation par code PIN unique.
+            <p className="hidden sm:block text-xs sm:text-sm text-sky-100/95 leading-relaxed max-w-xl">
+              Consultez les offres actives ci-dessous ou publiez votre colis en 30 secondes.
             </p>
           </div>
 
@@ -311,16 +299,16 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             <button
               type="button"
               onClick={() => setActiveView(activeView === 'send' ? 'browse' : 'send')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
             >
               {activeView === 'send' ? (
                 <>
-                  <Truck size={15} />
-                  <span>Voir les offres ({_trips.length})</span>
+                  <Truck size={14} />
+                  <span>Voir les offres ({_trips.length + parcelRequests.length})</span>
                 </>
               ) : (
                 <>
-                  <Plus size={15} strokeWidth={2.5} />
+                  <Plus size={14} strokeWidth={2.5} />
                   <span>Publier un colis (30 s)</span>
                 </>
               )}
@@ -375,14 +363,39 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
 
         return (
           <section className="space-y-4 animate-in fade-in duration-200">
-            {/* Search filter bar */}
-            <div className="p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-1.5">
-                  <MapPin size={14} className="text-blue-600 dark:text-blue-400" />
-                  Filtrer les transporteurs par itinéraire
-                </span>
-                {(carrierOrigin || carrierDestination) && (
+            {/* Compact 1-Row Route Filter (Fits Cleanly on Mobile Above Publications!) */}
+            <div className="p-2.5 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs space-y-2">
+              <div className="grid grid-cols-[1fr,auto,1fr] gap-1.5 sm:gap-2.5 items-center">
+                <CityAutocomplete
+                  name="carrierOrigin"
+                  value={carrierOrigin}
+                  onChange={setCarrierOrigin}
+                  placeholder="Départ (Paris...)"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const temp = carrierOrigin;
+                    setCarrierOrigin(carrierDestination);
+                    setCarrierDestination(temp);
+                  }}
+                  title="Inverser les villes"
+                  aria-label="Inverser les villes"
+                  className="w-8 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
+                >
+                  <ArrowLeftRight size={14} />
+                </button>
+
+                <CityAutocomplete
+                  name="carrierDestination"
+                  value={carrierDestination}
+                  onChange={setCarrierDestination}
+                  placeholder="Arrivée (Alger...)"
+                />
+              </div>
+              {(carrierOrigin || carrierDestination) && (
+                <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => {
@@ -393,84 +406,67 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                   >
                     Effacer les filtres
                   </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] gap-2.5 items-center">
-                <div>
-                  <CityAutocomplete
-                    name="carrierOrigin"
-                    value={carrierOrigin}
-                    onChange={setCarrierOrigin}
-                    placeholder="Ville de départ (ex. Paris, Marseille...)"
-                  />
                 </div>
-
-                <div className="flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const temp = carrierOrigin;
-                      setCarrierOrigin(carrierDestination);
-                      setCarrierDestination(temp);
-                    }}
-                    title="Inverser les villes"
-                    aria-label="Inverser les villes"
-                    className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 hover:border-slate-300 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                  >
-                    <ArrowLeftRight size={16} />
-                  </button>
-                </div>
-
-                <div>
-                  <CityAutocomplete
-                    name="carrierDestination"
-                    value={carrierDestination}
-                    onChange={setCarrierDestination}
-                    placeholder="Ville d'arrivée (ex. Alger, Oran, Batna...)"
-                  />
-                </div>
-              </div>
+              )}
             </div>
 
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-1.5 h-5 bg-blue-600 rounded-full inline-block" />
+            {/* Recent Parcel Requests Immediately Visible (Client Mockup #3!) */}
+            {parcelRequests.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span className="w-1.5 h-4 bg-[#06B6D4] rounded-full inline-block" />
+                    <span>Colis demandés récents</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+                      {parcelRequests.length}
+                    </span>
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {parcelRequests.map((req) => (
+                    <UnifiedListingCard
+                      key={req.id}
+                      request={req}
+                      onSelect={() => onRequest?.(req)}
+                      ctaLabel="Transporter"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-1">
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-[#0284C7] rounded-full inline-block" />
                 <span>Trajets &amp; transporteurs acceptant des colis</span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
                   {filteredTrips.length}
                 </span>
               </h2>
             </div>
 
             {filteredTrips.length === 0 ? (
-              <div className="p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                  <Package size={24} />
-                </div>
+              <div className="p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-center space-y-2.5">
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                   Aucun transporteur trouvé pour cet itinéraire précis
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                  Publiez votre demande de colis : les voyageurs certifiés qui empruntent ce corridor recevront une alerte immédiate.
-                </p>
                 <button
                   type="button"
                   onClick={() => setActiveView('send')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
                 >
                   <Package size={14} />
                   <span>Publier mon colis sur ce trajet</span>
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {filteredTrips.map((trip) => (
                   <UnifiedListingCard
                     key={trip.id}
                     trip={trip}
                     onSelect={() => _onTrip?.(trip)}
-                    ctaLabel="Réserver cet espace"
+                    ctaLabel="Réserver"
                   />
                 ))}
               </div>

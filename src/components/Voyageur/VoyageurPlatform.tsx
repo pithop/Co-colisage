@@ -462,8 +462,8 @@ export function VoyageurPlatform({
         </div>
       </nav>
 
-      {/* 2. Compact Photographic Action Hero Banner (Mobile-First Above-the-Fold) */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#071024] text-white shadow-sm border border-slate-800/40 p-3.5 sm:p-6">
+      {/* 2. Ultra-Compact Photographic Action Hero (Client Mockup #2 Proportion) */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#0C2340] text-white shadow-sm border border-sky-900/30 p-3 sm:p-5">
         <div className="absolute inset-0 z-0" aria-hidden="true">
           <img
             key={selectedMode}
@@ -475,40 +475,28 @@ export function VoyageurPlatform({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(95deg, rgba(7,16,36,0.92) 0%, rgba(10,22,51,0.78) 54%, rgba(7,16,36,0.32) 100%)",
+                "linear-gradient(95deg, rgba(12,35,64,0.92) 0%, rgba(14,74,111,0.80) 56%, rgba(12,35,64,0.38) 100%)",
             }}
           />
         </div>
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
-          <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-emerald-300 text-[10px] sm:text-[11px] font-bold">
-                <Sparkles size={11} className="shrink-0" />
-                <span>Espace Voyageur · {currentConfig.shortLabel}</span>
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-200 font-medium">
-                <ShieldCheck size={13} className="text-emerald-400" />
-                <span>Séquestre Stripe · Identité &amp; Billets vérifiés · PIN livraison</span>
-              </span>
-            </div>
-
-            <h1 className="text-[17px] sm:text-2xl md:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+          <div className="space-y-0.5 max-w-2xl">
+            <h1 className="text-[15px] sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
               {currentConfig.heroHeadline}
             </h1>
-
-            <p className="hidden sm:block text-xs sm:text-sm text-slate-200/95 leading-relaxed font-normal max-w-xl">
+            <p className="hidden sm:block text-xs sm:text-sm text-sky-100/95 leading-relaxed max-w-xl">
               {currentConfig.heroSubtitle}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onPublishTrip && (
               <button
                 type="button"
                 onClick={onPublishTrip}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-110 text-white font-bold text-[11px] sm:text-xs shadow-md transition-all active:scale-95 cursor-pointer whitespace-nowrap"
               >
-                <Plus size={14} strokeWidth={2.5} />
+                <Plus size={13} strokeWidth={2.5} />
                 <span>Proposer un trajet {currentConfig.shortLabel}</span>
               </button>
             )}
@@ -516,9 +504,9 @@ export function VoyageurPlatform({
               <button
                 type="button"
                 onClick={onScanBoardingPass}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-white/95 hover:bg-white text-slate-900 border border-white/60 font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 font-semibold text-[11px] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer whitespace-nowrap"
               >
-                <Scan size={14} className="text-[#2563EB]" />
+                <Scan size={12} className="text-[#0284C7]" />
                 <span>Scanner billet IATA</span>
               </button>
             )}
@@ -526,23 +514,12 @@ export function VoyageurPlatform({
         </div>
       </section>
 
-      {/* 3. Floating Modern Search Bar with Free-Text City Autocomplete (Airbnb style) */}
-      <section className="relative rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <Search size={16} className="text-slate-600 dark:text-slate-400" />
-            <span>Rechercher sur tous les corridors ({currentConfig.label})</span>
-          </div>
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Toutes villes mondiales autorisées
-          </span>
-        </div>
-
-        {/* Unified Search Input Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          {/* Departure Field (Free text + Suggestions) */}
-          <div className="md:col-span-5 relative">
-            <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+      {/* 3. Compact 2x2 Client-Mockup Search Card (Leaves Publications Visible Immediately Above-the-Fold!) */}
+      <section className="relative rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900 p-3 sm:p-4 shadow-xs space-y-2.5">
+        {/* 2x2 Row: Départ + Arrivée side-by-side even on mobile */}
+        <div className="grid grid-cols-[1fr,auto,1fr] gap-1.5 sm:gap-2.5 items-end">
+          <div className="min-w-0">
+            <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5 truncate">
               {currentConfig.departureLabel}
             </label>
             <CityAutocomplete
@@ -552,32 +529,28 @@ export function VoyageurPlatform({
                 setDepartureLocation(val);
                 setHasSearched(true);
               }}
-              placeholder="Tapez n'importe quelle ville de départ (ex: Paris, Alger, Lyon...)"
+              placeholder="Départ (Paris, Alger...)"
               className="w-full"
             />
           </div>
 
-          {/* Quick Invert Button */}
-          <div className="md:col-span-1 flex items-center justify-center pt-3 md:pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                const temp = departureLocation;
-                setDepartureLocation(arrivalLocation);
-                setArrivalLocation(temp);
-                setHasSearched(true);
-              }}
-              title="Inverser départ et arrivée"
-              aria-label="Inverser départ et arrivée"
-              className="w-10 h-10 rounded-full border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
-            >
-              <ArrowLeftRight size={16} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const temp = departureLocation;
+              setDepartureLocation(arrivalLocation);
+              setArrivalLocation(temp);
+              setHasSearched(true);
+            }}
+            title="Inverser départ et arrivée"
+            aria-label="Inverser départ et arrivée"
+            className="w-8 h-9 sm:w-9 sm:h-10 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0 mb-0.5"
+          >
+            <ArrowLeftRight size={14} />
+          </button>
 
-          {/* Arrival Field (Free text + Suggestions) */}
-          <div className="md:col-span-6 relative">
-            <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+          <div className="min-w-0">
+            <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-0.5 truncate">
               {currentConfig.arrivalLabel}
             </label>
             <CityAutocomplete
@@ -587,19 +560,18 @@ export function VoyageurPlatform({
                 setArrivalLocation(val);
                 setHasSearched(true);
               }}
-              placeholder="Tapez n'importe quelle destination (ex: Oran, Marseille, Constantine...)"
+              placeholder="Arrivée (Oran, Lyon...)"
               className="w-full"
             />
           </div>
         </div>
 
-        {/* Secondary Row: Date, Reference & Submit Button */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          {/* Travel Date */}
-          <div className="flex items-center gap-3 p-3 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 transition-all">
-            <Calendar size={18} className="text-slate-600 dark:text-slate-400 shrink-0" />
+        {/* Row 2: Date + Identifier side-by-side */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50">
+            <Calendar size={14} className="text-[#0284C7] shrink-0" />
             <div className="flex-1 min-w-0">
-              <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 {currentConfig.dateLabel}
               </label>
               <input
@@ -609,17 +581,16 @@ export function VoyageurPlatform({
                   setTravelDate(e.target.value);
                   setHasSearched(true);
                 }}
-                className="w-full bg-transparent font-bold text-xs sm:text-sm text-slate-900 dark:text-white outline-none cursor-pointer tabular-nums"
+                className="w-full bg-transparent font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white outline-none cursor-pointer tabular-nums"
               />
             </div>
           </div>
 
-          {/* Mode Identifier (Flight #, Vehicle model, Train #, etc.) */}
-          <div className="flex items-center gap-3 p-3 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50 transition-all">
-            <ModeIcon size={18} className="text-slate-600 dark:text-slate-400 shrink-0" />
+          <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50">
+            <ModeIcon size={14} className="text-[#0284C7] shrink-0" />
             <div className="flex-1 min-w-0">
-              <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                {currentConfig.identifierLabel} (optionnel)
+              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-wider truncate">
+                {currentConfig.identifierLabel}
               </label>
               <input
                 type="text"
@@ -629,118 +600,67 @@ export function VoyageurPlatform({
                   setHasSearched(true);
                 }}
                 placeholder={currentConfig.identifierPlaceholder}
-                className="w-full bg-transparent font-semibold text-xs sm:text-sm text-slate-900 dark:text-white outline-none"
+                className="w-full bg-transparent font-semibold text-[11px] sm:text-xs text-slate-900 dark:text-white outline-none"
               />
             </div>
           </div>
 
-          {/* CTA Search Button */}
           <button
             type="button"
             onClick={() => setHasSearched(true)}
-            className="w-full py-3.5 px-6 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="col-span-2 sm:col-span-1 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-105 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
           >
-            <Search size={18} strokeWidth={2.4} />
-            <span>Lancer la recherche</span>
+            <Search size={14} strokeWidth={2.5} />
+            <span>Rechercher un voyageur</span>
           </button>
         </div>
 
-        {/* Popular Recommended Corridors Chips */}
-        <div className="pt-2 border-t border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
-            Trajets fréquents :
-          </span>
-          {[
-            { from: "Paris", to: "Alger" },
-            { from: "Marseille", to: "Oran" },
-            { from: "Lyon", to: "Constantine" },
-            { from: "Paris", to: "Casablanca" },
-          ].map((corridor, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                setDepartureLocation(corridor.from);
-                setArrivalLocation(corridor.to);
-                setHasSearched(true);
-              }}
-              className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F8FAFC] dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 transition-all border border-[#E2E8F0] dark:border-slate-700 cursor-pointer whitespace-nowrap"
-            >
-              {corridor.from} → {corridor.to}
-            </button>
-          ))}
-          {(departureLocation || arrivalLocation || travelDate || referenceNumber || selectedCorridor) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCorridor("");
-                setDepartureLocation("");
-                setArrivalLocation("");
-                setTravelDate("");
-                setReferenceNumber("");
-                setHasSearched(false);
-              }}
-              className="text-[11px] font-semibold text-slate-500 hover:underline ml-auto cursor-pointer"
-            >
-              Réinitialiser les filtres
-            </button>
-          )}
-        </div>
-
-        {/* Dual Intent Selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        {/* Row 3: Compact 2-Column Intent Selector Pills (Matching Client Mockup #2) */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setSelectedIntent("send_parcel")}
-            className={`p-5 rounded-2xl text-left transition-all relative flex flex-col justify-between cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-left transition-all relative flex items-center gap-2 cursor-pointer ${
               selectedIntent === "send_parcel"
-                ? "border-2 border-[#059669] bg-[#ECFDF5]/60 dark:bg-emerald-950/30 shadow-xs"
-                : "border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/60 hover:border-slate-300"
+                ? "border-2 border-[#06B6D4] bg-[#ECFEFF]/70 dark:bg-cyan-950/30 shadow-2xs"
+                : "border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/60 hover:border-slate-300"
             }`}
           >
-            {selectedIntent === "send_parcel" && (
-              <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center shadow-xs">
-                <Check size={12} strokeWidth={3} />
-              </div>
-            )}
-            <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center mb-2">
-              <Package size={20} />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+            <Package size={16} className="text-[#0284C7] shrink-0" />
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white truncate">
                 J'envoie un colis
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
-                Transporter un paquet ou du volume ({currentConfig.shortLabel})
+              <p className="hidden sm:block text-[10px] text-slate-500 truncate">
+                Transporter un paquet ({currentConfig.shortLabel})
               </p>
             </div>
+            {selectedIntent === "send_parcel" && (
+              <Check size={13} strokeWidth={3} className="text-[#0284C7] shrink-0" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setSelectedIntent("find_luggage")}
-            className={`p-5 rounded-2xl text-left transition-all relative flex flex-col justify-between cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-left transition-all relative flex items-center gap-2 cursor-pointer ${
               selectedIntent === "find_luggage"
-                ? "border-2 border-[#059669] bg-[#ECFDF5]/60 dark:bg-emerald-950/30 shadow-xs"
-                : "border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/60 hover:border-slate-300"
+                ? "border-2 border-[#06B6D4] bg-[#ECFEFF]/70 dark:bg-cyan-950/30 shadow-2xs"
+                : "border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/60 hover:border-slate-300"
             }`}
           >
-            {selectedIntent === "find_luggage" && (
-              <div className="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center shadow-xs">
-                <Check size={12} strokeWidth={3} />
-              </div>
-            )}
-            <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center mb-2">
-              <Luggage size={20} />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+            <Luggage size={16} className="text-[#059669] shrink-0" />
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white truncate">
                 Je cherche de l'espace disponible
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5 tabular-nums">
-                Capacité disponible en {currentConfig.capacityUnit} (dès 8 € / {currentConfig.capacityUnit})
+              <p className="text-[10px] text-slate-500 truncate">
+                Dès 8 € / {currentConfig.capacityUnit}
               </p>
             </div>
+            {selectedIntent === "find_luggage" && (
+              <Check size={13} strokeWidth={3} className="text-[#059669] shrink-0" />
+            )}
           </button>
         </div>
       </section>

@@ -273,8 +273,8 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
         }}
       />
 
-      {/* 1. Compact Photographic Parisian Boutique Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#071024] text-white shadow-sm border border-slate-800/40 p-3.5 sm:p-6">
+      {/* 1. Compact Oceanic Parisian Boutique Hero Banner */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#0C2340] text-white shadow-sm border border-sky-900/30 p-3 sm:p-5">
         <div className="absolute inset-0 z-0" aria-hidden="true">
           <img
             src="/images/scene-boutique-paris.jpg"
@@ -285,29 +285,17 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(95deg, rgba(7,16,36,0.92) 0%, rgba(10,22,51,0.78) 54%, rgba(7,16,36,0.34) 100%)",
+                "linear-gradient(95deg, rgba(12,35,64,0.92) 0%, rgba(14,74,111,0.80) 56%, rgba(12,35,64,0.38) 100%)",
             }}
           />
         </div>
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5">
-          <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-emerald-300 text-[10px] sm:text-[11px] font-bold">
-                <ShoppingCart size={11} className="text-emerald-300" />
-                <span>Shop &amp; Go · Boutique &amp; Duty-Free</span>
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-200 font-medium">
-                <ShieldCheck size={13} className="text-emerald-400" />
-                <span>Ticket de caisse obligatoire · Séquestre Stripe · Remise main propre</span>
-              </span>
-            </div>
-
-            <h1 className="text-[17px] sm:text-2xl md:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <h1 className="text-[16px] sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
               Commandez en boutique &amp; Duty-Free dans le monde entier
             </h1>
-
-            <p className="hidden sm:block text-xs sm:text-sm text-slate-200/95 leading-relaxed font-normal max-w-xl">
-              Ajoutez vos articles au panier (duty-free, high-tech, parfumerie, pharmacie). Les voyageurs certifiés achètent avec ticket de caisse obligatoire sous séquestre Stripe.
+            <p className="hidden sm:block text-xs sm:text-sm text-sky-100/95 leading-relaxed max-w-xl">
+              Parcourez les demandes actives ci-dessous ou publiez votre panier d'achat en 30 secondes.
             </p>
           </div>
 
@@ -315,16 +303,16 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             <button
               type="button"
               onClick={() => setActiveView(activeView === 'order' ? 'browse' : 'order')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
             >
               {activeView === 'order' ? (
                 <>
-                  <Search size={15} />
+                  <Search size={14} />
                   <span>Voir les offres ({shoppingRequests.length})</span>
                 </>
               ) : (
                 <>
-                  <Plus size={15} strokeWidth={2.5} />
+                  <Plus size={14} strokeWidth={2.5} />
                   <span>Créer une commande (30 s)</span>
                 </>
               )}
@@ -335,136 +323,120 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
 
       {/* Confirmation Toast */}
       {publishedNotice && (
-        <div className="p-5 rounded-2xl bg-[#059669] text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-2 animate-in fade-in slide-in-from-top duration-300">
+        <div className="p-4 rounded-2xl bg-[#059669] text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-2 animate-in fade-in slide-in-from-top duration-300">
           <CheckCircle2 size={18} strokeWidth={2.5} />
           <span>Votre commande d'achat groupée a été publiée et transmise aux voyageurs en partance !</span>
         </div>
       )}
 
-      {/* Mandatory Proof of Purchase & Receipt Policy Notice Banner */}
-      <section className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-850 p-3.5 sm:p-5 shadow-2xs">
-        <div className="flex items-start gap-3">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-            <FileCheck2 size={18} />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
-              <span>Garantie Transparence : Reçu &amp; Ticket de caisse officiel</span>
-              <span className="text-[10px] bg-[#ECFDF5] text-[#059669] border border-[#059669]/20 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
-                Contrôle Anti-Fraude
-              </span>
-            </h3>
-            <p className="hidden sm:block text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Le voyageur avance le paiement en magasin certifié et photographie le ticket de caisse officiel dans l'application. Le montant réel déboursé est remboursé à l'euro près depuis votre séquestre Stripe, accompagné de sa commission de transport.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Slim Single-Line Receipt Guarantee Pill (Zero 180px Text Wall on Mobile!) */}
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#A7F3D0] dark:border-emerald-900/50 bg-[#ECFDF5]/60 dark:bg-emerald-950/30">
+        <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+          <FileCheck2 size={14} className="text-[#059669] shrink-0" />
+          <span className="truncate">Garantie Transparence : Reçu &amp; Ticket de caisse officiel</span>
+        </span>
+        <span className="text-[10px] bg-white dark:bg-slate-900 text-[#059669] border border-[#059669]/25 px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
+          Contrôle Anti-Fraude
+        </span>
+      </div>
 
-      {/* 2-Segment Mode Switcher: Demandes & Offres (Default) vs Express Order Form */}
-      <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
+      {/* 2-Segment Mode Switcher */}
+      <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer tabular-nums ${
+          className={`py-2 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer tabular-nums min-w-0 ${
             activeView === 'browse'
               ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Search size={15} className={activeView === 'browse' ? 'text-[#2563EB]' : ''} />
-          <span>Demandes d'achat ({shoppingRequests.length})</span>
+          <Search size={14} className={`shrink-0 ${activeView === 'browse' ? 'text-[#0284C7]' : ''}`} />
+          <span className="truncate">Demandes ({shoppingRequests.length})</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView('order')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`py-2 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
             activeView === 'order'
-              ? 'bg-[#2563EB] text-white shadow-xs'
+              ? 'bg-gradient-to-r from-[#06B6D4] to-[#0284C7] text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Plus size={15} />
-          <span>Créer ma commande</span>
+          <Plus size={14} className="shrink-0" />
+          <span className="truncate">Créer ma commande</span>
         </button>
       </div>
 
-      {/* View: Browse Shopping Requests */}
+      {/* View: Browse Shopping Requests (Publications Immediately Visible Above-the-Fold!) */}
       {activeView === 'browse' && (
-        <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
-                La Boutique Inversée · Commandes &amp; Offres populaires
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Achetez en boutique ou Duty-Free pour un particulier vérifié et percevez votre commission à la remise.
-              </p>
-            </div>
-            <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[11px] font-bold tabular-nums">
-              {filteredBrowseRequests.length} demande(s) active(s)
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-[#06B6D4] rounded-full inline-block" />
+              <span>La Boutique Inversée · Offres populaires</span>
+            </h2>
+            <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[10px] font-bold tabular-nums shrink-0">
+              {filteredBrowseRequests.length} actives
             </span>
           </div>
 
-          <div className="p-5 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 shadow-xs space-y-3.5">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <div className="relative flex-1">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un parfum, boutique, destination..."
-                  value={browseSearch}
-                  onChange={(e) => setBrowseSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:border-slate-400"
-                />
-              </div>
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-                {[
-                  { id: 'all', label: 'Tout' },
-                  { id: 'parfum', label: 'Parfums & Cosmétiques' },
-                  { id: 'apple', label: 'High-Tech & Apple' },
-                  { id: 'mode', label: 'Mode & Maroquinerie' },
-                  { id: 'duty', label: 'Duty-Free' },
-                ].map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setBrowseCategory(cat.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                      browseCategory === cat.id
-                        ? 'bg-[#2563EB] text-white shadow-xs'
-                        : 'bg-[#F8FAFC] border border-[#E2E8F0] dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
+          <div className="p-2.5 sm:p-3.5 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 shadow-2xs space-y-2">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Rechercher un parfum, smartphone, ville..."
+                value={browseSearch}
+                onChange={(e) => setBrowseSearch(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-xs focus:outline-none focus:border-[#0284C7]"
+              />
+            </div>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {[
+                { id: 'all', label: 'Tout' },
+                { id: 'parfum', label: 'Parfums' },
+                { id: 'apple', label: 'High-Tech' },
+                { id: 'mode', label: 'Mode & Sacs' },
+                { id: 'duty', label: 'Duty-Free' },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setBrowseCategory(cat.id)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    browseCategory === cat.id
+                      ? 'bg-[#0C2340] text-white'
+                      : 'bg-[#F8FAFC] border border-[#E2E8F0] dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
             </div>
           </div>
 
           {filteredBrowseRequests.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {filteredBrowseRequests.map((req) => (
                 <UnifiedListingCard
                   key={req.id}
                   request={req}
                   onSelect={() => onRequest?.(req)}
-                  ctaLabel="Acheter pour ce client"
+                  ctaLabel="Acheter"
                 />
               ))}
             </div>
           ) : (
-            <div className="p-8 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/80 text-center space-y-2">
-              <ShoppingCart size={32} className="mx-auto text-slate-400" />
-              <p className="text-sm font-bold text-slate-800 dark:text-white">Aucune demande d'achat ne correspond à votre filtre</p>
+            <div className="p-6 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/80 text-center space-y-2">
+              <p className="text-xs font-bold text-slate-800 dark:text-white">Aucune demande d'achat ne correspond à votre filtre</p>
               <button
                 type="button"
                 onClick={() => {
                   setBrowseSearch('');
                   setBrowseCategory('all');
                 }}
-                className="text-xs font-bold text-slate-700 hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#0284C7] hover:underline cursor-pointer"
               >
                 Réinitialiser la recherche
               </button>
