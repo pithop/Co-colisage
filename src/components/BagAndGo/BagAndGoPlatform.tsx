@@ -170,9 +170,10 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
   const [parcelNotes, setParcelNotes] = useState('');
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
-  // UI state
-  const [activeView, setActiveView] = useState<'send' | 'browse'>('send');
-  const [showVisualizer, setShowVisualizer] = useState(true);
+  // UI state — Feed-First: show existing offers & carriers immediately; toggle Express form on click
+  const [activeView, setActiveView] = useState<'send' | 'browse'>('browse');
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
+  const [showVisualizer, setShowVisualizer] = useState(false);
   const [publishedNotice, setPublishedNotice] = useState(false);
   const [carrierOrigin, setCarrierOrigin] = useState('');
   const [carrierDestination, setCarrierDestination] = useState('');
@@ -247,6 +248,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
       onRequest(newRequest);
     }
 
+    setActiveView('browse');
     setPublishedNotice(true);
     setTimeout(() => setPublishedNotice(false), 4500);
   };
@@ -305,14 +307,24 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             </p>
           </div>
 
-          <div className="hidden lg:flex items-center gap-3 px-4 py-3 rounded-xl bg-white/95 backdrop-blur-md border border-white/60 shrink-0 shadow-md text-slate-900">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center">
-              <Package size={20} className="text-[#2563EB]" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-slate-900 uppercase tracking-wide">Colisage Garanti</div>
-              <div className="text-[11px] text-slate-500">Avion · Voiture · Train · Bateau</div>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveView(activeView === 'send' ? 'browse' : 'send')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+            >
+              {activeView === 'send' ? (
+                <>
+                  <Truck size={15} />
+                  <span>Voir les offres ({_trips.length})</span>
+                </>
+              ) : (
+                <>
+                  <Plus size={15} strokeWidth={2.5} />
+                  <span>Publier un colis (30 s)</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </section>
@@ -325,32 +337,32 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
         </div>
       )}
 
-      {/* 2-Segment Control: Expédier un colis vs Trouver un transporteur */}
-      <div className="flex items-center justify-center p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 max-w-lg mx-auto border border-slate-200 dark:border-slate-700 shadow-xs">
-        <button
-          type="button"
-          onClick={() => setActiveView('send')}
-          className={`flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
-            activeView === 'send'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Package size={16} className={activeView === 'send' ? 'text-blue-600 dark:text-blue-400' : ''} />
-          <span>Expédier mon colis</span>
-        </button>
-
+      {/* 2-Segment Control: Offres & Transporteurs (Default) vs Express Form */}
+      <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 max-w-lg mx-auto border border-slate-200 dark:border-slate-700 shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
-          className={`flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
+          className={`py-2.5 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer min-w-0 ${
             activeView === 'browse'
               ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <Truck size={16} className={activeView === 'browse' ? 'text-blue-600 dark:text-blue-400' : ''} />
-          <span>Transporteurs ({_trips.length})</span>
+          <Truck size={15} className={`shrink-0 ${activeView === 'browse' ? 'text-blue-600 dark:text-blue-400' : ''}`} />
+          <span className="truncate">Offres ({_trips.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveView('send')}
+          className={`py-2.5 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer min-w-0 ${
+            activeView === 'send'
+              ? 'bg-[#2563EB] text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Plus size={15} className="shrink-0" />
+          <span className="truncate">Expédier un colis</span>
         </button>
       </div>
 
@@ -467,56 +479,83 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
         );
       })()}
 
-      {/* Interactive Parcel Visualizer Animation */}
-      <div className={`space-y-2 ${activeView === 'browse' ? 'hidden' : ''}`}>
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-1.5">
-            <Sparkles size={14} className="text-blue-600 dark:text-blue-400" />
-            Simulation Dynamique &amp; Gabarit 3D du Colis
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowVisualizer(!showVisualizer)}
-            className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-          >
-            {showVisualizer ? 'Masquer le simulateur' : 'Afficher le simulateur'}
-          </button>
-        </div>
-        {showVisualizer && (
-          <ParcelVisualizer
-            initialWeight={weightKg}
-            initialCategory={category}
-            onWeightChange={(newKg) => {
-              setWeightKg(newKg);
-              setProposedPrice(String(Math.round(18 + newKg * 11)));
-            }}
-          />
-        )}
-      </div>
-
-      {/* 2. Detailed Granular Form with 5 Specialized Blocks */}
+      {/* 2. Express 30-Second Parcel Creation Form (Progressive Disclosure) */}
       <form onSubmit={handleSubmit} className={`space-y-4 ${activeView === 'browse' ? 'hidden' : ''}`}>
-        {/* Block 1: Format & Dimensions Précises */}
+        {/* EXPRESS CORE CARD: 3 Essential Fields -> Post in < 30 seconds */}
         <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-850 border-b border-[#E2E8F0] dark:border-slate-800 text-slate-900 dark:text-white flex flex-wrap items-center justify-between gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <div className="flex items-center gap-2.5">
+          <div className="px-4 sm:px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-850 border-b border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">
               <span className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
-                <Box size={14} />
+                <Zap size={13} />
               </span>
-              <span>1. Format &amp; Dimensions du Colis</span>
+              <span>Publication Express · Moins de 30 secondes</span>
             </div>
-            <span className="text-[11px] normal-case bg-[#FFFFFF] border border-[#E2E8F0] px-2.5 py-0.5 rounded-full font-semibold text-slate-700 tabular-nums">
+            <span className="text-[11px] bg-[#FFFFFF] border border-[#E2E8F0] px-2.5 py-0.5 rounded-full font-semibold text-slate-700 tabular-nums">
               Volume : {volumeLitres} L · Poids volumétrique : {volumetricWeightKg} kg
             </span>
           </div>
 
-          <div className="p-5 space-y-4">
-            {/* Quick Presets Selection */}
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Sélectionnez un format prédéfini ou personnalisez les dimensions
+          <div className="p-4 sm:p-5 space-y-5">
+            {/* Step 1: Trajet (Départ ↔ Arrivée + 1-Tap Corridors) */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  1. Itinéraire du colis
+                </label>
+                <span className="text-[10px] font-semibold text-slate-400">Monde entier</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-2.5 items-end">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Départ
+                  </label>
+                  <CityAutocomplete
+                    name="departureCity"
+                    value={departureCity}
+                    onChange={setDepartureCity}
+                    placeholder="Ex : Alger, Paris, Marseille..."
+                    required
+                  />
+                </div>
+
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const temp = departureCity;
+                      setDepartureCity(destination);
+                      setDestination(temp);
+                    }}
+                    title="Inverser le sens du trajet"
+                    aria-label="Inverser le sens du trajet"
+                    className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                  >
+                    <ArrowLeftRight size={16} />
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Destination
+                  </label>
+                  <CityAutocomplete
+                    name="destination"
+                    value={destination}
+                    onChange={setDestination}
+                    placeholder="Ex : Paris, Alger, Montréal..."
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Step 2: Format en 1 clic + Poids */}
+            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                2. Format du colis en 1 clic (remplit poids, volume et prix)
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {PRESET_FORMATS.map((preset) => {
                   const isSelected = selectedPreset === preset.id && !isCustomDimensions;
                   return (
@@ -524,117 +563,38 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                       key={preset.id}
                       type="button"
                       onClick={() => handleSelectPreset(preset)}
-                      className={`p-3 rounded-xl border text-left transition-all relative flex flex-col justify-between ${
+                      className={`p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                         isSelected
                           ? 'border-2 border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 shadow-xs'
                           : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300'
                       }`}
                     >
                       {isSelected && (
-                        <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                        <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
                           <Check size={10} strokeWidth={3} />
                         </div>
                       )}
                       <div>
-                        <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
+                        <span className="font-extrabold text-xs text-slate-900 dark:text-white block pr-4">
                           {preset.name}
                         </span>
-                        <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
-                          {preset.length} × {preset.width} × {preset.height} cm
+                        <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5 tabular-nums">
+                          ~{preset.defaultKg} kg · {preset.recommendedPrice} €
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
-                        {preset.desc}
-                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
 
-            {/* Custom Dimensions Inputs (Length, Width, Height) */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <Maximize2 size={14} className="text-blue-600 dark:text-blue-400" />
-                  Dimensions exactes (cm) &amp; Volume en litres
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsCustomDimensions(true)}
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors ${
-                    isCustomDimensions
-                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                      : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  Mode dimensions sur-mesure
-                </button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    Longueur (cm)
-                  </label>
-                  <input
-                    type="number"
-                    min="5"
-                    max="150"
-                    value={lengthCm}
-                    onChange={(e) => {
-                      setIsCustomDimensions(true);
-                      setLengthCm(Number(e.target.value) || 10);
-                    }}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    Largeur (cm)
-                  </label>
-                  <input
-                    type="number"
-                    min="5"
-                    max="150"
-                    value={widthCm}
-                    onChange={(e) => {
-                      setIsCustomDimensions(true);
-                      setWidthCm(Number(e.target.value) || 10);
-                    }}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    Hauteur (cm)
-                  </label>
-                  <input
-                    type="number"
-                    min="2"
-                    max="150"
-                    value={heightCm}
-                    onChange={(e) => {
-                      setIsCustomDimensions(true);
-                      setHeightCm(Number(e.target.value) || 5);
-                    }}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Weight & Category Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div>
+              {/* Compact Weight Slider */}
+              <div className="pt-1">
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    Poids réel (kg)
+                    Ajuster le poids réel
                   </label>
-                  <span className="text-xs font-black text-blue-600 dark:text-blue-400">
-                    {weightKg} kg
+                  <span className="text-xs font-black text-blue-600 dark:text-blue-400 tabular-nums">
+                    {weightKg} kg (facturé IATA : {billableWeightKg} kg)
                   </span>
                 </div>
                 <input
@@ -650,15 +610,162 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                   }}
                   className="w-full accent-blue-600 cursor-pointer"
                 />
-                <div className="flex items-center justify-between text-[10px] text-slate-400 font-semibold mt-1">
-                  <span>0.2 kg</span>
-                  <span>Poids facturé IATA : <strong>{billableWeightKg} kg</strong></span>
-                  <span>35 kg</span>
+              </div>
+            </div>
+
+            {/* Step 3: Prix & Publication Immédiate */}
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tabular-nums">
+              <div className="flex items-center gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    3. Votre budget (€)
+                  </label>
+                  <div className="relative w-28">
+                    <span className="absolute left-3 top-2 text-slate-400 font-bold text-sm">€</span>
+                    <input
+                      type="number"
+                      min="10"
+                      value={proposedPrice}
+                      onChange={(e) => setProposedPrice(e.target.value)}
+                      className="w-full pl-7 pr-2 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-600 bg-[#F8FAFC] dark:bg-slate-800 font-black text-sm text-slate-900 dark:text-white outline-none focus:border-[#2563EB] text-center tabular-nums"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-0.5">
+                  <span className="inline-block px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] font-extrabold text-xs whitespace-nowrap">
+                    Gain voyageur : ~{travelerNetReward} €
+                  </span>
+                  <span className="block text-[11px] text-slate-500">
+                    Total séquestre : <strong>{totalShipperCost} €</strong>
+                  </span>
                 </div>
               </div>
 
+              <button
+                type="submit"
+                className="py-3.5 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer shadow-sm whitespace-nowrap"
+              >
+                <Send size={16} strokeWidth={2.4} />
+                <span>Publier ma demande de colis ({billableWeightKg} kg)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* COLLAPSIBLE ADVANCED OPTIONS (Dimensions exactes, Simulateur 3D, Logistique, Sécurité, Photo, Destinataire) */}
+        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
+            aria-expanded={showAdvancedOptions}
+            className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Maximize2 size={15} className="text-[#2563EB] shrink-0" />
+              <div className="min-w-0">
+                <span className="block text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                  Options avancées (facultatif)
+                </span>
+                <span className="block text-[11px] text-slate-500 truncate">
+                  Dimensions exactes (L×l×H), simulateur 3D, enlèvement domicile, fragile, photo, destinataire
+                </span>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 shrink-0">
+              {showAdvancedOptions ? 'Masquer' : 'Afficher'}
+            </span>
+          </button>
+
+          {showAdvancedOptions && (
+            <div className="p-4 sm:p-5 pt-2 border-t border-[#E2E8F0] dark:border-slate-800 space-y-5">
+              {/* Interactive 3D Parcel Visualizer */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-1.5">
+                    <Sparkles size={14} className="text-blue-600 dark:text-blue-400" />
+                    Simulateur de Colis Dynamique 3D
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowVisualizer(!showVisualizer)}
+                    className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                  >
+                    {showVisualizer ? 'Masquer 3D' : 'Ouvrir 3D'}
+                  </button>
+                </div>
+                {showVisualizer && (
+                  <ParcelVisualizer
+                    initialWeight={weightKg}
+                    initialCategory={category}
+                    onWeightChange={(newKg) => {
+                      setWeightKg(newKg);
+                      setProposedPrice(String(Math.round(18 + newKg * 11)));
+                    }}
+                  />
+                )}
+              </div>
+
+              {/* Custom Dimensions (L x W x H) */}
+              <div className="space-y-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <Maximize2 size={13} className="text-blue-600" />
+                  Dimensions exactes (cm)
+                </span>
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                      Longueur (cm)
+                    </label>
+                    <input
+                      type="number"
+                      min="5"
+                      max="150"
+                      value={lengthCm}
+                      onChange={(e) => {
+                        setIsCustomDimensions(true);
+                        setLengthCm(Number(e.target.value) || 10);
+                      }}
+                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                      Largeur (cm)
+                    </label>
+                    <input
+                      type="number"
+                      min="5"
+                      max="150"
+                      value={widthCm}
+                      onChange={(e) => {
+                        setIsCustomDimensions(true);
+                        setWidthCm(Number(e.target.value) || 10);
+                      }}
+                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                      Hauteur (cm)
+                    </label>
+                    <input
+                      type="number"
+                      min="2"
+                      max="150"
+                      value={heightCm}
+                      onChange={(e) => {
+                        setIsCustomDimensions(true);
+                        setHeightCm(Number(e.target.value) || 5);
+                      }}
+                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Category Chips */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
                   Catégorie de contenu
                 </label>
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="Catégorie de marchandise">
@@ -688,457 +795,144 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                   ))}
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Block 2: Logistique de Prise en Charge & Remise */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-850 border-b border-[#E2E8F0] dark:border-slate-800 text-slate-900 dark:text-white flex items-center gap-2.5 font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <span className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
-              <Truck size={14} />
-            </span>
-            <span>2. Logistique de Prise en Charge &amp; Remise</span>
-          </div>
-
-          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Departure Handover */}
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Point de collecte (Départ)
-              </label>
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setPickupOption('station_dropoff')}
-                  className={`w-full p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                    pickupOption === 'station_dropoff'
-                      ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300'
-                  }`}
-                >
-                  <MapPin size={18} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                      Dépôt au voyageur (Gratuit)
-                    </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Vous déposez le colis au point de rendez-vous convenu (aéroport, gare, station).
-                    </span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPickupOption('home_pickup')}
-                  className={`w-full p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                    pickupOption === 'home_pickup'
-                      ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300'
-                  }`}
-                >
-                  <Home size={18} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-slate-900 dark:text-white">
-                        Enlèvement à domicile (+8 €)
-                      </span>
-                      <span className="text-[10px] font-extrabold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 px-1.5 py-0.5 rounded">
-                        +8 €
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Le transporteur ou un coursier partenaire vient récupérer le colis à votre adresse.
-                    </span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* Arrival Handover */}
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Distribution finale (Arrivée)
-              </label>
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setDeliveryOption('station_meetup')}
-                  className={`w-full p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                    deliveryOption === 'station_meetup'
-                      ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300'
-                  }`}
-                >
-                  <User size={18} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                      Remise en main propre (Inclus)
-                    </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Le destinataire retrouve le voyageur au terminal ou au lieu convenu avec le code PIN.
-                    </span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setDeliveryOption('home_delivery')}
-                  className={`w-full p-3 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                    deliveryOption === 'home_delivery'
-                      ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300'
-                  }`}
-                >
-                  <Home size={18} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-slate-900 dark:text-white">
-                        Livraison à domicile destinataire (+10 €)
-                      </span>
-                      <span className="text-[10px] font-extrabold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 px-1.5 py-0.5 rounded">
-                        +10 €
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Acheminement direct jusqu'à la porte ou l'entreprise du destinataire.
-                    </span>
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Block 3: Sécurité, Normes & Exigences Spéciales */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-850 border-b border-[#E2E8F0] dark:border-slate-800 text-slate-900 dark:text-white flex items-center gap-2.5 font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <span className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
-              <ShieldCheck size={14} />
-            </span>
-            <span>3. Sécurité, Normes &amp; Scellé de Garantie</span>
-          </div>
-
-          <div className="p-5 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Fragile */}
-              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
-                <div className="flex items-center gap-2.5">
-                  <AlertTriangle size={18} className="text-amber-500 shrink-0" />
-                  <div>
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                      Colis Fragile
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Verre, céramique, écrans, composants délicats
-                    </span>
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isFragile}
-                  onChange={(e) => setIsFragile(e.target.checked)}
-                  className="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer"
-                />
-              </label>
-
-              {/* Lithium Battery */}
-              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
-                <div className="flex items-center gap-2.5">
-                  <BatteryCharging size={18} className="text-blue-600 dark:text-blue-400 shrink-0" />
-                  <div>
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                      Batterie Lithium incluse
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Téléphone, PC portable, drone (norme IATA transport)
-                    </span>
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={hasLithiumBattery}
-                  onChange={(e) => setHasLithiumBattery(e.target.checked)}
-                  className="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer"
-                />
-              </label>
-
-              {/* Tamper seal */}
-              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck size={18} className="text-emerald-500 shrink-0" />
-                  <div>
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                      Scellé de sécurité numéroté
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Scellé avec numéro unique photographié avant départ
-                    </span>
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isTamperSealed}
-                  onChange={(e) => setIsTamperSealed(e.target.checked)}
-                  className="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer"
-                />
-              </label>
-
-              {/* Invoice attached */}
-              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
-                <div className="flex items-center gap-2.5">
-                  <FileText size={18} className="text-slate-700 dark:text-slate-300 shrink-0" />
-                  <div>
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                      Facture / Justificatif joint
-                    </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      Facilite le passage en douane et l'assurance
-                    </span>
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={hasInvoice}
-                  onChange={(e) => setHasInvoice(e.target.checked)}
-                  className="w-4 h-4 rounded text-blue-600 accent-blue-600 cursor-pointer"
-                />
-              </label>
-            </div>
-
-            {/* Photo preview upload */}
-            <div>
-              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                Photo du colis préparé (recommandé pour vérification préalable)
-              </label>
-              <label className="relative flex flex-col items-center justify-center p-4 h-28 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 hover:border-blue-500 dark:hover:border-blue-500 cursor-pointer transition-all overflow-hidden group">
-                {photoPreview ? (
-                  <img
-                    src={photoPreview}
-                    alt="Colis"
-                    className="w-full h-full object-cover rounded-xl"
-                  />
-                ) : (
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                      <Camera size={20} />
-                    </div>
-                    <div>
-                      <span className="text-xs font-bold text-slate-900 dark:text-slate-200 block">
-                        Télécharger une photo de votre colis
-                      </span>
-                      <span className="text-[10px] text-slate-400">
-                        PNG, JPG jusqu'à 5 Mo · Rassure les voyageurs certifiés
-                      </span>
-                    </div>
-                  </div>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="sr-only"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* Block 4: Trajet & Destinataire */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-850 border-b border-[#E2E8F0] dark:border-slate-800 text-slate-900 dark:text-white flex flex-wrap items-center justify-between gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
-                <MapPin size={14} />
-              </span>
-              <span>4. Trajet, Urgence &amp; Destinataire</span>
-            </div>
-            <span className="text-[10px] font-semibold bg-[#FFFFFF] border border-[#E2E8F0] px-2.5 py-0.5 rounded-full text-slate-600">
-              Saisie libre monde entier
-            </span>
-          </div>
-
-          <div className="p-5 space-y-4">
-            {/* Quick Corridor Chips */}
-            <div>
-              <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                Lignes fréquentes en 1 clic
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { from: "Alger", to: "Paris" },
-                  { from: "Paris", to: "Alger" },
-                  { from: "Marseille", to: "Oran" },
-                  { from: "Lyon", to: "Constantine" },
-                  { from: "Montréal", to: "Alger" },
-                  { from: "Casablanca", to: "Paris" },
-                ].map((chip) => (
+              {/* Logistics: Pickup & Delivery */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Collecte (Départ)
+                  </label>
                   <button
-                    key={`${chip.from}-${chip.to}`}
                     type="button"
-                    onClick={() => {
-                      setDepartureCity(chip.from);
-                      setDestination(chip.to);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                      departureCity === chip.from && destination === chip.to
-                        ? "border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 ring-1 ring-blue-600/30"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                    onClick={() => setPickupOption('station_dropoff')}
+                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
+                      pickupOption === 'station_dropoff'
+                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
                     }`}
                   >
-                    {chip.from} <ArrowRight size={11} className="text-slate-400 inline mx-0.5" /> {chip.to}
+                    <MapPin size={16} className="text-blue-600 shrink-0" />
+                    <span className="font-bold text-xs text-slate-900 dark:text-white">Dépôt au voyageur (Gratuit)</span>
                   </button>
-                ))}
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => setPickupOption('home_pickup')}
+                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
+                      pickupOption === 'home_pickup'
+                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                    }`}
+                  >
+                    <Home size={16} className="text-blue-600 shrink-0" />
+                    <span className="font-bold text-xs text-slate-900 dark:text-white">Enlèvement à domicile (+8 €)</span>
+                  </button>
+                </div>
 
-            {/* Departure / Arrival with Swap Button */}
-            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-3 items-end">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Ville / Pays de départ
-                </label>
-                <CityAutocomplete
-                  name="departureCity"
-                  value={departureCity}
-                  onChange={setDepartureCity}
-                  placeholder="Ex : Alger, Oran, Batna, Paris..."
-                  required
-                />
-              </div>
-
-              <div className="flex justify-center pb-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const temp = departureCity;
-                    setDepartureCity(destination);
-                    setDestination(temp);
-                  }}
-                  title="Inverser le sens du trajet"
-                  aria-label="Inverser le sens du trajet"
-                  className="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 hover:border-slate-300 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                >
-                  <ArrowLeftRight size={18} />
-                </button>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Ville / Pays de destination
-                </label>
-                <CityAutocomplete
-                  name="destination"
-                  value={destination}
-                  onChange={setDestination}
-                  placeholder="Ex : Paris, Marseille, Montréal, Lyon..."
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Délai souhaité
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'Normal', label: 'Standard', sub: '3 à 5 j.' },
-                    { id: 'Urgent', label: 'Urgent', sub: '≤ 48h' },
-                    { id: 'Très urgent', label: 'Express', sub: '≤ 24h' },
-                  ].map((u) => {
-                    const isSelected = urgency === u.id;
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => setUrgency(u.id)}
-                        className={`p-2 rounded-xl text-center transition-all cursor-pointer border ${
-                          isSelected
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                            : 'bg-slate-50/70 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="font-bold text-xs">{u.label}</div>
-                        <div className={`text-[10px] ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>{u.sub}</div>
-                      </button>
-                    );
-                  })}
+                <div className="space-y-2">
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    Remise (Arrivée)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryOption('station_meetup')}
+                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
+                      deliveryOption === 'station_meetup'
+                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                    }`}
+                  >
+                    <User size={16} className="text-blue-600 shrink-0" />
+                    <span className="font-bold text-xs text-slate-900 dark:text-white">Remise en main propre (Inclus)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryOption('home_delivery')}
+                    className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
+                      deliveryOption === 'home_delivery'
+                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                    }`}
+                  >
+                    <Home size={16} className="text-blue-600 shrink-0" />
+                    <span className="font-bold text-xs text-slate-900 dark:text-white">Livraison à domicile (+10 €)</span>
+                  </button>
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Destinataire (Nom &amp; Téléphone)
+              {/* Security Checkboxes */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
+                    <AlertTriangle size={15} className="text-amber-500" />
+                    Colis Fragile
+                  </span>
+                  <input type="checkbox" checked={isFragile} onChange={(e) => setIsFragile(e.target.checked)} className="w-4 h-4 accent-blue-600" />
                 </label>
-                <input
-                  type="text"
-                  value={recipient}
-                  onChange={(e) => setRecipient(e.target.value)}
-                  placeholder="Nom du destinataire qui recevra le code PIN"
-                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-                />
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
+                    <BatteryCharging size={15} className="text-blue-600" />
+                    Batterie Lithium incluse
+                  </span>
+                  <input type="checkbox" checked={hasLithiumBattery} onChange={(e) => setHasLithiumBattery(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                </label>
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
+                    <ShieldCheck size={15} className="text-emerald-500" />
+                    Scellé de sécurité numéroté
+                  </span>
+                  <input type="checkbox" checked={isTamperSealed} onChange={(e) => setIsTamperSealed(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                </label>
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
+                    <FileText size={15} className="text-slate-600" />
+                    Facture / Justificatif joint
+                  </span>
+                  <input type="checkbox" checked={hasInvoice} onChange={(e) => setHasInvoice(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                </label>
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Instructions particulières ou description du contenu
-                </label>
-                <input
-                  type="text"
-                  value={parcelNotes}
-                  onChange={(e) => setParcelNotes(e.target.value)}
-                  placeholder="Ex : Médicaments thermosensibles à conserver en cabine, boîte scellée..."
-                  className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-                />
+              {/* Recipient, Notes & Photo */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Destinataire (Nom &amp; Téléphone)
+                  </label>
+                  <input
+                    type="text"
+                    value={recipient}
+                    onChange={(e) => setRecipient(e.target.value)}
+                    placeholder="Nom du destinataire (code PIN)"
+                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Instructions / Description
+                  </label>
+                  <input
+                    type="text"
+                    value={parcelNotes}
+                    onChange={(e) => setParcelNotes(e.target.value)}
+                    placeholder="Ex : Boîte scellée, cabine uniquement..."
+                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                  />
+                </div>
               </div>
+
+              <label className="relative flex items-center justify-center p-3 h-20 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 hover:border-blue-500 cursor-pointer transition-all overflow-hidden">
+                {photoPreview ? (
+                  <img src={photoPreview} alt="Colis" className="w-full h-full object-cover rounded-lg" />
+                ) : (
+                  <div className="flex items-center gap-2.5 text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <Camera size={16} className="text-blue-600" />
+                    <span>Ajouter une photo du colis (facultatif)</span>
+                  </div>
+                )}
+                <input type="file" accept="image/*" onChange={handlePhotoUpload} className="sr-only" />
+              </label>
             </div>
-          </div>
+          )}
         </div>
-
-        {/* Block 5: Rémunération Proposée & Séquestre Stripe */}
-        <div className="p-5 rounded-2xl bg-[#FFFFFF] dark:bg-slate-850 border border-[#E2E8F0] dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 tabular-nums">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm text-slate-900 dark:text-white">
-                Rémunération de transport proposée :
-              </span>
-              <span className="text-xs text-slate-500">
-                (Hors options logistiques)
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-              Total à payer sous séquestre : <strong className="tabular-nums">{totalShipperCost} €</strong> ({priceNum} € transport + {pickupFee} € collecte + {deliveryFee} € livraison)
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="relative w-28">
-              <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">€</span>
-              <input
-                type="number"
-                min="10"
-                value={proposedPrice}
-                onChange={(e) => setProposedPrice(e.target.value)}
-                className="w-full pl-7 pr-2 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-600 bg-[#FFFFFF] dark:bg-slate-800 font-black text-sm text-slate-900 dark:text-white outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 text-center tabular-nums"
-              />
-            </div>
-
-            <div className="px-4 py-2.5 rounded-2xl bg-[#059669] text-white font-extrabold text-xs sm:text-sm whitespace-nowrap tabular-nums">
-              Gain voyageur net : ~{travelerNetReward} €
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Primary CTA Button (#2563EB) */}
-        <button
-          type="submit"
-          className="w-full py-4 px-6 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer tabular-nums"
-        >
-          <Send size={18} strokeWidth={2.4} />
-          <span>Publier ma demande de colis ({billableWeightKg} kg facturés)</span>
-        </button>
       </form>
 
       {/* 4. Section "Mes demandes récentes" */}

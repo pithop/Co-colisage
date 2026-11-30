@@ -107,8 +107,9 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
   const [recipient, setRecipient] = useState('');
   const [acceptNegotiation, setAcceptNegotiation] = useState(true);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  // UI state
-  const [activeView, setActiveView] = useState<'order' | 'browse'>('order');
+  // UI state — Feed-First: show popular shopping offers immediately; open Express order form on click
+  const [activeView, setActiveView] = useState<'order' | 'browse'>('browse');
+  const [showAdvancedShopOptions, setShowAdvancedShopOptions] = useState(false);
   const [showVisualizer, setShowVisualizer] = useState(false);
 
   // Success notification
@@ -247,6 +248,7 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       onRequest(newRequest);
     }
 
+    setActiveView('browse');
     setPublishedNotice(true);
     setTimeout(() => setPublishedNotice(false), 4500);
   };
@@ -309,14 +311,24 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             </p>
           </div>
 
-          <div className="hidden lg:flex items-center gap-3 px-4 py-3 rounded-xl bg-white/95 backdrop-blur-md border border-white/60 shadow-md shrink-0 text-slate-900">
-            <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center">
-              <ShoppingBag size={20} className="text-[#059669]" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-slate-900 uppercase tracking-wide">Boutiques &amp; Duty-Free</div>
-              <div className="text-[11px] text-slate-500">Paris · Milan · Dubaï · Londres</div>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveView(activeView === 'order' ? 'browse' : 'order')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+            >
+              {activeView === 'order' ? (
+                <>
+                  <Search size={15} />
+                  <span>Voir les offres ({shoppingRequests.length})</span>
+                </>
+              ) : (
+                <>
+                  <Plus size={15} strokeWidth={2.5} />
+                  <span>Créer une commande (30 s)</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </section>
@@ -349,31 +361,31 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
         </div>
       </section>
 
-      {/* 2-Segment Mode Switcher: Commander vs Demandes en cours */}
-      <div className="flex items-center p-1.5 bg-[#F8FAFC] dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-xs">
+      {/* 2-Segment Mode Switcher: Demandes & Offres (Default) vs Express Order Form */}
+      <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setActiveView('browse')}
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer tabular-nums ${
+            activeView === 'browse'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          <Search size={15} className={activeView === 'browse' ? 'text-[#2563EB]' : ''} />
+          <span>Demandes d'achat ({shoppingRequests.length})</span>
+        </button>
         <button
           type="button"
           onClick={() => setActiveView('order')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeView === 'order'
               ? 'bg-[#2563EB] text-white shadow-xs'
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          <ShoppingCart size={16} />
+          <Plus size={15} />
           <span>Créer ma commande</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView('browse')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer tabular-nums ${
-            activeView === 'browse'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-          }`}
-        >
-          <Search size={16} />
-          <span>Demandes d'achat ({shoppingRequests.length})</span>
         </button>
       </div>
 
@@ -700,17 +712,67 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
           </div>
         </div>
 
-        {/* Block 2: Commission Voyageur & Ventilation Financière */}
+        {/* Block 2: Trajet, Commission & Séquestre Express (< 30 s) */}
         <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#E2E8F0] dark:border-slate-700 text-slate-900 dark:text-white flex items-center gap-2.5 font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <span className="w-6 h-6 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
-              <Euro size={14} />
+          <div className="px-4 sm:px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#E2E8F0] dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-between gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
+                <Euro size={14} />
+              </span>
+              <span>2. Trajet, Commission &amp; Séquestre</span>
+            </div>
+            <span className="text-[10px] font-bold bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 px-2.5 py-0.5 rounded-full text-slate-600 dark:text-slate-300">
+              Publication 30 s
             </span>
-            <span>2. Rémunération du Voyageur &amp; Séquestre Bancaire</span>
           </div>
 
-          <div className="p-5 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div className="p-4 sm:p-5 space-y-4">
+            {/* Compact Route Row */}
+            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-2.5 items-end">
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  Ville d'achat
+                </label>
+                <CityAutocomplete
+                  name="departureLocation"
+                  value={departureLocation}
+                  onChange={setDepartureLocation}
+                  placeholder="Ex : Paris, Marseille, Milan, Dubaï..."
+                />
+              </div>
+
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const temp = departureLocation;
+                    setDepartureLocation(deliveryLocation);
+                    setDeliveryLocation(temp);
+                  }}
+                  title="Inverser les villes"
+                  aria-label="Inverser les villes"
+                  className="w-9 h-9 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                >
+                  <ArrowLeftRight size={16} />
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  Ville de livraison
+                </label>
+                <CityAutocomplete
+                  name="deliveryLocation"
+                  value={deliveryLocation}
+                  onChange={setDeliveryLocation}
+                  placeholder="Ex : Alger, Oran, Constantine..."
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Commission + Financial Recap */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-slate-100 dark:border-slate-800">
               <div>
                 <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Commission proposée au voyageur (€)
@@ -722,26 +784,25 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                     min="10"
                     value={commission}
                     onChange={(e) => setCommission(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-black text-sm text-slate-900 dark:text-white outline-none tabular-nums"
+                    className="w-full pl-8 pr-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-black text-sm text-slate-900 dark:text-white outline-none tabular-nums"
                   />
                 </div>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block tabular-nums">
-                  Recommandé pour ce panier : <strong className="text-[#059669]">{Math.max(15, Math.round(itemsSubtotal * 0.18))} €</strong>
+                  Recommandé : <strong className="text-[#059669]">{Math.max(15, Math.round(itemsSubtotal * 0.18))} €</strong>
                 </span>
               </div>
 
-              {/* Financial Recap Card */}
-              <div className="p-5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1.5 text-xs tabular-nums">
+              <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1 text-xs tabular-nums">
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Prix d'achat réel en boutique :</span>
+                  <span>Sous-total boutique :</span>
                   <span className="font-bold">{itemsSubtotal} €</span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                  <span>Commission nette voyageur :</span>
+                  <span>Commission voyageur :</span>
                   <span className="font-bold text-[#059669]">+{commNum} €</span>
                 </div>
                 <div className="flex justify-between text-slate-500 dark:text-slate-400 text-[11px]">
-                  <span>Frais séquestre Stripe &amp; assurance (3%) :</span>
+                  <span>Séquestre Stripe (3%) :</span>
                   <span>{stripeEscrowFee} €</span>
                 </div>
                 <div className="pt-1.5 border-t border-[#E2E8F0] dark:border-slate-700 flex justify-between font-black text-sm text-slate-900 dark:text-white">
@@ -750,153 +811,85 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                 </div>
               </div>
             </div>
-
-            {/* Negotiation Toggle */}
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/40 border border-[#E2E8F0] dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Handshake size={18} className="text-[#059669]" />
-                <span className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-200">
-                  Accepter les contre-propositions de commission ?
-                </span>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={acceptNegotiation}
-                  onChange={(e) => setAcceptNegotiation(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#059669]" />
-              </label>
-            </div>
           </div>
         </div>
 
-        {/* Block 3: Logistique & Remise en Main Propre */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#E2E8F0] dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-between font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
-                <MapPin size={14} />
+        {/* Collapsible Optional Advanced Options */}
+        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowAdvancedShopOptions(!showAdvancedShopOptions)}
+            aria-expanded={showAdvancedShopOptions}
+            className="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+          >
+            <div className="min-w-0">
+              <span className="block text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                Options avancées (facultatif)
               </span>
-              <span>3. Trajet, Date Limite &amp; Destinataire</span>
+              <span className="block text-[11px] text-slate-500 truncate">
+                Date limite, nom du destinataire, négociation de commission
+              </span>
             </div>
-            <span className="text-[10px] font-bold bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 px-2.5 py-0.5 rounded-full text-slate-600 dark:text-slate-300">
-              Saisie libre monde entier
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 shrink-0">
+              {showAdvancedShopOptions ? 'Masquer' : 'Afficher'}
             </span>
-          </div>
+          </button>
 
-          <div className="p-5 space-y-4">
-            {/* Quick Corridor Chips */}
-            <div>
-              <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
-                Villes d'achat &amp; livraison fréquentes
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { from: "Paris", to: "Alger" },
-                  { from: "Marseille", to: "Oran" },
-                  { from: "Lyon", to: "Constantine" },
-                  { from: "Paris", to: "Casablanca" },
-                ].map((chip) => (
-                  <button
-                    key={`${chip.from}-${chip.to}`}
-                    type="button"
-                    onClick={() => {
-                      setDepartureLocation(chip.from);
-                      setDeliveryLocation(chip.to);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer whitespace-nowrap ${
-                      departureLocation === chip.from && deliveryLocation === chip.to
-                        ? "border-[#059669] bg-[#ECFDF5] text-[#059669]"
-                        : "border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:border-slate-300"
-                    }`}
-                  >
-                    {chip.from} <ArrowRight size={11} className="text-slate-400 inline mx-0.5" /> {chip.to}
-                  </button>
-                ))}
+          {showAdvancedShopOptions && (
+            <div className="p-4 sm:p-5 pt-3 border-t border-[#E2E8F0] dark:border-slate-800 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Date limite de réception
+                  </label>
+                  <input
+                    type="date"
+                    value={deadlineDate}
+                    onChange={(e) => setDeadlineDate(e.target.value)}
+                    className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    Destinataire (Nom &amp; Contact)
+                  </label>
+                  <input
+                    type="text"
+                    value={recipient}
+                    onChange={(e) => setRecipient(e.target.value)}
+                    placeholder="Personne qui recevra la livraison"
+                    className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/40 border border-[#E2E8F0] dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <Handshake size={16} className="text-[#059669]" />
+                  <span className="font-bold text-xs text-slate-900 dark:text-slate-200">
+                    Accepter les contre-propositions de commission ?
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acceptNegotiation}
+                    onChange={(e) => setAcceptNegotiation(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#059669]" />
+                </label>
               </div>
             </div>
-
-            {/* Departure / Arrival with Swap Button */}
-            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-3 items-end">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Ville d'achat souhaitée
-                </label>
-                <CityAutocomplete
-                  name="departureLocation"
-                  value={departureLocation}
-                  onChange={setDepartureLocation}
-                  placeholder="Ex : Paris, Marseille, Milan, Dubaï..."
-                />
-              </div>
-
-              <div className="flex justify-center pb-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const temp = departureLocation;
-                    setDepartureLocation(deliveryLocation);
-                    setDeliveryLocation(temp);
-                  }}
-                  title="Inverser les villes"
-                  aria-label="Inverser les villes"
-                  className="w-10 h-10 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-                >
-                  <ArrowLeftRight size={18} />
-                </button>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Ville de livraison finale
-                </label>
-                <CityAutocomplete
-                  name="deliveryLocation"
-                  value={deliveryLocation}
-                  onChange={setDeliveryLocation}
-                  placeholder="Ex : Alger, Oran, Constantine, Batna..."
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Date limite de réception souhaitée
-                </label>
-                <input
-                  type="date"
-                  value={deadlineDate}
-                  onChange={(e) => setDeadlineDate(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-semibold text-xs sm:text-sm text-slate-900 dark:text-white outline-none tabular-nums"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Destinataire (Nom &amp; Contact)
-                </label>
-                <input
-                  type="text"
-                  value={recipient}
-                  onChange={(e) => setRecipient(e.target.value)}
-                  placeholder="Personne qui recevra la livraison"
-                  className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-semibold text-xs sm:text-sm text-slate-900 dark:text-white outline-none"
-                />
-              </div>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Big Oceanic Blue Pill CTA Button */}
         <button
           type="submit"
-          className="w-full py-4 px-6 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all active:scale-[0.99] cursor-pointer tabular-nums"
+          className="w-full py-3.5 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer tabular-nums"
         >
-          <Send size={18} strokeWidth={2.4} />
+          <Send size={17} strokeWidth={2.4} />
           <span>Publier ma commande d'achat ({basket.length} articles · {totalBudget} €)</span>
         </button>
       </form>

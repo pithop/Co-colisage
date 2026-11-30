@@ -44,20 +44,27 @@ test.describe("Tri-Modal Platforms & Multi-Modal Capabilities", () => {
     await page.goto("/#bagandgo", { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1")).toContainText("Expédiez vos colis au millimètre près");
 
-    // Check 5 preset cards
+    // Feed-first: existing offers & carriers are shown immediately by default
+    await expect(page.locator("text=Trajets & transporteurs acceptant des colis")).toBeVisible();
+
+    // Open the Express 30-second parcel form via top button
+    await page.click("button:has-text('Publier un colis (30 s)')");
+
+    // Check 5 preset cards immediately visible in Express form
     await expect(page.locator("text=Enveloppe A4")).toBeVisible();
     await expect(page.locator("text=Boîte à chaussures")).toBeVisible();
     await expect(page.locator("text=Carton standard")).toBeVisible();
     await expect(page.locator("text=Format Valise cabine")).toBeVisible();
     await expect(page.locator("text=Grand carton XL")).toBeVisible();
+    await expect(page.locator("text=Poids volumétrique").first()).toBeVisible();
+
+    // Expand optional advanced options (dimensions, logistics, security, 3D simulator)
+    await page.click("button:has-text('Options avancées (facultatif)')");
 
     // Check custom dimensions inputs
     await expect(page.locator("text=Longueur (cm)")).toBeVisible();
     await expect(page.locator("text=Largeur (cm)")).toBeVisible();
     await expect(page.locator("text=Hauteur (cm)")).toBeVisible();
-
-    // Check volume and volumetric weight badges
-    await expect(page.locator("text=Poids volumétrique").first()).toBeVisible();
 
     // Check logistics options
     await expect(page.locator("text=Dépôt au voyageur")).toBeVisible();
@@ -68,7 +75,7 @@ test.describe("Tri-Modal Platforms & Multi-Modal Capabilities", () => {
     await expect(page.locator("text=Batterie Lithium incluse")).toBeVisible();
     await expect(page.locator("text=Scellé de sécurité numéroté")).toBeVisible();
 
-    // Check ParcelVisualizer
+    // Check ParcelVisualizer label
     await expect(page.locator("text=Simulateur de Colis Dynamique").first()).toBeVisible();
   });
 
@@ -76,8 +83,12 @@ test.describe("Tri-Modal Platforms & Multi-Modal Capabilities", () => {
     await page.goto("/#shopandgo", { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1")).toContainText("Commandez en boutique & Duty-Free");
 
-    // Check mandatory proof-of-purchase policy banner
+    // Check mandatory proof-of-purchase policy banner & feed-first popular offers
     await expect(page.locator("text=Garantie Transparence : Reçu & Ticket de caisse officiel")).toBeVisible();
+    await expect(page.locator("text=La Boutique Inversée")).toBeVisible();
+
+    // Open Express order creation form via top button
+    await page.click("button:has-text('Créer une commande (30 s)')");
 
     // Check basket list
     await expect(page.locator("text=Mon Panier d'Articles")).toBeVisible();
