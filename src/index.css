@@ -360,11 +360,11 @@ h1, h2, h3 {
 }
 
 /* Forced-colors & WCAG 1.4.1 non-color active tab shape indicator (modern-web-guidance: tabs) */
-[role="tab"]:not(.handover-tabs [role="tab"]) {
+[role="tab"]:not(.handover-tabs [role="tab"], .voyageur-mode-tabs [role="tab"], .role-selector-tabs [role="tab"]) {
   position: relative;
 }
 
-[role="tab"][aria-selected="true"]:not(.handover-tabs [role="tab"])::after {
+[role="tab"][aria-selected="true"]:not(.handover-tabs [role="tab"], .voyageur-mode-tabs [role="tab"], .role-selector-tabs [role="tab"])::after {
   content: "";
   position: absolute;
   inset: auto 10px 0;

@@ -21,7 +21,8 @@ html[data-theme="dark"] .unified-header.site-header,
 }
 .unified-header .brand-wrap { flex: 0 0 auto; gap: 4px; }
 .unified-header .bagvoyage-insignia { width: 30px; height: 32px; }
-.unified-header .bagvoyage-wordmark { font-size: 19px; font-weight: 750; letter-spacing: -.7px; background: none; -webkit-text-fill-color: #172438; }
+.unified-header .bagvoyage-wordmark { font-size: 19px; font-weight: 750; letter-spacing: -.7px; background: none; }
+:is(.dark, [data-theme="dark"]) .unified-header .bagvoyage-wordmark { color: #f8fafc; -webkit-text-fill-color: #f8fafc; }
 .header-rail { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; height: 100%; }
 .header-rail::-webkit-scrollbar { display: none; }
 .unified-header .desktop-nav { display: flex; flex-shrink: 0; gap: 3px; height: 100%; align-items: center; }

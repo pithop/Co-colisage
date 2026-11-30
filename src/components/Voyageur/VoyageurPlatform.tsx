@@ -436,7 +436,7 @@ export function VoyageurPlatform({
         aria-label="Modes de transport pour voyageurs"
         className="rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-1.5 shadow-2xs"
       >
-        <div className="flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 gap-1.5" role="tablist">
+        <div className="voyageur-mode-tabs flex overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 gap-1.5" role="tablist">
           {(Object.keys(MODE_CONFIGS) as TransportMode[]).map((modeKey) => {
             const config = MODE_CONFIGS[modeKey];
             const Icon = config.icon;
@@ -489,7 +489,7 @@ export function VoyageurPlatform({
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {onPublishTrip && (
               <button
                 type="button"
@@ -567,11 +567,11 @@ export function VoyageurPlatform({
         </div>
 
         {/* Row 2: Date + Identifier side-by-side */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-2 items-center">
           <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50">
             <Calendar size={14} className="text-[#0284C7] shrink-0" />
             <div className="flex-1 min-w-0">
-              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
                 {currentConfig.dateLabel}
               </label>
               <input
@@ -581,7 +581,7 @@ export function VoyageurPlatform({
                   setTravelDate(e.target.value);
                   setHasSearched(true);
                 }}
-                className="w-full bg-transparent font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white outline-none cursor-pointer tabular-nums"
+                className="w-full bg-transparent font-bold text-xs text-slate-900 dark:text-white outline-none cursor-pointer tabular-nums"
               />
             </div>
           </div>
@@ -589,7 +589,7 @@ export function VoyageurPlatform({
           <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50">
             <ModeIcon size={14} className="text-[#0284C7] shrink-0" />
             <div className="flex-1 min-w-0">
-              <label className="block text-[9px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <label className="block text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
                 {currentConfig.identifierLabel}
               </label>
               <input
@@ -600,7 +600,7 @@ export function VoyageurPlatform({
                   setHasSearched(true);
                 }}
                 placeholder={currentConfig.identifierPlaceholder}
-                className="w-full bg-transparent font-semibold text-[11px] sm:text-xs text-slate-900 dark:text-white outline-none"
+                className="w-full bg-transparent font-semibold text-xs text-slate-900 dark:text-white outline-none"
               />
             </div>
           </div>
@@ -608,7 +608,7 @@ export function VoyageurPlatform({
           <button
             type="button"
             onClick={() => setHasSearched(true)}
-            className="col-span-2 sm:col-span-1 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-105 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="col-span-1 min-[420px]:col-span-2 sm:col-span-1 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-105 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Search size={14} strokeWidth={2.5} />
             <span>Rechercher un voyageur</span>
@@ -616,22 +616,22 @@ export function VoyageurPlatform({
         </div>
 
         {/* Row 3: Compact 2-Column Intent Selector Pills (Matching Client Mockup #2) */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 min-[395px]:grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setSelectedIntent("send_parcel")}
-            className={`px-3 py-2 rounded-xl text-left transition-all relative flex items-center gap-2 cursor-pointer ${
+            className={`px-2.5 py-2 rounded-xl text-left transition-all relative flex items-center gap-2 cursor-pointer ${
               selectedIntent === "send_parcel"
                 ? "border-2 border-[#06B6D4] bg-[#ECFEFF]/70 dark:bg-cyan-950/30 shadow-2xs"
                 : "border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/60 hover:border-slate-300"
             }`}
           >
-            <Package size={16} className="text-[#0284C7] shrink-0" />
+            <Package size={15} className="text-[#0284C7] shrink-0" />
             <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white truncate">
-                J'envoie un colis
+              <h3 className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white leading-tight">
+                J&apos;envoie un colis
               </h3>
-              <p className="hidden sm:block text-[10px] text-slate-500 truncate">
+              <p className="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400">
                 Transporter un paquet ({currentConfig.shortLabel})
               </p>
             </div>
@@ -643,18 +643,18 @@ export function VoyageurPlatform({
           <button
             type="button"
             onClick={() => setSelectedIntent("find_luggage")}
-            className={`px-3 py-2 rounded-xl text-left transition-all relative flex items-center gap-2 cursor-pointer ${
+            className={`px-2.5 py-2 rounded-xl text-left transition-all relative flex items-center gap-2 cursor-pointer ${
               selectedIntent === "find_luggage"
                 ? "border-2 border-[#06B6D4] bg-[#ECFEFF]/70 dark:bg-cyan-950/30 shadow-2xs"
                 : "border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/60 hover:border-slate-300"
             }`}
           >
-            <Luggage size={16} className="text-[#059669] shrink-0" />
+            <Luggage size={15} className="text-[#059669] shrink-0" />
             <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white truncate">
-                Je cherche de l'espace disponible
+              <h3 className="font-bold text-[11px] sm:text-xs text-slate-900 dark:text-white leading-tight">
+                Je cherche de l&apos;espace disponible
               </h3>
-              <p className="text-[10px] text-slate-500 truncate">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400">
                 Dès 8 € / {currentConfig.capacityUnit}
               </p>
             </div>

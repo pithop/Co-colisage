@@ -264,14 +264,14 @@ export function LandingMobileMenu({
             BagVoyage<span>.</span>
           </a>
 
-          <div className="landing-mobile-menu-top-actions">
+          <div className="landing-mobile-menu-top-actions flex items-center gap-2">
             <ThemeToggle />
 
             {onLanguageChange && (
-              <div className="landing-mobile-menu-lang-segmented" role="group" aria-label={isFr ? "Changer la langue" : "Change language"}>
+              <div className="landing-mobile-menu-lang-segmented inline-flex items-center p-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-0.5" role="group" aria-label={isFr ? "Changer la langue" : "Change language"}>
                 <button
                   type="button"
-                  className={`mobile-lang-btn ${language === "fr" ? "active" : ""}`}
+                  className={`mobile-lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${language === "fr" ? "active bg-slate-900 dark:bg-blue-600 text-white" : "text-slate-600 dark:text-slate-300"}`}
                   onClick={() => {
                     triggerHaptic();
                     onLanguageChange("fr");
@@ -282,7 +282,7 @@ export function LandingMobileMenu({
                 </button>
                 <button
                   type="button"
-                  className={`mobile-lang-btn ${language === "en" ? "active" : ""}`}
+                  className={`mobile-lang-btn px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${language === "en" ? "active bg-slate-900 dark:bg-blue-600 text-white" : "text-slate-600 dark:text-slate-300"}`}
                   onClick={() => {
                     triggerHaptic();
                     onLanguageChange("en");

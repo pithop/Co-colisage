@@ -62,19 +62,19 @@ export function WalletView({
   );
 
   return (
-    <section className="min-h-screen bg-[#F8FAFC] text-slate-900 py-8 px-4 sm:px-6">
+    <section className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-white py-6 sm:py-8 px-4 sm:px-6 transition-colors">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* En-tête Néo-banque */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] text-xs font-bold text-slate-700 mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">
               <ShieldCheck size={14} className="text-[#059669]" />
               Portefeuille Séquestre &amp; Virements SEPA / RIB
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Mon Portefeuille
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
               Gérez vos fonds disponibles, vos cautions sous séquestre et vos virements instantanés.
             </p>
           </div>
@@ -82,7 +82,7 @@ export function WalletView({
             type="button"
             onClick={() => setTransferOpen(true)}
             disabled={available <= 0}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-100 disabled:text-slate-500 disabled:border disabled:border-[#E2E8F0] text-white text-sm font-bold transition-colors cursor-pointer disabled:cursor-not-allowed tabular-nums"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-500 dark:disabled:text-slate-400 disabled:border disabled:border-[#E2E8F0] dark:disabled:border-slate-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:cursor-not-allowed tabular-nums"
           >
             <ArrowUpRight size={18} />
             {available > 0
@@ -195,37 +195,37 @@ export function WalletView({
           </div>
 
           {/* Carte Validation visuelle instantanée du RIB 20 chiffres / IBAN */}
-          <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 flex flex-col justify-between gap-4 tabular-nums">
+          <div className="lg:col-span-5 bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 tabular-nums">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <CreditCard size={14} className="text-slate-700" />
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <CreditCard size={14} className="text-slate-700 dark:text-slate-300" />
                   Compte de versement
                 </span>
                 {isBankValid ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#059669]/10 text-[#059669] text-xs font-bold whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#059669]/10 text-[#059669] dark:text-emerald-400 text-xs font-bold whitespace-nowrap shrink-0">
                     <CheckCircle2 size={13} className="shrink-0" />
                     {isRib20 ? "RIB 20 chiffres valide" : "IBAN valide"}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0">
                     {/^\d+$/.test(cleanBank)
                       ? `${digitsOnly.length} / 20 chiffres`
                       : `${cleanBank.length} caractères`}
                   </span>
                 )}
               </div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Validation instantanée RIB 20 chiffres / IBAN
               </h2>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Saisissez un RIB bancaire à 20 chiffres (Algérie / Maghreb) ou un IBAN européen (FR, ES, DE, IT…) pour vérifier instantanément vos coordonnées.
               </p>
             </div>
 
             <div className="space-y-3">
               <label className="block">
-                <span className="text-xs font-bold text-slate-700 block mb-1.5">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
                   Numéro RIB (20 chiffres) ou IBAN
                 </span>
                 <input
@@ -238,8 +238,8 @@ export function WalletView({
                   aria-label="Numéro RIB 20 chiffres ou IBAN"
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tabular-nums outline-none transition-colors ${
                     isBankValid
-                      ? "border-[#059669] bg-[#059669]/5 text-slate-900"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-slate-900 focus:border-[#2563EB]"
+                      ? "border-[#059669] bg-[#059669]/5 text-slate-900 dark:text-white"
+                      : "border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-slate-900 dark:text-white focus:border-[#2563EB]"
                   }`}
                 />
               </label>
@@ -248,7 +248,7 @@ export function WalletView({
                 <button
                   type="button"
                   onClick={() => setBankInput("00799999000123456789")}
-                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 cursor-pointer tabular-nums"
+                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer tabular-nums"
                 >
                   Tester RIB 20 chiffres
                 </button>
@@ -257,7 +257,7 @@ export function WalletView({
                   onClick={() =>
                     setBankInput("FR76 3000 6000 0112 3456 7890 189")
                   }
-                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 cursor-pointer tabular-nums"
+                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer tabular-nums"
                 >
                   Tester IBAN FR
                 </button>

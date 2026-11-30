@@ -5735,20 +5735,8 @@
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
 }
 .bagvoyage-wordmark {
-  font-size: 22px;
   font-weight: 800;
-  letter-spacing: -1px;
-  color: #334155;
-  background: linear-gradient(
-    160deg,
-    #0f172a 20%,
-    #64748b 48%,
-    #1e293b 65%,
-    #475569
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.025em;
 }
 
 .currency-rate-pill {
