@@ -240,6 +240,13 @@ export function Conversation({
             <p>
               Choisissez une demande ou un trajet pour contacter son auteur.
             </p>
+            <a
+              href="#bagandgo"
+              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-xs transition-colors"
+            >
+              <span>Explorer les annonces</span>
+              <ArrowRight size={14} />
+            </a>
           </div>
         )}
         {conversations.map((t) => (
@@ -292,23 +299,23 @@ export function Conversation({
             <div
               role="region"
               aria-label="Action contextuelle de la mission"
-              className="mx-3 mt-3 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 tabular-nums"
+              className="mx-2.5 sm:mx-3 mt-2 sm:mt-3 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 tabular-nums"
             >
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] flex items-center justify-center shrink-0">
+              <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0 w-full">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] flex items-center justify-center shrink-0">
                   {c.stage === "discussion" ? (
-                    <LockKeyhole size={18} />
+                    <LockKeyhole size={16} />
                   ) : c.stage === "secured" ? (
-                    <Camera size={18} />
+                    <Camera size={16} />
                   ) : c.stage === "collected" ? (
-                    <KeyRound size={18} />
+                    <KeyRound size={16} />
                   ) : (
-                    <Check size={18} strokeWidth={2.5} />
+                    <Check size={16} strokeWidth={2.5} />
                   )}
                 </div>
-                <div className="space-y-0.5 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#059669]/20 whitespace-nowrap">
+                <div className="space-y-0.5 min-w-0 flex-1">
+                  <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#059669]/20 whitespace-nowrap">
                       {c.resolution
                         ? c.resolution.outcome === "refund"
                           ? "Remboursé"
@@ -327,7 +334,7 @@ export function Conversation({
                       {euro(c.amount)}
                     </strong>
                   </div>
-                  <p className="text-xs text-slate-600 font-medium truncate">
+                  <p className="text-[11px] sm:text-xs text-slate-600 font-medium leading-snug break-words">
                     {c.resolution
                       ? c.resolution.reason
                       : c.stage === "discussion" && !offerProposed
@@ -335,7 +342,7 @@ export function Conversation({
                         : c.stage === "discussion" && offerProposed
                           ? "Offre validée : bloquez les fonds sur le compte séquestre Stripe."
                           : c.stage === "secured"
-                            ? "Fonds séquestrés : validez la remise du colis avec photo de conformité."
+                            ? "Fonds séquestrés : validez la remise du colis avec photo."
                             : c.stage === "collected"
                               ? "Colis en transit : saisissez le code PIN à 4 chiffres du destinataire."
                               : "Code PIN vérifié : les fonds ont été transférés au voyageur."}
@@ -461,11 +468,13 @@ export function Conversation({
             </div>
           )}
 
-          <div className="chat-safety-note mx-3 mt-2 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] px-4 py-3">
-            <ShieldCheck size={17} className="text-[#059669]" />
-            <p>
-              Gardez vos échanges et paiements ici. Ne partagez jamais votre
-              code PIN 4 chiffres avant la remise effective.
+          <div className="chat-safety-note mx-2.5 sm:mx-3 mt-1.5 sm:mt-2 rounded-xl sm:rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] !px-3 !py-1.5 sm:!px-4 sm:!py-2.5 items-center">
+            <ShieldCheck size={15} className="text-[#059669] shrink-0" />
+            <p className="text-[10px] sm:text-xs leading-snug">
+              <span className="sm:hidden">Échanges protégés · Ne partagez le code PIN qu&apos;à la remise.</span>
+              <span className="hidden sm:inline">
+                Gardez vos échanges et paiements ici. Ne partagez jamais votre code PIN 4 chiffres avant la remise effective.
+              </span>
             </p>
           </div>
           <div
@@ -717,7 +726,7 @@ export function Conversation({
                 <ArrowUp size={19} />
               </button>
             </form>
-            <p className="demo-note">
+            <p className="demo-note hidden sm:flex">
               <Info size={12} />
               Chiffrement de bout en bout AES-256 · Séquestre bancaire garanti
               par Stripe Connect.

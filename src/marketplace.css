@@ -2237,12 +2237,12 @@ img.vehicle-illustration {
 .chat-tools button {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   border: 1px solid var(--line);
   border-radius: 24px;
   font-size: 11px;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-height: 36px;
+  padding: 6px 12px;
   color: #475569;
   flex-shrink: 0;
   transition: all 0.2s;
@@ -3646,18 +3646,23 @@ img.vehicle-illustration {
 }
 .quick-replies {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  padding: 4px 4px 12px;
-  margin: 0 -4px;
+  padding: 2px 2px 8px;
+  margin: 0 -2px;
   overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.quick-replies::-webkit-scrollbar {
+  display: none;
 }
 .quick-replies button {
   flex-shrink: 0;
   border: 1px solid #dbeafe;
   border-radius: 24px;
-  padding: 8px 12px;
-  min-height: 40px;
+  padding: 6px 11px;
+  min-height: 34px;
   font-size: 11px;
   color: #1e40af;
   background: #eff6ff80;
@@ -4424,8 +4429,14 @@ img.vehicle-illustration {
   margin: 4px 0;
 }
 .chat-tools {
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+@media (min-width: 769px) {
+  .chat-tools {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .scanner-laser {

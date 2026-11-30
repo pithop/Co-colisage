@@ -520,6 +520,9 @@ function Marketplace() {
     } else if (previousRoute.current !== route) {
       setPublish(false);
     }
+    if (previousRoute.current !== route) {
+      setNotificationsOpen(false);
+    }
   }, [route, setActivePlatform]);
   useEffect(() => {
     const previous = previousRoute.current;

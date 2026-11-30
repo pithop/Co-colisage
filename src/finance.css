@@ -583,16 +583,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 32px 24px 24px;
+  padding: 20px 20px 14px;
 }
 .notifications-drawer h2 {
-  font-size: 26px;
-  letter-spacing: -0.8px;
-  font-weight: 700;
-  margin-top: 8px;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  font-weight: 800;
+  margin-top: 4px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .notifications-drawer h2 > span {
   display: grid;
@@ -608,8 +608,9 @@
 .notifications-toolbar {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
-  padding: 0 24px 20px;
+  padding: 0 20px 14px;
   border-bottom: 1px solid #f1f5f9;
 }
 .notifications-toolbar > div {
@@ -617,10 +618,11 @@
   gap: 4px;
 }
 .notifications-toolbar button {
-  padding: 8px 12px;
-  min-height: 44px;
+  padding: 6px 12px;
+  min-height: 36px;
   border-radius: 20px;
   font-size: 12px;
+  font-weight: 600;
   color: #64748b;
 }
 .notifications-toolbar button[aria-pressed="true"] {
@@ -633,24 +635,24 @@
   align-items: center;
   gap: 6px;
 }
-.notifications-demo {
-  padding: 16px 24px;
-  font-size: 11px;
-  color: #64748b;
-  background: #f8fafc;
-}
 .notifications-feed {
   overflow-y: auto;
   overscroll-behavior: contain;
   flex: 1;
-  padding: 8px 16px 24px;
+  padding: 12px 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .notification-item {
-  border-bottom: 1px solid #e2e8f0;
-  border-radius: 12px 12px 0 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  overflow: hidden;
 }
 .notification-item.is-unread {
-  background: #f8fbff;
+  background: #f0f7ff;
+  border-color: #bae6fd;
 }
 .notification-summary {
   width: 100%;
@@ -658,16 +660,16 @@
   align-items: flex-start;
   gap: 12px;
   text-align: left;
-  padding: 20px 12px;
-  border-radius: 12px;
+  padding: 14px;
+  border-radius: 16px;
 }
 .notification-summary:hover {
-  background: #f1f5f9;
+  background: #f8fafc;
 }
 .notification-summary .finance-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
 }
 .notification-copy {
   flex: 1;
@@ -678,31 +680,54 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   color: #64748b;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .notification-meta small {
-  font-size: 9px;
+  font-size: 10px;
+  font-weight: 500;
 }
 .notification-copy strong {
   display: block;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.8;
-}
-.notification-read-label {
-  display: block;
-  color: #64748b;
-  font-size: 9px;
-  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #0f172a;
 }
 .notification-dot {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #2563eb;
-  margin-top: 6px;
+  margin-top: 4px;
+}
+:is(.dark, [data-theme="dark"]) .notifications-drawer {
+  background: #0f172a;
+  color: #f8fafc;
+}
+:is(.dark, [data-theme="dark"]) .notifications-toolbar {
+  border-bottom-color: #1e293b;
+}
+:is(.dark, [data-theme="dark"]) .notifications-toolbar button[aria-pressed="true"] {
+  background: #2563eb;
+  color: #ffffff;
+}
+:is(.dark, [data-theme="dark"]) .notification-item {
+  background: #1e293b;
+  border-color: #334155;
+}
+:is(.dark, [data-theme="dark"]) .notification-item.is-unread {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(96, 165, 250, 0.4);
+}
+:is(.dark, [data-theme="dark"]) .notification-copy strong {
+  color: #f8fafc;
+}
+:is(.dark, [data-theme="dark"]) .notification-summary:hover {
+  background: rgba(255, 255, 255, 0.04);
 }
 .finance-icon.profit {
   background: #ecfdf5;

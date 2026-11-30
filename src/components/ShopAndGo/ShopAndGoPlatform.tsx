@@ -311,17 +311,17 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
 
       {/* Slim Single-Line Receipt Guarantee Pill (Zero 180px Text Wall on Mobile!) */}
       <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#A7F3D0] dark:border-emerald-900/50 bg-[#ECFDF5]/60 dark:bg-emerald-950/30">
-        <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight min-w-0">
           <FileCheck2 size={14} className="text-[#059669] shrink-0" />
-          <span className="truncate">Garantie Transparence : Reçu &amp; Ticket de caisse officiel</span>
+          <span>Garantie Transparence : Reçu &amp; Ticket de caisse officiel</span>
         </span>
         <span className="text-[10px] bg-white dark:bg-slate-900 text-[#059669] border border-[#059669]/25 px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
-          Contrôle Anti-Fraude
+          Anti-Fraude
         </span>
       </div>
 
       {/* 2-Segment Mode Switcher */}
-      <div className="grid grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] sm:grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
+      <div className="grid grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] sm:grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
@@ -332,7 +332,7 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
           }`}
         >
           <Search size={13} className={`shrink-0 ${activeView === 'browse' ? 'text-[#0284C7]' : ''}`} />
-          <span className="truncate">Demandes ({shoppingRequests.length})</span>
+          <span className="truncate">Offres ({shoppingRequests.length})</span>
         </button>
         <button
           type="button"
@@ -429,15 +429,15 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       <div className={`space-y-2 ${activeView === 'browse' ? 'hidden' : ''}`}>
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-1.5">
-            <Sparkles size={14} className="text-[#059669]" />
-            Simulation &amp; Ventilation du Séquestre Bancaire
+            <Sparkles size={14} className="text-[#059669] shrink-0" />
+            <span>Simulateur de budget &amp; séquestre</span>
           </span>
           <button
             type="button"
             onClick={() => setShowVisualizer(!showVisualizer)}
-            className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:underline cursor-pointer"
+            className="text-xs font-bold text-[#0284C7] dark:text-sky-400 hover:underline cursor-pointer shrink-0 whitespace-nowrap"
           >
-            {showVisualizer ? 'Masquer le simulateur' : 'Afficher le simulateur'}
+            {showVisualizer ? 'Masquer' : 'Afficher'}
           </button>
         </div>
         {showVisualizer && (

@@ -151,9 +151,6 @@ export function NotificationsDrawer({
             <CheckCheck size={16} /> Tout lire
           </button>
         </div>
-        <p className="notifications-demo">
-          Votre activité et vos prochains départs au même endroit.
-        </p>
         <div className="notifications-feed">
           {visible.map((item) => {
             const read = readIds.includes(item.id);
@@ -173,20 +170,20 @@ export function NotificationsDrawer({
                   }}
                 >
                   <span className={`finance-icon ${item.tone}`}>
-                    <item.Icon size={20} />
+                    <item.Icon size={18} />
                   </span>
                   <span className="notification-copy">
                     <span className="notification-meta">
-                      {item.category}
+                      <span>{item.category}</span>
                       <small>{item.time}</small>
                     </span>
                     <strong>{item.title}</strong>
-                    <span className="notification-read-label">
-                      {read ? "Lue" : "Non lue"}
-                    </span>
                   </span>
                   {!read && (
-                    <span className="notification-dot" aria-hidden="true" />
+                    <span
+                      className="notification-dot"
+                      aria-label="Non lue"
+                    />
                   )}
                 </button>
                 <div
@@ -225,9 +222,6 @@ export function NotificationsDrawer({
             </div>
           )}
         </div>
-        <footer>
-          <ShieldCheck size={16} /> Vos alertes utiles, réunies ici.
-        </footer>
       </section>
     </div>
   );
