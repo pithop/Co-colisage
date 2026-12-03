@@ -17,7 +17,7 @@ export const platformNotifications = [
     id: "arbitrage",
     category: "Opportunité Trajet",
     title:
-      "Voyagez gratuit : Vol Marseille-Alger à 49 € pour 150 € de commandes (Gain net : +101 €)",
+      "Voyagez gratuit : Vol Marseille-Alger à 49 € pour 150 € de commandes (Gain net +101 €)",
     detail:
       "Une mission de shopping peut financer votre billet. Comparez les départs et ajustez les commandes dans le calculateur.",
     action: "Estimer ce vol",

@@ -567,7 +567,7 @@ export function VoyageurPlatform({
         </div>
 
         {/* Row 2: Date + Identifier side-by-side */}
-        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-2 items-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
           <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-800/50">
             <Calendar size={14} className="text-[#0284C7] shrink-0" />
             <div className="flex-1 min-w-0">
@@ -608,7 +608,7 @@ export function VoyageurPlatform({
           <button
             type="button"
             onClick={() => setHasSearched(true)}
-            className="col-span-1 min-[420px]:col-span-2 sm:col-span-1 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-105 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
+            className="col-span-2 sm:col-span-1 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#0284C7] hover:brightness-105 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
           >
             <Search size={14} strokeWidth={2.5} />
             <span>Rechercher un voyageur</span>
@@ -616,7 +616,7 @@ export function VoyageurPlatform({
         </div>
 
         {/* Row 3: Compact 2-Column Intent Selector Pills (Matching Client Mockup #2) */}
-        <div className="grid grid-cols-1 min-[395px]:grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setSelectedIntent("send_parcel")}

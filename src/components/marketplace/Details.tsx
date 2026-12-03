@@ -37,8 +37,8 @@ export function RequestDetails({
 }) {
   return (
     <article className="request-detail">
-      <div className="detail-photo">
-        <img src={r.image} alt={r.title} />
+      <div className="detail-photo max-h-[235px] sm:max-h-[380px]">
+        <img src={r.image} alt={r.title} className="w-full h-full object-cover" />
         <span>
           {r.photos?.length || r.items?.[0]?.photo
             ? "Photo de l’annonce"

@@ -16,6 +16,7 @@ import {
 import { FreightItem } from "./types";
 import { useProductionStore } from "./hooks/useProductionStore";
 import { saveRecords, saveRecord, getRecord } from "./services/productionDb";
+import { fetchRemoteState, mergeById, pushCollectionItems } from "./utils/apiSync";
 import { useStoredState } from "./hooks/useStoredState";
 import { WalletView } from "./components/marketplace/WalletView";
 import {
@@ -350,6 +351,30 @@ function Marketplace() {
         });
     })().catch(() => setPersistenceError("La sauvegarde du profil a échoué."));
   }, [user]);
+
+  // Synchronisation transparente avec le serveur BagVoyage (SQLite sur mini-server-1)
+  const remoteHydratedRef = useRef(false);
+  useEffect(() => {
+    if (!storageReady || remoteHydratedRef.current) return;
+    remoteHydratedRef.current = true;
+    void fetchRemoteState().then((remote) => {
+      if (!remote) return;
+      if (remote.trips.length) setTrips((cur) => mergeById(remote.trips, cur));
+      if (remote.requests.length) setRequests((cur) => mergeById(remote.requests, cur));
+      if (remote.conversations.length)
+        setConversations((cur) => mergeById(remote.conversations, cur));
+    });
+  }, [storageReady, setTrips, setRequests, setConversations]);
+
+  useEffect(() => {
+    if (!storageReady || !remoteHydratedRef.current) return;
+    const t = window.setTimeout(() => {
+      void pushCollectionItems("trips", trips);
+      void pushCollectionItems("requests", requests);
+      void pushCollectionItems("conversations", conversations);
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [trips, requests, conversations, storageReady]);
   const balance = walletBalances(transactions);
   const unreadCount = platformNotifications.filter(
     (item) => !readNotifications.includes(item.id),
