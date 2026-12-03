@@ -13,7 +13,6 @@ import {
   RefreshCw,
   Scan,
   ShieldCheck,
-  ShoppingBag,
   Ticket,
   UserRound,
   Wallet,
@@ -88,24 +87,12 @@ export function MarketplaceHeader(props: Props) {
     };
   }, [menuOpen]);
 
-  const handleSelectPlatform = (platform: ActivePlatform) => {
-    setActivePlatform(platform);
-    if (
-      route !== "explore" &&
-      route !== "voyageur" &&
-      route !== "shopandgo" &&
-      route !== "bagandgo"
-    ) {
-      navigate("explore");
-    }
-  };
-
   return (
     <header className="site-header unified-header relative z-40 bg-[#FFFFFF]/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-[#E2E8F0] dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
         {/* Left: Brand Logo & Back Button */}
         <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1 lg:flex-initial">
-          {route !== "explore" && !route.startsWith("publish/") && (
+          {!["explore", "voyageur", "bagandgo", "shopandgo", "messages", "profile"].includes(route) && !route.startsWith("publish/") && (
             <button
               className="w-10 h-10 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors shrink-0"
               aria-label="Retour à Explorer"
@@ -186,11 +173,11 @@ export function MarketplaceHeader(props: Props) {
             <span className="hidden sm:inline">Publier</span>
           </button>
 
-          {/* 2. Messages Icon with Live Badge */}
+          {/* 2. Messages Icon with Live Badge (desktop/tablet; BottomNavBar handles mobile Messages) */}
           <button
             type="button"
             onClick={() => navigate("messages")}
-            className={`relative min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] inline-flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors cursor-pointer ${
+            className={`hidden md:inline-flex relative min-w-[38px] min-h-[38px] items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors cursor-pointer ${
               route === "messages"
                 ? "bg-[#F8FAFC] dark:bg-slate-800 text-[#2563EB]"
                 : ""

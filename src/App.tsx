@@ -2,11 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   CirclePlus,
-  MessageCircle,
   Plane,
-  Search,
   ShieldCheck,
-  UserRound,
 } from "lucide-react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import type { RadarMovement } from "./services/flightFerryRadarApi";
@@ -330,7 +327,7 @@ function Marketplace() {
             new Date().toISOString(),
         })),
     ).catch(() => setPersistenceError("La sauvegarde des commandes a échoué."));
-  }, [conversations, storageReady, setLedger]);
+  }, [conversations, storageReady, setLedger, user?.role]);
   useEffect(() => {
     if (!walletReady) return;
     try {
@@ -478,6 +475,7 @@ function Marketplace() {
     route === "voyageur" ||
     route === "shopandgo" ||
     route === "bagandgo" ||
+    route === "notifications" ||
     route.startsWith("publish/");
   const navigate = (next: string) => {
     window.location.hash = next;
@@ -521,7 +519,9 @@ function Marketplace() {
       setPublish(false);
     }
     if (previousRoute.current !== route) {
-      setNotificationsOpen(false);
+      setNotificationsOpen(route === "notifications");
+    } else if (route === "notifications") {
+      setNotificationsOpen(true);
     }
   }, [route, setActivePlatform]);
   useEffect(() => {
@@ -1035,7 +1035,7 @@ function Marketplace() {
       {trustOpen && (
         <TrustVerificationModal onClose={() => setTrustOpen(false)} />
       )}
-      {notificationsOpen && (
+      {(notificationsOpen || route === "notifications") && (
         <NotificationsDrawer
           readIds={readNotifications}
           onRead={readNotification}
@@ -1043,7 +1043,10 @@ function Marketplace() {
             setReadNotifications(platformNotifications.map((item) => item.id))
           }
           onNavigate={followNotification}
-          onClose={() => setNotificationsOpen(false)}
+          onClose={() => {
+            setNotificationsOpen(false);
+            if (route === "notifications") navigate("explore");
+          }}
         />
       )}
       {(notice || storageError || persistenceError) && (

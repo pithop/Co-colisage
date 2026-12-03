@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
 import {
   Building2,
+  Camera,
   CheckCircle2,
   ChevronRight,
   Euro,
   FileCheck2,
   Handshake,
   Link as LinkIcon,
-  Lock,
-  MapPin,
   Package,
   Plus,
-  Receipt,
   Search,
   Send,
-  ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Sparkles,
@@ -22,7 +19,6 @@ import {
   Tag,
   Trash2,
   ArrowLeftRight,
-  ArrowRight,
 } from 'lucide-react';
 import { PurchaseRequest, Trip } from '../../data/marketplace';
 import { products } from '../../data/mockData';
@@ -721,6 +717,23 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                   required
                 />
               </div>
+            </div>
+
+            <div className="space-y-3">
+              <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                Photo de référence du produit (optionnel)
+              </span>
+              <label className="relative flex items-center justify-center p-3 h-16 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 hover:border-[#0284C7] cursor-pointer transition-all overflow-hidden">
+                {photoPreview ? (
+                  <img src={photoPreview} alt="Aperçu article" className="w-full h-full object-cover rounded-lg" />
+                ) : (
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+                    <Camera size={15} className="text-[#0284C7]" />
+                    <span>Joindre une photo produit</span>
+                  </div>
+                )}
+                <input type="file" accept="image/*" onChange={handlePhotoUpload} className="sr-only" />
+              </label>
             </div>
 
             {/* Commission + Financial Recap */}

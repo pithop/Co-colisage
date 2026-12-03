@@ -1,37 +1,24 @@
-import React, { useState, useId } from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   BatteryCharging,
-  Box,
-  Calendar,
   Camera,
-  Car,
   Check,
   CheckCircle2,
   ChevronRight,
-  Clock,
-  Euro,
   FileText,
-  HelpCircle,
   Home,
-  Info,
   MapPin,
   Maximize2,
   Package,
-  Plane,
   Plus,
-  Scale,
   Send,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Star,
   Truck,
-  Upload,
   User,
   Zap,
   ArrowLeftRight,
-  ArrowRight,
 } from 'lucide-react';
 import { Trip, PurchaseRequest } from '../../data/marketplace';
 import { useAuth } from '../../context/AuthContext';
@@ -128,7 +115,6 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
   onAddRequest,
 }) => {
   const { user, activePlatform, setActivePlatform } = useAuth();
-  const id = useId();
   const [selectedCorridor, setSelectedCorridor] = useState<string>('');
 
   // Category
@@ -892,6 +878,29 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                     placeholder="Ex : Boîte scellée, cabine uniquement..."
                     className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
                   />
+                </div>
+              </div>
+
+              {/* Urgence d'expédition */}
+              <div>
+                <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  Urgence souhaitée
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['Normal', 'Urgent', 'Très urgent'] as const).map((level) => (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => setUrgency(level)}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        urgency === level
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                          : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      {level}
+                    </button>
+                  ))}
                 </div>
               </div>
 
