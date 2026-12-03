@@ -297,8 +297,8 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
         </div>
       </section>
 
-      {/* Confirmation Toast */}
-      {publishedNotice && (
+      {/* Confirmation Toast (only standalone when App global toast is absent) */}
+      {publishedNotice && !onAddRequest && (
         <div className="p-4 rounded-2xl bg-[#059669] text-white font-bold text-xs sm:text-sm shadow-md flex items-center gap-2 animate-in fade-in slide-in-from-top duration-300">
           <CheckCircle2 size={18} strokeWidth={2.5} />
           <span>Votre commande d'achat groupée a été publiée et transmise aux voyageurs en partance !</span>

@@ -32,6 +32,14 @@ export function stripTechnicalJargon(text?: string): string {
     .trim();
 }
 
+function compactCityLabel(place?: string): string {
+  if (!place) return "";
+  return stripTechnicalJargon(place)
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/,\s*(France|Algérie|Maroc|Tunisie|Canada|Royaume-Uni)$/i, "")
+    .trim();
+}
+
 export interface UnifiedListingCardProps {
   trip?: Trip;
   request?: PurchaseRequest;
@@ -56,76 +64,78 @@ export const UnifiedListingCard: React.FC<UnifiedListingCardProps> = ({
   onSelect,
 }) => {
   if (trip) {
-    const cleanOrigin = stripTechnicalJargon(trip.origin);
-    const cleanDestination = stripTechnicalJargon(trip.destination);
+    const cleanOrigin = compactCityLabel(trip.origin);
+    const cleanDestination = compactCityLabel(trip.destination);
     const cleanName =
       stripTechnicalJargon(trip.travelerName || trip.title?.split("(")[0]) ||
       "Voyageur vérifié";
     const unitPrice = trip.startingPrice ?? trip.pricePerKg ?? 12;
     const ratingVal = (trip.rating ?? 4.9).toFixed(1);
     const singleBadge = trip.availableKg
-      ? `${trip.availableKg} ${capacityUnit} disponibles`
+      ? `${trip.availableKg} ${capacityUnit} dispos`
       : "Trajet vérifié";
 
     return (
       <article
         onClick={onSelect}
-        className="unified-listing-card group bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-3 sm:p-4 transition-all duration-200 hover:border-[#0284C7]/50 dark:hover:border-sky-500/40 hover:shadow-md cursor-pointer flex items-center justify-between gap-3"
+        className="unified-listing-card group bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0]/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xs transition-all duration-200 hover:border-[#0284C7]/50 dark:hover:border-sky-500/40 hover:shadow-md cursor-pointer flex flex-col gap-3"
       >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Avatar + Verified dot (Client Mockup #2 style) */}
-          <div className="relative shrink-0">
-            <Avatar name={cleanName} src={trip.travelerAvatar} />
-            <span
-              className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-white dark:border-slate-900"
-              aria-hidden="true"
-            />
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">
-                {cleanName}
-              </span>
-              <ShieldCheck size={13} className="text-[#0284C7] shrink-0" />
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums shrink-0">
-                <Star size={11} className="text-amber-500 fill-amber-500" />
-                <span>{ratingVal}</span>
-              </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {/* Avatar + Verified dot */}
+            <div className="relative shrink-0">
+              <Avatar name={cleanName} src={trip.travelerAvatar} />
+              <span
+                className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#10B981] border-2 border-white dark:border-slate-900"
+                aria-hidden="true"
+              />
             </div>
 
-            {/* Route Row */}
-            <h3 className="font-extrabold text-slate-900 dark:text-white flex items-center gap-1 m-0 text-xs sm:text-sm tracking-tight truncate">
-              <span className="truncate">{cleanOrigin}</span>
-              <ArrowRight size={12} className="text-[#0284C7] shrink-0" />
-              <span className="truncate">{cleanDestination}</span>
-            </h3>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                  {cleanName}
+                </span>
+                <ShieldCheck size={13} className="text-[#0284C7] shrink-0" />
+                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums shrink-0">
+                  <Star size={11} className="text-amber-500 fill-amber-500" />
+                  <span>{ratingVal}</span>
+                </span>
+              </div>
 
-            {/* Meta Badges Row */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-              <span className="inline-flex items-center gap-1 shrink-0">
-                <Calendar size={11} className="text-[#0284C7]" />
-                {dateLabel(trip.departureDate)}
-              </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-400 border border-[#059669]/20 whitespace-nowrap">
-                {singleBadge}
-              </span>
+              {/* Clean Full Route Row */}
+              <h3 className="font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-1.5 m-0 text-sm tracking-tight">
+                <span>{cleanOrigin}</span>
+                <ArrowRight size={13} className="text-[#0284C7] shrink-0" />
+                <span>{cleanDestination}</span>
+              </h3>
             </div>
           </div>
+
+          <strong className="text-sm sm:text-base font-black text-slate-900 dark:text-white tabular-nums whitespace-nowrap shrink-0 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-200/70 dark:border-slate-700">
+            {unitPrice} €<span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">/{capacityUnit}</span>
+          </strong>
         </div>
 
-        {/* Right Column: Price + Teal/Blue Contact Button */}
-        <div className="flex flex-col items-end justify-center gap-1.5 shrink-0">
-          <strong className="text-xs sm:text-base font-black text-slate-900 dark:text-white tabular-nums whitespace-nowrap">
-            {unitPrice} €<span className="text-[10px] font-semibold text-slate-500">/{capacityUnit}</span>
-          </strong>
+        {/* Clean Footer Action Strip */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums flex-wrap">
+            <span className="inline-flex items-center gap-1 font-medium">
+              <Calendar size={12} className="text-[#0284C7]" />
+              {dateLabel(trip.departureDate)}
+            </span>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-400 border border-[#059669]/20 whitespace-nowrap">
+              {singleBadge}
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.();
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#0D9488] text-white text-[11px] sm:text-xs font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#0D9488] text-white text-xs font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
           >
             <span>{ctaLabel || "Contacter"}</span>
             <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
@@ -137,8 +147,8 @@ export const UnifiedListingCard: React.FC<UnifiedListingCardProps> = ({
 
   if (request) {
     const isParcel = request.kind === "parcel";
-    const cleanOrigin = stripTechnicalJargon(request.origin || "Paris");
-    const cleanDestination = stripTechnicalJargon(
+    const cleanOrigin = compactCityLabel(request.origin || "Paris");
+    const cleanDestination = compactCityLabel(
       request.destination || request.location || "Alger",
     );
     const cleanBuyer =
@@ -157,10 +167,10 @@ export const UnifiedListingCard: React.FC<UnifiedListingCardProps> = ({
     return (
       <article
         onClick={onSelect}
-        className="unified-listing-card group bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-3 sm:p-3.5 transition-all duration-200 hover:border-[#0284C7]/50 dark:hover:border-sky-500/40 hover:shadow-md cursor-pointer flex items-center justify-between gap-3"
+        className="unified-listing-card group bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0]/90 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-xs transition-all duration-200 hover:border-[#0284C7]/50 dark:hover:border-sky-500/40 hover:shadow-md cursor-pointer flex flex-col gap-3"
       >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Compact Square Photo Thumbnail (Client Mockup #1 & #3) */}
+        <div className="flex items-start gap-3">
+          {/* Square Photo Thumbnail */}
           <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shrink-0">
             <img
               src={thumbSrc}
@@ -171,50 +181,49 @@ export const UnifiedListingCard: React.FC<UnifiedListingCardProps> = ({
           </div>
 
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="px-2 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-sky-950/60 text-[#0369A1] dark:text-sky-300 text-[10px] font-bold whitespace-nowrap">
-                {singleBadge}
-              </span>
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-500 tabular-nums shrink-0">
-                <Star size={10} className="text-amber-500 fill-amber-500" />
-                <span>4.9</span>
+            <div className="flex items-start justify-between gap-2">
+              {cleanTitle && (
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-[13px] sm:text-sm leading-snug line-clamp-2 m-0 group-hover:text-[#0284C7] transition-colors">
+                  {cleanTitle}
+                </h3>
+              )}
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-emerald-950/60 border border-[#059669]/25 text-xs font-extrabold text-[#059669] dark:text-emerald-400 tabular-nums whitespace-nowrap shrink-0">
+                +{netGain} €
               </span>
             </div>
 
-            {cleanTitle && (
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm leading-snug truncate m-0 group-hover:text-[#0284C7] transition-colors">
-                {cleanTitle}
-              </h3>
-            )}
-
-            {/* Trajet + Date + Auteur */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
-              <span className="font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 truncate">
-                <span className="truncate">{cleanOrigin}</span>
-                <ArrowRight size={11} className="text-[#0284C7] shrink-0" />
-                <span className="truncate">{cleanDestination}</span>
-              </span>
-              <span className="hidden sm:inline">· {dateLabel(request.date)}</span>
-              <span className="hidden sm:inline truncate">· {cleanBuyer}</span>
+            {/* Clean Full Route */}
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 flex-wrap">
+              <span>{cleanOrigin}</span>
+              <ArrowRight size={11} className="text-[#0284C7] shrink-0" />
+              <span>{cleanDestination}</span>
             </div>
           </div>
         </div>
 
-        {/* Gain Net + Compact Status CTA */}
-        <div className="flex flex-col items-end justify-center gap-1.5 shrink-0">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-emerald-950/60 border border-[#059669]/25 text-xs font-extrabold text-[#059669] dark:text-emerald-400 tabular-nums whitespace-nowrap">
-            +{netGain} €
-          </span>
+        {/* Clean Footer Metadata + CTA */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
+          <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums min-w-0">
+            <span className="px-2 py-0.5 rounded-full bg-[#E0F2FE] dark:bg-sky-950/60 text-[#0369A1] dark:text-sky-300 text-[10px] font-bold whitespace-nowrap shrink-0">
+              {singleBadge}
+            </span>
+            <span className="inline-flex items-center gap-0.5 font-semibold shrink-0">
+              <Star size={10} className="text-amber-500 fill-amber-500" />
+              <span>4.9</span>
+            </span>
+            <span className="truncate hidden min-[380px]:inline">· {cleanBuyer}</span>
+          </div>
+
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onSelect?.();
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-[11px] font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-all shadow-2xs whitespace-nowrap cursor-pointer shrink-0"
           >
             <span>{ctaLabel ? "Voir" : "En attente"}</span>
-            <ArrowRight size={11} />
+            <ArrowRight size={12} />
           </button>
         </div>
       </article>
