@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 
 HOST = os.environ.get("BAGVOYAGE_HOST", "0.0.0.0")
 PORT = int(os.environ.get("BAGVOYAGE_PORT", "8080"))
+API_ONLY = os.environ.get("BAGVOYAGE_API_ONLY", "0") == "1"
 BASE_DIR = Path(__file__).resolve().parent.parent
 DIST_DIR = Path(os.environ.get("BAGVOYAGE_DIST_DIR", str(BASE_DIR / "dist"))).resolve()
 DATA_DIR = Path(os.environ.get("BAGVOYAGE_DATA_DIR", str(BASE_DIR / "data"))).resolve()
@@ -113,8 +114,8 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
 
     def _send_cors(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
     def _send_json(self, data: dict | list, status: int = HTTPStatus.OK) -> None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -173,6 +174,17 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
 
         if path.startswith("/api/"):
             self._send_json({"error": "not_found"}, HTTPStatus.NOT_FOUND)
+            return
+
+        if API_ONLY:
+            self._send_json(
+                {
+                    "service": "bagvoyage-api",
+                    "mode": "api-only",
+                    "frontend": "Vercel (auto-deploy via GitHub)",
+                    "endpoints": ["/api/health", "/api/state", "/api/trips", "/api/requests", "/api/conversations"],
+                }
+            )
             return
 
         self._serve_static(path)
