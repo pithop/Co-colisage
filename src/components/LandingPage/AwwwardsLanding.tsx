@@ -420,17 +420,17 @@ export function AwwwardsLanding({
       />
 
       {/* Sticky Header — Minimaliste 2027 */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/85 backdrop-blur-xl border-b border-[#E2E8F0]/90">
+      <header className="sticky top-0 z-40 bg-[#FFFFFF]/85 dark:bg-slate-950/90 backdrop-blur-xl border-b border-[#E2E8F0]/90 dark:border-slate-800 transition-colors">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
           <a
             href="/#landing"
-            className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 shrink-0 no-underline"
+            className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white shrink-0 no-underline"
           >
-            BagVoyage<span className="text-[#2563EB]">.</span>
+            BagVoyage<span className="text-[#2563EB] dark:text-blue-400">.</span>
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-7 text-[13px] font-semibold text-slate-600"
+            className="hidden md:flex items-center gap-7 text-[13px] font-semibold text-slate-600 dark:text-slate-300"
             aria-label={text("Présentation de BagVoyage", "About BagVoyage")}
           >
             <a href="/#voyageur" className="hover:text-slate-900 transition-colors no-underline">
@@ -491,7 +491,7 @@ export function AwwwardsLanding({
 
             <button
               type="button"
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] text-slate-700"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-900 text-slate-700 dark:text-slate-200"
               aria-label={
                 mobileMenuOpen
                   ? text("Fermer le menu", "Close menu")
@@ -626,7 +626,7 @@ export function AwwwardsLanding({
                         className={`min-h-[44px] px-1.5 py-2 sm:px-4 sm:py-3.5 flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
                           isSelected
                             ? "bg-[#FFFFFF] text-[#2563EB]"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                            : "text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10"
                         }`}
                       >
                         <Icon size={14} className="shrink-0 hidden sm:block" aria-hidden="true" />

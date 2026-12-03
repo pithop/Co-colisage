@@ -474,7 +474,7 @@ export async function seedDemoDatabase(): Promise<{ createdCount: number }> {
       lastName: "Belkacem",
       city: "Paris",
       country: "France",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+      avatar: "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg",
       role: "voyageur",
       activePlatform: "shopandgo",
       profileSelection: "both",
@@ -491,7 +491,7 @@ export async function seedDemoDatabase(): Promise<{ createdCount: number }> {
       pendingEscrow: 85,
       completedDeliveries: 42,
       activeTripsCount: 2,
-      bio: "Navette bi-hebdomadaire Paris CDG ✈️ Alger ALG. Transport sécurisé d'achats scellés et électronique.",
+      bio: "Navette bi-hebdomadaire Paris CDG → Alger ALG. Transport sécurisé d'achats scellés et électronique.",
       createdAt: new Date().toISOString(),
     };
     await saveUser(amineUser);
@@ -529,7 +529,7 @@ export async function seedDemoDatabase(): Promise<{ createdCount: number }> {
       lastName: "Benali",
       city: "Lyon",
       country: "France",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      avatar: "/images/portraits/photo-1534528741775-53994a69daeb.jpg",
       role: "expediteur",
       activePlatform: "bagandgo",
       profileSelection: "expediteur",

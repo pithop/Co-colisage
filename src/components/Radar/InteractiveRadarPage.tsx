@@ -416,7 +416,7 @@ export function InteractiveRadarPage({
           <div className="p-4 sm:p-5 border-b border-white/10 flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div
-                className="inline-flex p-1 rounded-xl bg-slate-950/80 border border-white/10 gap-1"
+                className="flex flex-wrap p-1 rounded-xl bg-slate-950/80 border border-white/10 gap-1 w-full sm:w-auto"
                 role="group"
                 aria-label="Type de transport"
               >
@@ -432,7 +432,7 @@ export function InteractiveRadarPage({
                     type="button"
                     aria-pressed={filter === id}
                     onClick={() => setFilter(id)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer tabular-nums ${
+                    className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer tabular-nums ${
                       filter === id
                         ? "bg-[#2563EB] text-white"
                         : "text-slate-300 hover:text-white hover:bg-white/5"

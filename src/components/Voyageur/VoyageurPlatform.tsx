@@ -157,7 +157,7 @@ function makeSampleTrip(base: Partial<Trip> & Pick<Trip, "id" | "title" | "origi
     travelerAvatar: base.travelerAvatar || MODE_DEFAULT_AVATARS[avatarIndex],
     rating: 4.95,
     reviewsCount: 38,
-    image: base.image || MODE_DEFAULT_IMAGES[mode] || "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80",
+    image: base.image || MODE_DEFAULT_IMAGES[mode] || "/images/scene-golden-airport.jpg",
     description: `Trajet certifié en ${base.transportLabel} entre ${base.origin} et ${base.destination}.`,
     isIdentityVerified: true,
     isTicketVerified: true,

@@ -107,7 +107,7 @@ export function GoogleSignInModal({ isOpen, onClose, onSuccess }: GoogleSignInMo
         id,
         name: customName,
         email: customEmail,
-        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80",
+        avatar: "/images/portraits/photo-1500648767791-00dcc994a43e.jpg",
         role: roleSelection === "expediteur" ? "expediteur" : "voyageur",
         activePlatform: roleSelection === "expediteur" ? "bagandgo" : "shopandgo",
         profileSelection: roleSelection,
@@ -215,12 +215,12 @@ export function GoogleSignInModal({ isOpen, onClose, onSuccess }: GoogleSignInMo
                     id: "user-demo-amine",
                     email: "amine.belkacem@gmail.com",
                     name: "Amine Belkacem",
-                    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+                    avatar: "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg",
                     role: "voyageur",
                     city: "Paris",
                     country: "France",
                     phone: "+33 6 12 34 56 78",
-                    bio: "Navette bi-hebdomadaire Paris CDG ✈️ Alger ALG.",
+                    bio: "Navette bi-hebdomadaire Paris CDG → Alger ALG.",
                     iban: "FR7630001007941234567890185",
                     homeAirport: "CDG",
                   })
@@ -229,7 +229,7 @@ export function GoogleSignInModal({ isOpen, onClose, onSuccess }: GoogleSignInMo
               >
                 <div className="flex items-center gap-3">
                   <img
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+                    src="/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg"
                     alt="Amine Belkacem"
                     className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                   />
@@ -258,7 +258,7 @@ export function GoogleSignInModal({ isOpen, onClose, onSuccess }: GoogleSignInMo
                     id: "user-demo-sarah",
                     email: "sarah.benali@gmail.com",
                     name: "Sarah Benali",
-                    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+                    avatar: "/images/portraits/photo-1534528741775-53994a69daeb.jpg",
                     role: "expediteur",
                     city: "Lyon",
                     country: "France",
@@ -272,7 +272,7 @@ export function GoogleSignInModal({ isOpen, onClose, onSuccess }: GoogleSignInMo
               >
                 <div className="flex items-center gap-3">
                   <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
+                    src="/images/portraits/photo-1534528741775-53994a69daeb.jpg"
                     alt="Sarah Benali"
                     className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                   />

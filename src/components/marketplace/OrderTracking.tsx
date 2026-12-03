@@ -234,7 +234,7 @@ export function OrderTracking({
                     {(record?.photo || (done && (i === 1 || i === 3))) ? (
                       <figure className="mt-2 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
                         <img
-                          src={record?.photo || (i === 1 ? "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80" : "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80")}
+                          src={record?.photo || (i === 1 ? "/images/scene-handover-people.jpg" : "/images/scene-med-ferry.jpg")}
                           alt={`Preuve photo : ${i === 1 ? "prise en charge" : "livraison finale"}`}
                           className="w-full h-36 object-cover"
                           loading="lazy"

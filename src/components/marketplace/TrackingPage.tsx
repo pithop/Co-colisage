@@ -89,7 +89,7 @@ const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
             accuracy: 4,
           },
           photo:
-            "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+            "/images/scene-handover-people.jpg",
           photoAt: "2026-10-14T08:16:30Z",
         },
       ],
@@ -112,9 +112,9 @@ const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
       currency: "EUR",
     },
     parcelImage:
-      "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80",
+      "/images/phone.jpg",
     carrierAvatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+      "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg",
     carrierRating: 4.95,
     carrierTrips: 38,
     telemetry: {
@@ -156,9 +156,9 @@ const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
       currency: "EUR",
     },
     parcelImage:
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80",
+      "/images/perfume.jpg",
     carrierAvatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+      "/images/portraits/photo-1500648767791-00dcc994a43e.jpg",
     carrierRating: 4.9,
     carrierTrips: 24,
     telemetry: {
@@ -188,7 +188,7 @@ const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
           method: "camera",
           location: { latitude: 48.7262, longitude: 2.3652, accuracy: 5 },
           photo:
-            "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
+            "/images/scene-handover-people.jpg",
           photoAt: "2026-10-12T10:02:00Z",
         },
         {
@@ -198,7 +198,7 @@ const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
           method: "pin",
           location: { latitude: 36.691, longitude: 3.2154, accuracy: 3 },
           photo:
-            "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
+            "/images/scene-med-ferry.jpg",
           photoAt: "2026-10-12T13:46:10Z",
         },
       ],
@@ -221,9 +221,9 @@ const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
       currency: "EUR",
     },
     parcelImage:
-      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
+      "/images/nike.jpg",
     carrierAvatar:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
+      "/images/portraits/photo-1534528741775-53994a69daeb.jpg",
     carrierRating: 5.0,
     carrierTrips: 52,
     telemetry: {
@@ -344,16 +344,16 @@ export function TrackingPage({
   const selected = allAvailable.find((c) => c.id === detail);
 
   return (
-    <div className="bv-expansion bv-tracking-page bg-[#F8FAFC] tabular-nums">
-      <header className="bv-page-heading rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3.5 sm:p-6">
+    <div className="bv-expansion bv-tracking-page bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-white tabular-nums">
+      <header className="bv-page-heading rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-3.5 sm:p-6">
         <div>
-          <span className="bv-eyebrow text-[#059669]">
+          <span className="bv-eyebrow text-[#059669] dark:text-emerald-400">
             <Package size={14} /> SUIVI &amp; SÉCURITÉ DES COLIS
           </span>
-          <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-1">
             Chaque colis, suivi en direct.
           </h1>
-          <p className="hidden sm:block">
+          <p className="hidden sm:block text-slate-600 dark:text-slate-400">
             De la pesée au départ jusqu'à la remise avec code PIN, suivez vos
             marchandises avec télémétrie certifiée.
           </p>
@@ -372,17 +372,17 @@ export function TrackingPage({
       {/* Interactive Demonstration Banner when showing mock data */}
       {isDemonstrationMode && (
         <div
-          className="bv-demo-banner rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3.5 sm:p-5"
+          className="bv-demo-banner rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-3.5 sm:p-5"
           role="region"
           aria-label="Mode démonstration"
         >
           <div className="flex items-start gap-2.5 sm:gap-3">
-            <span className="bv-demo-badge !bg-[#ECFDF5] !text-[#059669] !border-[#059669]/20">
+            <span className="bv-demo-badge !bg-[#ECFDF5] dark:!bg-emerald-950/60 !text-[#059669] dark:!text-emerald-300 !border-[#059669]/20">
               <Sparkles size={12} /> EXEMPLES
             </span>
             <div className="bv-demo-info">
-              <h3 className="text-sm sm:text-base">Suivi d&apos;Acheminement &amp; Code PIN</h3>
-              <p className="hidden sm:block">
+              <h3 className="text-sm sm:text-base text-slate-900 dark:text-white">Suivi d&apos;Acheminement &amp; Code PIN</h3>
+              <p className="hidden sm:block text-slate-600 dark:text-slate-300">
                 {hasUserShipments
                   ? "Les missions témoin ci-dessous illustrent le suivi étape par étape et la validation par code PIN."
                   : "Voici 3 exemples de missions illustrant le suivi étape par étape et la remise contre code PIN."}
@@ -436,23 +436,23 @@ export function TrackingPage({
         ].map(({ label, value, isText, Icon }) => (
           <section
             key={label}
-            className="rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-5 flex flex-col justify-between"
+            className="rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 text-slate-600 dark:text-slate-400">
               <span>{label}</span>
-              <Icon size={18} className="text-[#059669] shrink-0" />
+              <Icon size={18} className="text-[#059669] dark:text-emerald-400 shrink-0" />
             </div>
             {isText ? (
-              <p className="text-sm font-bold text-slate-800 mt-2 mb-0">{value}</p>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-2 mb-0">{value}</p>
             ) : (
-              <strong className="tabular-nums">{value}</strong>
+              <strong className="tabular-nums text-slate-900 dark:text-white">{value}</strong>
             )}
           </section>
         ))}
       </div>
 
       {/* Filtering Toolbar */}
-      <div className="bv-tracking-toolbar rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-4">
+      <div className="bv-tracking-toolbar rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-4">
         <div
           className="bv-segmented"
           role="group"
@@ -529,10 +529,10 @@ export function TrackingPage({
             const demo = DEMO_SHIPMENTS.find((d) => d.conversation.id === c.id);
             const parcelImage =
               demo?.parcelImage ||
-              "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80";
+              "/images/scene-handover-people.jpg";
             const carrierAvatar =
               demo?.carrierAvatar ||
-              "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80";
+              "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg";
             const telemetry = demo?.telemetry;
 
             const stage =

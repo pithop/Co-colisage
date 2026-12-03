@@ -625,5 +625,64 @@ html[data-theme="dark"] .bv-hero-mesh,
       animation-range: entry 0% entry 28%;
     }
   }
+
+  /* Native-App Tactile & Compositor Smoothness (mobile-ui-ux-pro + modern-web-guidance) */
+  @keyframes bv-native-view-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .main-container > :first-child {
+    animation: bv-native-view-in 180ms cubic-bezier(0.25, 1, 0.5, 1) both;
+  }
+
+  :where(button, a, [role="button"], [role="tab"], [role="radio"]) {
+    transition: transform 150ms cubic-bezier(0.25, 1, 0.5, 1), opacity 150ms ease;
+  }
+
+  :where(button:not(:disabled), [role="button"]):active {
+    transform: scale(0.98);
+  }
+}
+
+/* Native touch hygiene & swipeable horizontal scrollers */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+[role="tab"],
+[role="radio"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.message-feed,
+.notifications-feed,
+.bottom-sheet-body,
+.dialog-body {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hero-routes-bar,
+.quick-replies,
+.chat-tools,
+.voyageur-mode-tabs {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hero-routes-bar > *,
+.quick-replies > *,
+.chat-tools > *,
+.voyageur-mode-tabs > * {
+  scroll-snap-align: start;
 }
 

@@ -155,7 +155,7 @@ export const TicketScannerModal: React.FC<TicketScannerModalProps> = ({
         rating: 0,
         reviewsCount: 0,
         image:
-          'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80',
+          '/images/scene-golden-airport.jpg',
         description: `Données extraites par OCR sécurisé. ${offer} kg disponibles sur ${ticket.baggageAllowanceKg} kg en ${ticket.baggageType === 'cabin' ? 'cabine' : 'soute'}. ${ticket.baggageAllowanceKg - limit} kg réservés aux effets personnels.`,
         isTicketVerified: false,
         ticketScan: {
