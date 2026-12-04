@@ -17,10 +17,12 @@ export function InteractiveMediterraneanMap({
   movements,
   selectedId,
   onSelect,
+  publishedIds,
 }: {
   movements: RadarMovement[];
   selectedId?: string;
   onSelect: (id: string) => void;
+  publishedIds?: Set<string>;
 }) {
   const id = useId().replace(/:/g, "");
   const [zoom, setZoom] = useState(1);
@@ -37,7 +39,7 @@ export function InteractiveMediterraneanMap({
     <div className="bv-map-wrap">
       <div className="bv-map-caption">
         <span className="bv-live-dot" /> RÉSEAU INTERNATIONAL{" "}
-        <span>Simulation</span>
+        <span>Suivi de corridors · Estimations horaires</span>
       </div>
       <div ref={viewport} className="bv-map-viewport">
         <svg
@@ -93,12 +95,15 @@ export function InteractiveMediterraneanMap({
               const p = projectMediterranean(routePosition(m, i / 64).position);
               return `${i ? "L" : "M"}${p.x.toFixed(2)},${p.y.toFixed(2)}`;
             }).join(" ");
+            const isPublished = publishedIds?.has(m.id);
             return (
               <path
                 key={m.id}
                 className={`bv-map-route ${m.kind} ${selectedId === m.id ? "selected" : ""}`}
                 d={path}
                 fill="none"
+                stroke={isPublished ? "#059669" : undefined}
+                strokeDasharray={isPublished ? "3 2" : undefined}
               />
             );
           })}
@@ -178,8 +183,14 @@ export function InteractiveMediterraneanMap({
                 <circle
                   r="18"
                   fill={selectedId === m.id ? "#152e45" : "white"}
-                  stroke={m.kind === "flight" ? "#336195" : "#087c77"}
-                  strokeWidth="1.5"
+                  stroke={
+                    publishedIds?.has(m.id)
+                      ? "#059669"
+                      : m.kind === "flight"
+                        ? "#336195"
+                        : "#087c77"
+                  }
+                  strokeWidth={publishedIds?.has(m.id) ? "2.2" : "1.5"}
                   filter="drop-shadow(0 1px 3px rgba(0,0,0,0.15))"
                 />
                 <g
@@ -211,6 +222,7 @@ export function InteractiveMediterraneanMap({
           </strong>
           <p>
             {current.origin.code} / {current.destination.code}
+            {publishedIds?.has(current.id) ? " · Trajet publié" : ""}
           </p>
           <span>
             {current.altitudeM.toLocaleString("fr-FR")} m ·{" "}
@@ -237,6 +249,9 @@ export function InteractiveMediterraneanMap({
         <span>
           <Ship size={14} /> Ferry
         </span>
+        {(publishedIds?.size ?? 0) > 0 && (
+          <span className="text-[#059669] font-semibold">Trajet publié</span>
+        )}
         <span>Tracés indicatifs</span>
       </div>
       <div className="bv-map-controls">

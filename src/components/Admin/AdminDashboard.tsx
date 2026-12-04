@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ShieldCheck,
   Activity,
@@ -10,12 +10,19 @@ import {
   Search,
   Database,
   Download,
-  Sparkles,
   Trash2,
   Eye,
   RefreshCw,
+  KeyRound,
+  Lock,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  LogOut,
+  Users,
 } from "lucide-react";
 import { useDatabaseQuery } from "../../hooks/useDatabaseQuery";
+import { useAuth } from "../../context/AuthContext";
 import {
   localAdminEnabled,
   sendOfficialMessage,
@@ -26,14 +33,49 @@ import {
 import {
   exportDatabaseAsJson,
   exportDatabaseAsSql,
-  seedDemoDatabase,
   deleteRecord,
+  getRecord,
+  saveRecord,
   type StoreName,
 } from "../../services/productionDb";
 import { money, walletBalances } from "../../data/wallet";
 import type { Attachment } from "../../services/uploads";
 import { Dialog } from "../marketplace/Dialog";
 import { proDocumentLabels } from "../Modals/ProOnboardingModal";
+import {
+  apiGetAdminOverview,
+  apiReviewKyc,
+  apiSendChatMessage,
+  BackendApiError,
+  checkBackendAvailable,
+  getBackendConfigStatus,
+  mergeById,
+  type AdminOverviewResponse,
+  type AdminPendingKycItem,
+  type BackendConfigStatus,
+} from "../../utils/apiSync";
+
+const ADMIN_KEY_STORAGE = "bv_admin_key";
+
+function readStoredAdminKey(): string {
+  try {
+    return sessionStorage.getItem(ADMIN_KEY_STORAGE) || "";
+  } catch {
+    return "";
+  }
+}
+
+function writeStoredAdminKey(key: string): void {
+  try {
+    if (key.trim()) {
+      sessionStorage.setItem(ADMIN_KEY_STORAGE, key.trim());
+    } else {
+      sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function moderationSignals(text: string) {
   const signals: string[] = [];
@@ -48,6 +90,7 @@ export function moderationSignals(text: string) {
     signals.push("Paiement ou contact externe");
   return signals;
 }
+
 const sections = [
   ["overview", "Vue d’ensemble", Activity],
   ["trips", "Vols et trajets", Plane],
@@ -56,6 +99,7 @@ const sections = [
   ["escrow", "Litiges & Séquestre", Scale],
   ["database", "Studio Base de Données", Database],
 ] as const;
+
 export function AdminDashboard() {
   if (!localAdminEnabled)
     return (
@@ -66,18 +110,16 @@ export function AdminDashboard() {
           Le service administrateur authentifié n’est pas configuré sur cette
           installation.
         </p>
-        <p>
-          Les conversations privées, les pièces et les actions financières
-          nécessitent une autorisation serveur.
-        </p>
         <a className="primary-button" href="/#explore">
           Retour à l’application
         </a>
       </section>
     );
-  return <LocalAdminDashboard />;
+  return <ProductionAdminDashboard />;
 }
-function LocalAdminDashboard() {
+
+function ProductionAdminDashboard() {
+  const { user: currentUser, refreshSession } = useAuth();
   const trips = useDatabaseQuery("trips");
   const conversations = useDatabaseQuery("conversations");
   const users = useDatabaseQuery("users");
@@ -88,6 +130,22 @@ function LocalAdminDashboard() {
   const kyc = useDatabaseQuery("kyc_records");
   const ledger = useDatabaseQuery("wallet_transactions");
   const adminMsgs = useDatabaseQuery("admin_messages");
+
+  // Remote backend console state
+  const [backendLive, setBackendLive] = useState(false);
+  const [adminKeyInput, setAdminKeyInput] = useState(() => readStoredAdminKey());
+  const [adminKeyActive, setAdminKeyActive] = useState(() =>
+    readStoredAdminKey(),
+  );
+  const [remoteOverview, setRemoteOverview] =
+    useState<AdminOverviewResponse | null>(null);
+  const [remoteConfig, setRemoteConfig] = useState<BackendConfigStatus | null>(
+    null,
+  );
+  const [remoteLoading, setRemoteLoading] = useState(false);
+  const [remoteAuthRequired, setRemoteAuthRequired] = useState(false);
+  const [remoteError, setRemoteError] = useState("");
+
   const [tab, setTab] = useState<(typeof sections)[number][0]>("overview");
   const [status, setStatus] = useState("all");
   const [airline, setAirline] = useState("all");
@@ -111,16 +169,95 @@ function LocalAdminDashboard() {
 
   // Database Studio State
   const [selectedTable, setSelectedTable] = useState<StoreName>("users");
-  const [selectedRecord, setSelectedRecord] = useState<Record<string, unknown> | null>(null);
+  const [selectedRecord, setSelectedRecord] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
   const [dbSearch, setDbSearch] = useState("");
-  const [dbNotice, setDbNotice] = useState("");
+
+  const loadRemoteOverview = useCallback(
+    async (explicitKey?: string) => {
+      const keyToUse = explicitKey !== undefined ? explicitKey : adminKeyActive;
+      setRemoteLoading(true);
+      setRemoteError("");
+      try {
+        const up = await checkBackendAvailable();
+        setBackendLive(up);
+        if (!up) {
+          setRemoteOverview(null);
+          setRemoteAuthRequired(false);
+          return;
+        }
+        const [overview, cfg] = await Promise.all([
+          apiGetAdminOverview(keyToUse || undefined),
+          getBackendConfigStatus(),
+        ]);
+        setRemoteOverview(overview);
+        setRemoteConfig(overview.configStatus || cfg);
+        setRemoteAuthRequired(false);
+      } catch (err) {
+        if (
+          err instanceof BackendApiError &&
+          (err.status === 401 || err.status === 403)
+        ) {
+          setRemoteOverview(null);
+          setRemoteAuthRequired(true);
+          if (explicitKey) {
+            setRemoteError(
+              "Clé administrateur ou session insuffisante (accès refusé).",
+            );
+          }
+        } else {
+          setRemoteError(
+            err instanceof Error
+              ? err.message
+              : "Impossible de charger la vue administrateur distante.",
+          );
+        }
+      } finally {
+        setRemoteLoading(false);
+      }
+    },
+    [adminKeyActive],
+  );
+
+  useEffect(() => {
+    void loadRemoteOverview();
+  }, [loadRemoteOverview, currentUser?.id]);
+
+  const handleUnlockAdminKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = adminKeyInput.trim();
+    writeStoredAdminKey(cleaned);
+    setAdminKeyActive(cleaned);
+    await loadRemoteOverview(cleaned);
+  };
+
+  const handleClearAdminKey = () => {
+    writeStoredAdminKey("");
+    setAdminKeyInput("");
+    setAdminKeyActive("");
+    setRemoteOverview(null);
+    void loadRemoteOverview("");
+  };
+
+  const mergedTrips = remoteOverview
+    ? mergeById(remoteOverview.trips || [], trips.rows)
+    : trips.rows;
+  const mergedConversations = remoteOverview
+    ? mergeById(remoteOverview.conversations || [], conversations.rows)
+    : conversations.rows;
+  const mergedUsers = remoteOverview
+    ? mergeById(remoteOverview.users || [], users.rows)
+    : users.rows;
+
   const chat =
-    conversations.rows.find((row) => row.id === chatId) ||
-    conversations.rows[0];
+    mergedConversations.find((row) => row.id === chatId) ||
+    mergedConversations[0];
   const balance = walletBalances(ledger.rows);
   const deposits = ledger.rows.filter((row) => row.id.startsWith("deposit-"));
   const gmv = deposits.reduce((total, row) => total + row.cents, 0);
-  const released = conversations.rows.filter(
+  const released = mergedConversations.filter(
     (row) =>
       row.resolution?.outcome === "release" ||
       (!row.resolution && row.stage === "delivered"),
@@ -129,14 +266,17 @@ function LocalAdminDashboard() {
     (total, row) => total + Math.round((row.serviceAmount || 0) * 100 * 0.15),
     0,
   );
-  const kg = trips.rows.reduce(
+  const kg = mergedTrips.reduce(
     (total, row) => total + (row.transportedKg || 0),
     0,
   );
-  const pending =
+  const remotePendingKycCount = remoteOverview?.pendingKyc?.length || 0;
+  const localPendingCount =
     applications.rows.filter((row) => row.status === "pending").length +
     kyc.rows.filter((row) => row.status === "pending").length;
-  const signals = conversations.rows.reduce(
+  const pending = remotePendingKycCount + localPendingCount;
+
+  const signals = mergedConversations.reduce(
     (total, row) =>
       total +
       row.messages.filter(
@@ -145,6 +285,7 @@ function LocalAdminDashboard() {
       ).length,
     0,
   );
+
   const run = async (action: () => Promise<void>, success: string) => {
     if (busy) return false;
     setBusy(true);
@@ -165,6 +306,49 @@ function LocalAdminDashboard() {
       setBusy(false);
     }
   };
+
+  const handleRemoteKycDecision = async (
+    item: AdminPendingKycItem,
+    decisionChoice: "verified" | "rejected",
+  ) => {
+    const reason = (reasons[item.id] || "").trim();
+    if (decisionChoice === "rejected" && !reason) {
+      setError("Saisissez un motif de rejet avant de refuser ce dossier.");
+      return;
+    }
+    await run(async () => {
+      await apiReviewKyc(
+        {
+          userId: item.userId,
+          submissionId: item.id,
+          decision: decisionChoice,
+          reason:
+            reason ||
+            (decisionChoice === "verified"
+              ? "Justificatif conforme et validé"
+              : "Document non conforme"),
+        },
+        adminKeyActive || undefined,
+      );
+
+      // Sync local IndexedDB copy if user exists locally
+      const localUser = await getRecord("users", item.userId).catch(
+        () => undefined,
+      );
+      if (localUser) {
+        await saveRecord("users", {
+          ...localUser,
+          kycStatus: decisionChoice === "verified" ? "verified" : "unverified",
+        }).catch(() => undefined);
+      }
+
+      if (currentUser?.id === item.userId) {
+        await refreshSession();
+      }
+      await loadRemoteOverview();
+    }, decisionChoice === "verified" ? `Dossier KYC de ${item.userName || item.userEmail} approuvé.` : `Dossier KYC de ${item.userName || item.userEmail} refusé.`);
+  };
+
   const renderDocuments = (docs: Attachment[]) => (
     <div className="admin-documents">
       {docs.map((file) => (
@@ -180,6 +364,7 @@ function LocalAdminDashboard() {
       ))}
     </div>
   );
+
   const dataError = [
     trips,
     conversations,
@@ -188,23 +373,149 @@ function LocalAdminDashboard() {
     kyc,
     ledger,
   ].find((query) => query.error);
+
   return (
     <section className="admin-dashboard">
       <header className="admin-heading">
         <div>
           <span className="eyebrow">BAGVOYAGE / CONTROL ROOM</span>
-          <h1>Chaque trajet compte.</h1>
-          <p>Une vue claire. Des décisions traçables.</p>
+          <h1>Console d’administration &amp; conformité.</h1>
+          <p>
+            Validation KYC, supervision des trajets, modération et séquestre.
+          </p>
         </div>
-        <span className="admin-session">
-          <ShieldCheck size={17} />
-          Super Admin
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="admin-session">
+            <ShieldCheck size={17} />
+            {remoteOverview
+              ? "API SQLite connectée"
+              : backendLive
+                ? "API verrouillée"
+                : "Mode local IndexedDB"}
+          </span>
+          {backendLive && (
+            <button
+              type="button"
+              onClick={() => void loadRemoteOverview()}
+              disabled={remoteLoading}
+              className="outline-button inline-flex items-center gap-1.5 text-xs"
+            >
+              <RefreshCw
+                size={14}
+                className={remoteLoading ? "animate-spin" : ""}
+              />
+              Actualiser
+            </button>
+          )}
+          {adminKeyActive && (
+            <button
+              type="button"
+              onClick={handleClearAdminKey}
+              className="outline-button inline-flex items-center gap-1.5 text-xs"
+              title="Verrouiller la session clé admin"
+            >
+              <LogOut size={14} />
+              Verrouiller
+            </button>
+          )}
+        </div>
       </header>
-      <p className="local-environment">
-        Environnement local de développement. Données de cet appareil, paiements
-        simulés. Cet accès est désactivé dans le build de production.
-      </p>
+
+      {/* Backend Admin Authentication / Key Gate */}
+      {backendLive && remoteAuthRequired && (
+        <div className="mb-5 p-5 rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/30 space-y-3">
+          <div className="flex items-start gap-3">
+            <Lock
+              size={20}
+              className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"
+            />
+            <div className="space-y-1 text-xs text-slate-700 dark:text-slate-200">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                Authentification requise pour la base de données serveur
+              </h2>
+              <p>
+                Connectez-vous avec un compte administrateur (
+                <a href="#login" className="underline font-semibold text-blue-600">
+                  page de connexion
+                </a>
+                ) ou saisissez votre clé serveur{" "}
+                <code className="px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono">
+                  X-Admin-Key
+                </code>{" "}
+                pour inspecter et valider les dossiers KYC en attente.
+              </p>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleUnlockAdminKey}
+            className="flex flex-col sm:flex-row gap-2"
+          >
+            <div className="relative flex-1">
+              <KeyRound
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="password"
+                required
+                placeholder="Clé d'accès administrateur (BAGVOYAGE_ADMIN_KEY)"
+                value={adminKeyInput}
+                onChange={(e) => setAdminKeyInput(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={remoteLoading}
+              className="primary-button shrink-0"
+            >
+              {remoteLoading ? "Vérification…" : "Déverrouiller la console"}
+            </button>
+          </form>
+
+          {remoteError && (
+            <p
+              role="alert"
+              className="text-xs text-rose-700 dark:text-rose-300 font-semibold flex items-center gap-1.5"
+            >
+              <AlertCircle size={14} />
+              {remoteError}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Backend Provider Status Strip when connected */}
+      {remoteConfig && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px]">
+          <span className="font-semibold text-slate-500 dark:text-slate-400 mr-1">
+            Services serveur :
+          </span>
+          {[
+            { key: "googleOAuth" as const, label: "Google OAuth" },
+            { key: "email" as const, label: "E-mail / SMTP" },
+            { key: "sms" as const, label: "SMS OTP" },
+            { key: "stripe" as const, label: "Stripe" },
+          ].map((svc) => {
+            const ok = remoteConfig[svc.key];
+            return (
+              <span
+                key={svc.key}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold border ${
+                  ok
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"
+                }`}
+              >
+                {ok ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                {svc.label} : {ok ? "Actif" : "Non configuré"}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
       <nav className="admin-tabs" aria-label="Sections administrateur">
         {sections.map(([id, label, Icon]) => (
           <button
@@ -222,6 +533,7 @@ function LocalAdminDashboard() {
           </button>
         ))}
       </nav>
+
       {dataError && (
         <p role="alert">
           {dataError.error}
@@ -238,39 +550,62 @@ function LocalAdminDashboard() {
           {notice}
         </p>
       )}
+
       {tab === "overview" && (
         <>
           <div className="admin-section-title">
             <h2>L’activité, en direct du registre</h2>
-            <span>EUR / données locales</span>
+            <span>
+              {remoteOverview
+                ? "SQLite serveur + IndexedDB"
+                : "EUR / registre local"}
+            </span>
           </div>
           <div className="admin-kpis">
             {[
-              ["GMV totale", money(gmv), "Valeur des cautions enregistrées"],
+              [
+                "Comptes enregistrés",
+                String(
+                  remoteOverview
+                    ? remoteOverview.counts.users
+                    : users.rows.length,
+                ),
+                remoteOverview
+                  ? `${remoteOverview.counts.sessions} session(s) active(s)`
+                  : "Utilisateurs locaux",
+              ],
+              [
+                "Dossiers KYC soumis",
+                String(
+                  remoteOverview
+                    ? remoteOverview.counts.kycSubmissions
+                    : kyc.rows.length,
+                ),
+                `${pending} dossier(s) en attente de validation`,
+              ],
+              [
+                "Trajets publiés",
+                String(
+                  remoteOverview
+                    ? remoteOverview.counts.trips
+                    : trips.rows.length,
+                ),
+                `${kg.toLocaleString("fr-FR")} kg transportés`,
+              ],
               [
                 "GMV en séquestre",
                 money(balance.escrow),
-                "Fonds en attente de décision",
+                `GMV totale : ${money(gmv)}`,
               ],
               [
                 "Commissions plateforme (15 %)",
                 money(commissions),
-                "Sur les services bruts documentés et libérés",
+                "Sur les prestations libérées",
               ],
               [
-                "Panier moyen",
-                money(deposits.length ? Math.round(gmv / deposits.length) : 0),
-                `${deposits.length} opérations enregistrées`,
-              ],
-              [
-                "Volume transporté",
-                `${kg.toLocaleString("fr-FR")} kg`,
-                "Uniquement les kilos confirmés",
-              ],
-              [
-                "Solde disponible",
-                money(balance.available),
-                "Registre local, sans valeur bancaire",
+                "Conversations actives",
+                String(mergedConversations.length),
+                `${signals} signal(s) de modération`,
               ],
             ].map(([label, value, detail]) => (
               <article key={label}>
@@ -283,12 +618,12 @@ function LocalAdminDashboard() {
           <div className="admin-queue">
             <div>
               <h2>À votre attention</h2>
-              <p>Les points qui méritent une décision aujourd’hui.</p>
+              <p>Les dossiers nécessitant une décision manuelle.</p>
             </div>
             <button onClick={() => setTab("kyc")}>
               <FileCheck size={22} />
               <strong>{pending}</strong>
-              <span>dossiers à examiner</span>
+              <span>dossiers KYC / Pro à valider</span>
               <ArrowUpRight size={18} />
             </button>
             <button onClick={() => setTab("chats")}>
@@ -301,7 +636,7 @@ function LocalAdminDashboard() {
               <Scale size={22} />
               <strong>
                 {
-                  conversations.rows.filter(
+                  mergedConversations.filter(
                     (row) => row.dispute && !row.resolution,
                   ).length
                 }
@@ -312,16 +647,21 @@ function LocalAdminDashboard() {
           </div>
         </>
       )}
+
       {tab === "trips" && (
         <section>
           <div className="admin-section-title">
             <h2>Supervision des vols et trajets</h2>
-            <span>{trips.rows.length} trajets</span>
+            <span>{mergedTrips.length} trajets</span>
           </div>
           <div className="admin-filters">
             <div className="admin-status-pills-filter">
               <span className="admin-filter-label">Statut du trajet</span>
-              <div className="admin-pills-group" role="group" aria-label="Filtre par statut">
+              <div
+                className="admin-pills-group"
+                role="group"
+                aria-label="Filtre par statut"
+              >
                 {[
                   { value: "all", label: "Tous" },
                   { value: "scheduled", label: "Planifié" },
@@ -343,7 +683,11 @@ function LocalAdminDashboard() {
             </div>
             <div className="admin-status-pills-filter">
               <span className="admin-filter-label">Compagnie ou véhicule</span>
-              <div className="admin-pills-group admin-pills-scroll" role="group" aria-label="Filtrer par compagnie">
+              <div
+                className="admin-pills-group admin-pills-scroll"
+                role="group"
+                aria-label="Filtrer par compagnie"
+              >
                 <button
                   type="button"
                   aria-pressed={airline === "all"}
@@ -352,7 +696,7 @@ function LocalAdminDashboard() {
                 >
                   Toutes
                 </button>
-                {[...new Set(trips.rows.map((row) => row.transportLabel))].map(
+                {[...new Set(mergedTrips.map((row) => row.transportLabel))].map(
                   (name) => (
                     <button
                       key={name}
@@ -381,7 +725,7 @@ function LocalAdminDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {trips.rows
+                {mergedTrips
                   .filter(
                     (row) =>
                       (airline === "all" || row.transportLabel === airline) &&
@@ -428,12 +772,9 @@ function LocalAdminDashboard() {
               </tbody>
             </table>
           </div>
-          <p className="admin-footnote">
-            Statuts déclarés dans le registre. Aucun suivi aérien externe n’est
-            connecté.
-          </p>
         </section>
       )}
+
       {tab === "chats" && (
         <section>
           <div className="admin-section-title">
@@ -452,7 +793,7 @@ function LocalAdminDashboard() {
                 />
               </label>
               <div className="admin-chat-list">
-                {conversations.rows
+                {mergedConversations
                   .filter((row) =>
                     `${row.name} ${row.subject} ${row.messages.map((message) => message.text).join(" ")}`
                       .toLocaleLowerCase()
@@ -491,7 +832,7 @@ function LocalAdminDashboard() {
                           {message.official
                             ? "Support Officiel BagVoyage"
                             : message.mine
-                              ? "Compte local"
+                              ? "Expéditeur"
                               : chat.name}{" "}
                           · {message.time}
                         </small>
@@ -513,25 +854,45 @@ function LocalAdminDashboard() {
                 className="admin-message-form"
                 onSubmit={async (event) => {
                   event.preventDefault();
-                  if (
-                    await run(
-                      () =>
-                        sendOfficialMessage(
-                          targetType === "user"
-                            ? { userId }
-                            : { conversationId: chat?.id },
-                          draft,
-                        ),
-                      "Message officiel envoyé.",
-                    )
-                  )
-                    setDraft("");
+                  const ok = await run(async () => {
+                    if (
+                      remoteOverview &&
+                      targetType === "conversation" &&
+                      chat?.id
+                    ) {
+                      await apiSendChatMessage(chat.id, {
+                        id: crypto.randomUUID(),
+                        text: draft.trim(),
+                        mine: false,
+                        official: true,
+                        time: new Date().toLocaleTimeString("fr-FR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }),
+                      });
+                      await loadRemoteOverview();
+                    } else {
+                      await sendOfficialMessage(
+                        targetType === "user"
+                          ? { userId }
+                          : { conversationId: chat?.id },
+                        draft,
+                      );
+                    }
+                  }, "Message officiel envoyé.");
+                  if (ok) setDraft("");
                 }}
               >
                 <h3>Message direct du support</h3>
                 <div className="admin-target-type-selector">
-                  <span className="admin-filter-label">Type de destinataire</span>
-                  <div className="admin-pills-group" role="group" aria-label="Type de destinataire">
+                  <span className="admin-filter-label">
+                    Type de destinataire
+                  </span>
+                  <div
+                    className="admin-pills-group"
+                    role="group"
+                    aria-label="Type de destinataire"
+                  >
                     <button
                       type="button"
                       className={`admin-pill-btn ${targetType === "conversation" ? "active" : ""}`}
@@ -550,18 +911,24 @@ function LocalAdminDashboard() {
                 </div>
                 {targetType === "user" && (
                   <div className="admin-status-pills-filter">
-                    <span className="admin-filter-label">Destinataire utilisateur</span>
-                    <div className="admin-pills-group admin-user-select-grid" role="group" aria-label="Choisir un utilisateur">
-                      {users.rows.map((user) => (
+                    <span className="admin-filter-label">
+                      Destinataire utilisateur
+                    </span>
+                    <div
+                      className="admin-pills-group admin-user-select-grid"
+                      role="group"
+                      aria-label="Choisir un utilisateur"
+                    >
+                      {mergedUsers.map((u) => (
                         <button
-                          key={user.id}
+                          key={u.id}
                           type="button"
-                          aria-pressed={userId === user.id}
-                          className={`admin-pill-btn ${userId === user.id ? "active" : ""}`}
-                          onClick={() => setUserId(user.id)}
+                          aria-pressed={userId === u.id}
+                          className={`admin-pill-btn ${userId === u.id ? "active" : ""}`}
+                          onClick={() => setUserId(u.id)}
                         >
-                          <span>{user.name}</span>
-                          <span className="admin-pill-subtext">{user.email}</span>
+                          <span>{u.name}</span>
+                          <span className="admin-pill-subtext">{u.email}</span>
                         </button>
                       ))}
                     </div>
@@ -593,12 +960,176 @@ function LocalAdminDashboard() {
           </p>
         </section>
       )}
+
       {tab === "kyc" && (
         <section>
           <div className="admin-section-title">
             <h2>Vérifier avant de certifier.</h2>
             <span>{pending} en attente</span>
           </div>
+
+          {/* Server SQLite KYC Queue */}
+          {remoteOverview && (
+            <div className="mb-8 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="admin-subtitle">
+                  Dossiers KYC Serveur (en attente de validation)
+                </h3>
+                <span className="text-xs font-semibold text-slate-500">
+                  {remoteOverview.pendingKyc.length} soumission(s)
+                </span>
+              </div>
+
+              {remoteOverview.pendingKyc.length === 0 ? (
+                <p className="admin-empty">
+                  Aucun dossier KYC en attente dans la base SQLite serveur.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {remoteOverview.pendingKyc.map((item) => (
+                    <article
+                      key={item.id}
+                      className="admin-application space-y-3"
+                    >
+                      <header className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-bold">
+                            {item.userName || item.userEmail}
+                          </h3>
+                          <small className="text-xs text-slate-500 block">
+                            {item.userEmail}
+                            {item.userCity ? ` · ${item.userCity}` : ""}
+                          </small>
+                        </div>
+                        <span className="status-badge">
+                          {item.docType.toUpperCase()} · En attente
+                        </span>
+                      </header>
+
+                      <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold">
+                            {item.title || item.fileName}
+                          </span>
+                          <span className="text-slate-500">
+                            {item.submittedAt.slice(0, 10)}
+                          </span>
+                        </div>
+
+                        {item.fileData &&
+                          item.mimeType?.startsWith("image/") && (
+                            <img
+                              src={item.fileData}
+                              alt={item.fileName || item.title}
+                              className="w-full max-h-48 object-contain rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950"
+                            />
+                          )}
+
+                        {item.fileData && (
+                          <button
+                            type="button"
+                            className="outline-button w-full justify-center text-xs"
+                            onClick={() =>
+                              setDocument({
+                                id: item.id,
+                                name:
+                                  item.fileName ||
+                                  `${item.docType}_${item.userId}`,
+                                type: item.mimeType || "image/jpeg",
+                                data: item.fileData,
+                              })
+                            }
+                          >
+                            <Eye size={14} />
+                            Inspecter la pièce ({item.fileName || item.docType})
+                          </button>
+                        )}
+                      </div>
+
+                      <label>
+                        Note / Motif de décision
+                        <textarea
+                          maxLength={1000}
+                          value={reasons[item.id] || ""}
+                          placeholder="Motif obligatoire en cas de refus, ou note de validation..."
+                          onChange={(e) =>
+                            setReasons((cur) => ({
+                              ...cur,
+                              [item.id]: e.target.value,
+                            }))
+                          }
+                        />
+                      </label>
+
+                      <div className="admin-actions">
+                        <button
+                          type="button"
+                          className="primary-button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleRemoteKycDecision(item, "verified")
+                          }
+                        >
+                          <CheckCircle2 size={15} />
+                          Approuver (KYC Vérifié)
+                        </button>
+                        <button
+                          type="button"
+                          className="outline-button"
+                          disabled={busy}
+                          onClick={() =>
+                            void handleRemoteKycDecision(item, "rejected")
+                          }
+                        >
+                          <XCircle size={15} />
+                          Rejeter avec motif
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {/* Users summary */}
+              {remoteOverview.users.length > 0 && (
+                <div className="pt-2">
+                  <h3 className="admin-subtitle flex items-center gap-2">
+                    <Users size={16} />
+                    Utilisateurs serveur ({remoteOverview.users.length})
+                  </h3>
+                  <div className="admin-table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Nom</th>
+                          <th>E-mail</th>
+                          <th>Rôle</th>
+                          <th>Vérifications</th>
+                          <th>Statut KYC</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {remoteOverview.users.map((u) => (
+                          <tr key={u.id}>
+                            <td>{u.name}</td>
+                            <td>{u.email}</td>
+                            <td>{u.role}</td>
+                            <td>
+                              {u.emailVerified ? "E-mail OK" : "E-mail non vér."}
+                              {" · "}
+                              {u.phoneVerified ? "SMS OK" : "SMS non vér."}
+                            </td>
+                            <td>{u.kycStatus}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <h3 className="admin-subtitle">
             Dossiers transporteurs professionnels
           </h3>
@@ -630,8 +1161,8 @@ function LocalAdminDashboard() {
                   </span>
                 </header>
                 <p>
-                  {users.rows.find((user) => user.id === application.userId)
-                    ?.name || application.userId}
+                  {users.rows.find((u) => u.id === application.userId)?.name ||
+                    application.userId}
                 </p>
                 {Object.entries(proDocumentLabels).map(([key, label]) => (
                   <div className="admin-document-row" key={key}>
@@ -719,14 +1250,17 @@ function LocalAdminDashboard() {
               </article>
             ))}
           </div>
-          <h3 className="admin-subtitle">Identité des particuliers</h3>
+
+          <h3 className="admin-subtitle">
+            Dossiers KYC locaux (IndexedDB)
+          </h3>
           {!kyc.rows.length && (
-            <p className="admin-empty">Aucun dossier d’identité.</p>
+            <p className="admin-empty">Aucun dossier d’identité local.</p>
           )}
           {kyc.rows.map((record) => (
             <article className="admin-application" key={record.id}>
               <h3>
-                {users.rows.find((user) => user.id === record.userId)?.name ||
+                {users.rows.find((u) => u.id === record.userId)?.name ||
                   record.userId}
               </h3>
               <p>
@@ -735,8 +1269,13 @@ function LocalAdminDashboard() {
                   ? "Vérifié"
                   : record.status === "pending"
                     ? "En attente"
-                    : "Rejeté"}
+                    : "Rejeté / Non vérifié"}
               </p>
+              {record.documents &&
+                record.documents.length > 0 &&
+                renderDocuments(
+                  record.documents.filter((d) => Boolean(d.data)),
+                )}
               {record.status === "pending" && (
                 <>
                   <label>
@@ -796,6 +1335,7 @@ function LocalAdminDashboard() {
           ))}
         </section>
       )}
+
       {tab === "escrow" && (
         <section>
           <div className="admin-section-title">
@@ -803,10 +1343,10 @@ function LocalAdminDashboard() {
             <span>{money(balance.escrow)} en attente</span>
           </div>
           <p className="admin-footnote">
-            Chaque décision clôt le séquestre du registre local une seule fois.
-            Les virements réels nécessitent le prestataire de paiement.
+            Chaque décision clôt le séquestre enregistré. Les virements
+            bancaires nécessitent la configuration Stripe Connect.
           </p>
-          {conversations.rows
+          {mergedConversations
             .filter((row) => row.stage !== "discussion")
             .map((row) => (
               <article className="admin-application" key={row.id}>
@@ -873,21 +1413,26 @@ function LocalAdminDashboard() {
             ))}
         </section>
       )}
+
       {tab === "database" && (
         <section className="space-y-6 text-left">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Database size={22} className="text-blue-600 dark:text-blue-400" />
+                <Database
+                  size={22}
+                  className="text-blue-600 dark:text-blue-400"
+                />
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                   Studio Base de Données
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-                  IndexedDB v2
+                  {remoteOverview ? "SQLite + IndexedDB" : "IndexedDB v2"}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Explorez, inspectez, modifiez et exportez les tables de votre application BagVoyage en temps réel.
+                Explorez, inspectez et exportez les tables de votre application
+                BagVoyage.
               </p>
             </div>
 
@@ -895,25 +1440,10 @@ function LocalAdminDashboard() {
               <button
                 type="button"
                 onClick={async () => {
-                  try {
-                    const res = await seedDemoDatabase();
-                    setDbNotice(`${res.createdCount} comptes & profils vérifiés ont été injectés dans la base.`);
-                    setTimeout(() => setDbNotice(""), 4000);
-                  } catch (err) {
-                    setDbNotice("Erreur lors de l'initialisation.");
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors"
-              >
-                <Sparkles size={14} />
-                Peupler données de test
-              </button>
-
-              <button
-                type="button"
-                onClick={async () => {
                   const data = await exportDatabaseAsJson();
-                  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+                  const blob = new Blob([JSON.stringify(data, null, 2)], {
+                    type: "application/json",
+                  });
                   const url = URL.createObjectURL(blob);
                   const a = window.document.createElement("a");
                   a.href = url;
@@ -947,13 +1477,6 @@ function LocalAdminDashboard() {
             </div>
           </div>
 
-          {dbNotice && (
-            <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-              <Sparkles size={16} />
-              {dbNotice}
-            </div>
-          )}
-
           {/* Table Selector Chips */}
           <div className="space-y-2">
             <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
@@ -961,16 +1484,58 @@ function LocalAdminDashboard() {
             </span>
             <div className="flex flex-wrap gap-2">
               {[
-                { name: "users" as const, label: "users", count: users.rows.length },
-                { name: "profiles" as const, label: "profiles", count: profiles.rows.length },
-                { name: "trips" as const, label: "trips", count: trips.rows.length },
-                { name: "purchase_requests" as const, label: "purchase_requests", count: requests.rows.length },
-                { name: "orders" as const, label: "orders", count: orders.rows.length },
-                { name: "conversations" as const, label: "conversations", count: conversations.rows.length },
-                { name: "wallet_transactions" as const, label: "wallet_transactions", count: ledger.rows.length },
-                { name: "admin_messages" as const, label: "admin_messages", count: adminMsgs.rows.length },
-                { name: "kyc_records" as const, label: "kyc_records", count: kyc.rows.length },
-                { name: "pro_applications" as const, label: "pro_applications", count: applications.rows.length },
+                {
+                  name: "users" as const,
+                  label: "users",
+                  count: mergedUsers.length,
+                },
+                {
+                  name: "profiles" as const,
+                  label: "profiles",
+                  count: profiles.rows.length,
+                },
+                {
+                  name: "trips" as const,
+                  label: "trips",
+                  count: mergedTrips.length,
+                },
+                {
+                  name: "purchase_requests" as const,
+                  label: "purchase_requests",
+                  count: remoteOverview
+                    ? remoteOverview.requests.length
+                    : requests.rows.length,
+                },
+                {
+                  name: "orders" as const,
+                  label: "orders",
+                  count: orders.rows.length,
+                },
+                {
+                  name: "conversations" as const,
+                  label: "conversations",
+                  count: mergedConversations.length,
+                },
+                {
+                  name: "wallet_transactions" as const,
+                  label: "wallet_transactions",
+                  count: ledger.rows.length,
+                },
+                {
+                  name: "admin_messages" as const,
+                  label: "admin_messages",
+                  count: adminMsgs.rows.length,
+                },
+                {
+                  name: "kyc_records" as const,
+                  label: "kyc_records",
+                  count: kyc.rows.length,
+                },
+                {
+                  name: "pro_applications" as const,
+                  label: "pro_applications",
+                  count: applications.rows.length,
+                },
               ].map((tbl) => (
                 <button
                   key={tbl.name}
@@ -1004,16 +1569,40 @@ function LocalAdminDashboard() {
           {/* Table Data Viewer */}
           {(() => {
             let currentRows: Record<string, unknown>[] = [];
-            if (selectedTable === "users") currentRows = users.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "profiles") currentRows = profiles.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "trips") currentRows = trips.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "purchase_requests") currentRows = requests.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "orders") currentRows = orders.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "conversations") currentRows = conversations.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "wallet_transactions") currentRows = ledger.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "admin_messages") currentRows = adminMsgs.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "kyc_records") currentRows = kyc.rows as unknown as Record<string, unknown>[];
-            else if (selectedTable === "pro_applications") currentRows = applications.rows as unknown as Record<string, unknown>[];
+            if (selectedTable === "users")
+              currentRows = mergedUsers as unknown as Record<string, unknown>[];
+            else if (selectedTable === "profiles")
+              currentRows = profiles.rows as unknown as Record<
+                string,
+                unknown
+              >[];
+            else if (selectedTable === "trips")
+              currentRows = mergedTrips as unknown as Record<string, unknown>[];
+            else if (selectedTable === "purchase_requests")
+              currentRows = (
+                remoteOverview ? remoteOverview.requests : requests.rows
+              ) as unknown as Record<string, unknown>[];
+            else if (selectedTable === "orders")
+              currentRows = orders.rows as unknown as Record<string, unknown>[];
+            else if (selectedTable === "conversations")
+              currentRows = mergedConversations as unknown as Record<
+                string,
+                unknown
+              >[];
+            else if (selectedTable === "wallet_transactions")
+              currentRows = ledger.rows as unknown as Record<string, unknown>[];
+            else if (selectedTable === "admin_messages")
+              currentRows = adminMsgs.rows as unknown as Record<
+                string,
+                unknown
+              >[];
+            else if (selectedTable === "kyc_records")
+              currentRows = kyc.rows as unknown as Record<string, unknown>[];
+            else if (selectedTable === "pro_applications")
+              currentRows = applications.rows as unknown as Record<
+                string,
+                unknown
+              >[];
 
             const filteredRows = currentRows.filter((row) => {
               if (!dbSearch) return true;
@@ -1029,12 +1618,16 @@ function LocalAdminDashboard() {
                       Table : {selectedTable}
                     </span>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      ({filteredRows.length} {filteredRows.length === 1 ? "ligne" : "lignes"})
+                      ({filteredRows.length}{" "}
+                      {filteredRows.length === 1 ? "ligne" : "lignes"})
                     </span>
                   </div>
 
                   <div className="relative w-full sm:w-64">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search
+                      size={14}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
                     <input
                       type="text"
                       placeholder="Filtrer les enregistrements..."
@@ -1047,7 +1640,8 @@ function LocalAdminDashboard() {
 
                 {filteredRows.length === 0 ? (
                   <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                    Aucun enregistrement trouvé dans la table <code className="font-mono">{selectedTable}</code>.
+                    Aucun enregistrement trouvé dans la table{" "}
+                    <code className="font-mono">{selectedTable}</code>.
                   </div>
                 ) : (
                   <div className="overflow-x-auto max-h-[500px]">
@@ -1063,10 +1657,23 @@ function LocalAdminDashboard() {
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-sans">
                         {filteredRows.map((row, idx) => {
                           const id = String(row.id || idx);
-                          const mainAttr =
-                            String(row.name || row.title || row.email || row.companyName || row.origin || "N/A");
-                          const subAttr =
-                            String(row.role || row.status || row.departureDate || row.type || row.updatedAt || "");
+                          const mainAttr = String(
+                            row.name ||
+                              row.title ||
+                              row.email ||
+                              row.companyName ||
+                              row.origin ||
+                              "N/A",
+                          );
+                          const subAttr = String(
+                            row.kycStatus ||
+                              row.role ||
+                              row.status ||
+                              row.departureDate ||
+                              row.type ||
+                              row.updatedAt ||
+                              "",
+                          );
 
                           return (
                             <tr
@@ -1100,12 +1707,16 @@ function LocalAdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={async () => {
-                                    if (confirm(`Supprimer l'enregistrement ${id} de la table ${selectedTable} ?`)) {
+                                    if (
+                                      confirm(
+                                        `Supprimer l'enregistrement local ${id} de la table ${selectedTable} ?`,
+                                      )
+                                    ) {
                                       await deleteRecord(selectedTable, id);
                                     }
                                   }}
                                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition-colors"
-                                  title="Supprimer l'enregistrement"
+                                  title="Supprimer l'enregistrement local"
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -1131,13 +1742,17 @@ function LocalAdminDashboard() {
               <div className="space-y-4 text-left p-1">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                   <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Schéma : <code className="font-mono text-blue-600">{selectedTable}</code>
+                    Schéma :{" "}
+                    <code className="font-mono text-blue-600">
+                      {selectedTable}
+                    </code>
                   </span>
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard.writeText(JSON.stringify(selectedRecord, null, 2));
-                      alert("JSON copié dans le presse-papier !");
+                      void navigator.clipboard.writeText(
+                        JSON.stringify(selectedRecord, null, 2),
+                      );
                     }}
                     className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
                   >
@@ -1163,6 +1778,7 @@ function LocalAdminDashboard() {
           )}
         </section>
       )}
+
       {document && (
         <Dialog title={document.name} onClose={() => setDocument(null)} wide>
           <div className="document-preview">
@@ -1181,6 +1797,7 @@ function LocalAdminDashboard() {
           </div>
         </Dialog>
       )}
+
       {decision && (
         <Dialog title="Confirmer la décision" onClose={() => setDecision(null)}>
           <form
@@ -1195,7 +1812,7 @@ function LocalAdminDashboard() {
                       decision.outcome,
                       decisionReason,
                     ),
-                  "Décision enregistrée dans le registre local.",
+                  "Décision enregistrée.",
                 )
               )
                 setDecision(null);
@@ -1221,7 +1838,7 @@ function LocalAdminDashboard() {
             </label>
             {error && <p role="alert">{error}</p>}
             <button className="primary-button" disabled={busy} type="submit">
-              Confirmer la décision locale
+              Confirmer la décision
             </button>
           </form>
         </Dialog>
@@ -1229,6 +1846,7 @@ function LocalAdminDashboard() {
     </section>
   );
 }
+
 function BuildingMark() {
   return (
     <span className="admin-building">

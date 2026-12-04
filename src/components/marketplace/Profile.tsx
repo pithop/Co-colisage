@@ -22,13 +22,23 @@ import {
   Edit3,
   Save,
   CreditCard,
-  Building,
-  Plane,
+  Mail,
+  Smartphone,
+  Star,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
-import { saveRecord, saveProfile } from "../../services/productionDb";
 import { ThemeToggle } from "../common/ThemeToggle";
 import { LanguageSelector } from "../../context/LanguageContext";
+import {
+  apiSendEmailCode,
+  apiSendSmsCode,
+  apiVerifyEmailCode,
+  apiVerifySmsCode,
+} from "../../utils/apiSync";
+
 export type Intention = "request" | "shop" | "carry" | "send" | "receive";
+
 export function Profile({
   actorId,
   userEmail,
@@ -76,87 +86,222 @@ export function Profile({
   onOpenExpediteurDashboard?: () => void;
   onOpenCarrierDashboard?: () => void;
 }) {
-  const { user, profileSelection, setProfileSelection, isKycVerified, openKycModal, openGoogleModal } = useAuth();
+  const {
+    user,
+    profileSelection,
+    setProfileSelection,
+    isKycVerified,
+    openKycModal,
+    openGoogleModal,
+    updateProfileFields,
+    refreshSession,
+    backendOnline,
+  } = useAuth();
+
   const [activeRole, setActiveRole] = useState<
     "carry" | "send" | "request" | "receive"
   >("request");
 
   const [editingProfile, setEditingProfile] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [saveBusy, setSaveBusy] = useState(false);
   const [ibanError, setIbanError] = useState("");
+
   const [profileForm, setProfileForm] = useState({
-    name: user?.name || userName || "Amine Belkacem",
-    phone: user?.phone || "+33 6 12 34 56 78",
-    city: user?.city || "Paris",
-    homeAirport: user?.homeAirport || "CDG",
-    bio: user?.bio || "Voyageur régulier entre la France et l'Algérie. Engagé pour des remises fiables et ponctuelles.",
-    iban: user?.iban || "FR7630001007941234567890185",
+    name: user?.name || userName || "",
+    phone: user?.phone || "",
+    city: user?.city || "",
+    homeAirport: user?.homeAirport || "",
+    bio: user?.bio || "",
+    iban: user?.iban || "",
   });
+
+  // Email & SMS OTP verification state
+  const [emailOtpCode, setEmailOtpCode] = useState("");
+  const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [emailOtpBusy, setEmailOtpBusy] = useState(false);
+  const [emailOtpMsg, setEmailOtpMsg] = useState("");
+  const [emailOtpError, setEmailOtpError] = useState("");
+
+  const [smsOtpCode, setSmsOtpCode] = useState("");
+  const [smsOtpSent, setSmsOtpSent] = useState(false);
+  const [smsOtpBusy, setSmsOtpBusy] = useState(false);
+  const [smsOtpMsg, setSmsOtpMsg] = useState("");
+  const [smsOtpError, setSmsOtpError] = useState("");
 
   useEffect(() => {
     if (user) {
       setProfileForm({
         name: user.name || "",
         phone: user.phone || "",
-        city: user.city || "Paris",
-        homeAirport: user.homeAirport || "CDG",
+        city: user.city || "",
+        homeAirport: user.homeAirport || "",
         bio: user.bio || "",
         iban: user.iban || "",
       });
+    } else {
+      setProfileForm({
+        name: userName || "",
+        phone: "",
+        city: "",
+        homeAirport: "",
+        bio: "",
+        iban: "",
+      });
     }
-  }, [user]);
+  }, [user, userName]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIbanError("");
+    setSaveError("");
+
+    if (!user) {
+      setSaveError("Connectez-vous pour enregistrer votre profil.");
+      return;
+    }
 
     if (profileForm.iban.trim() && !validBankDetails(profileForm.iban)) {
-      setIbanError("IBAN ou RIB invalide. Saisissez un format SEPA valide ou un RIB à 20 chiffres.");
+      setIbanError(
+        "IBAN ou RIB invalide. Saisissez un format SEPA valide ou un RIB à 20 chiffres.",
+      );
       return;
     }
 
     setSaveBusy(true);
     try {
-      if (user) {
-        const updatedUser = {
-          ...user,
-          name: profileForm.name,
-          phone: profileForm.phone,
-          city: profileForm.city,
-          homeAirport: profileForm.homeAirport,
-          bio: profileForm.bio,
-          iban: profileForm.iban,
-        };
-        await saveRecord("users", updatedUser);
-        await saveProfile({
-          id: user.id,
-          userId: user.id,
-          firstName: profileForm.name.split(" ")[0] || profileForm.name,
-          lastName: profileForm.name.split(" ").slice(1).join(" ") || "",
-          email: user.email,
-          phone: profileForm.phone,
-          city: profileForm.city,
-          country: user.country || "France",
-          bio: profileForm.bio,
-          homeAirport: profileForm.homeAirport,
-          preferredCorridors: [`${profileForm.city} → Alger ALG`],
-          iban: profileForm.iban,
-          phoneVerified: true,
-          emailVerified: true,
-          trustScore: user.trustScore || 98,
-          avatarUrl: user.avatar,
-          createdAt: user.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        });
-      }
+      const trimmedName = profileForm.name.trim();
+      const parts = trimmedName.split(/\s+/);
+      await updateProfileFields({
+        name: trimmedName,
+        firstName: parts[0] || "",
+        lastName: parts.slice(1).join(" ") || "",
+        phone: profileForm.phone.trim(),
+        city: profileForm.city.trim(),
+        homeAirport: profileForm.homeAirport.trim().toUpperCase(),
+        bio: profileForm.bio.trim(),
+        iban: profileForm.iban.trim(),
+      });
       setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+      setTimeout(() => setSaveSuccess(false), 3500);
       setEditingProfile(false);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : "Impossible d’enregistrer les modifications.",
+      );
     } finally {
       setSaveBusy(false);
     }
   };
+
+  const handleSendEmailOtp = async () => {
+    if (!user || emailOtpBusy) return;
+    setEmailOtpError("");
+    setEmailOtpMsg("");
+    if (!backendOnline) {
+      setEmailOtpError(
+        "La vérification e-mail par OTP nécessite la connexion au serveur API BagVoyage.",
+      );
+      return;
+    }
+    setEmailOtpBusy(true);
+    try {
+      await apiSendEmailCode({ email: user.email, purpose: "verify_email" });
+      setEmailOtpSent(true);
+      setEmailOtpMsg(
+        `Un code à 6 chiffres vient d’être envoyé à ${user.email}.`,
+      );
+    } catch (err) {
+      setEmailOtpError(
+        err instanceof Error
+          ? err.message
+          : "Envoi du code e-mail impossible.",
+      );
+    } finally {
+      setEmailOtpBusy(false);
+    }
+  };
+
+  const handleVerifyEmailOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || emailOtpBusy || !emailOtpCode.trim()) return;
+    setEmailOtpError("");
+    setEmailOtpMsg("");
+    setEmailOtpBusy(true);
+    try {
+      await apiVerifyEmailCode({
+        email: user.email,
+        code: emailOtpCode.trim(),
+      });
+      await refreshSession();
+      setEmailOtpCode("");
+      setEmailOtpSent(false);
+      setEmailOtpMsg("Adresse e-mail vérifiée avec succès.");
+    } catch (err) {
+      setEmailOtpError(
+        err instanceof Error ? err.message : "Code e-mail invalide ou expiré.",
+      );
+    } finally {
+      setEmailOtpBusy(false);
+    }
+  };
+
+  const handleSendSmsOtp = async () => {
+    if (!user || smsOtpBusy) return;
+    setSmsOtpError("");
+    setSmsOtpMsg("");
+    const phone = (profileForm.phone || user.phone || "").trim();
+    if (!phone) {
+      setSmsOtpError(
+        "Renseignez d’abord votre numéro de téléphone dans « Modifier mon profil ».",
+      );
+      return;
+    }
+    if (!backendOnline) {
+      setSmsOtpError(
+        "La vérification SMS par OTP nécessite la connexion au serveur API BagVoyage.",
+      );
+      return;
+    }
+    setSmsOtpBusy(true);
+    try {
+      await apiSendSmsCode({ phone });
+      setSmsOtpSent(true);
+      setSmsOtpMsg(`Code SMS à 6 chiffres envoyé au ${phone}.`);
+    } catch (err) {
+      setSmsOtpError(
+        err instanceof Error ? err.message : "Envoi du code SMS impossible.",
+      );
+    } finally {
+      setSmsOtpBusy(false);
+    }
+  };
+
+  const handleVerifySmsOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || smsOtpBusy || !smsOtpCode.trim()) return;
+    const phone = (profileForm.phone || user.phone || "").trim();
+    setSmsOtpError("");
+    setSmsOtpMsg("");
+    setSmsOtpBusy(true);
+    try {
+      await apiVerifySmsCode({ phone, code: smsOtpCode.trim() });
+      await refreshSession();
+      setSmsOtpCode("");
+      setSmsOtpSent(false);
+      setSmsOtpMsg("Numéro de téléphone vérifié par SMS.");
+    } catch (err) {
+      setSmsOtpError(
+        err instanceof Error ? err.message : "Code SMS invalide ou expiré.",
+      );
+    } finally {
+      setSmsOtpBusy(false);
+    }
+  };
+
   const { rows: trips } = useDatabaseQuery("trips");
   const { rows: requests } = useDatabaseQuery("purchase_requests");
   const { rows: applications } = useDatabaseQuery("pro_applications");
@@ -164,6 +309,7 @@ export function Profile({
     applications.find(
       (row) => row.userId === actorId && row.status !== "rejected",
     ) || applications.find((row) => row.userId === actorId);
+
   const activities =
     activeRole === "carry"
       ? trips
@@ -190,28 +336,33 @@ export function Profile({
             detail: row.date,
             href: `/#request/${row.id}`,
           }));
+
   const roleTitles = {
     carry: "Mes trajets",
     send: "Mes envois",
     request: "Mes achats Shop & Go",
     receive: "Mes livraisons à recevoir",
   };
+
+  const rejectedDoc = user?.kycDocuments?.find((d) => d.status === "rejected");
+  const displayName = user?.name || userName || "";
+
   return (
     <section className="profile-page">
-      {/* Apple HIG Account Header */}
+      {/* Account Header */}
       <div className="account-hero-card">
         <div className="account-hero-identity">
           <div className="account-avatar-wrap">
             <div className="account-avatar-ring">
               <span className="account-avatar-initials">
-                {userName ? userName.slice(0, 2).toUpperCase() : "BV"}
+                {displayName ? displayName.slice(0, 2).toUpperCase() : "BV"}
               </span>
             </div>
             <span className="account-status-dot" aria-hidden="true" />
           </div>
           <div className="account-info">
             <div className="account-name-row">
-              <h2>{userName || "Membre Invité"}</h2>
+              <h2>{displayName || "Membre Invité"}</h2>
               {isKycVerified ? (
                 <span className="eidas-verified-pill">
                   <ShieldCheck size={13} aria-hidden="true" />
@@ -224,7 +375,9 @@ export function Profile({
                   className="kyc-pending-pill"
                 >
                   <AlertCircle size={13} aria-hidden="true" />
-                  Vérification Requise
+                  {kycStatus === "pending"
+                    ? "KYC en attente de validation"
+                    : "Vérification Requise"}
                 </button>
               )}
             </div>
@@ -232,29 +385,33 @@ export function Profile({
               {userEmail || "Session invitée · Non vérifié"}
             </p>
             <div className="account-meta-row">
-              {userName ? (
+              {displayName ? (
                 <>
                   <span className="account-meta-item">
-                    <Award size={13} className="text-amber-500" />
+                    <Star size={12} className="text-amber-500" />
                     {user?.reviewsCount
-                      ? `${user.rating?.toFixed(1) || "5.0"} ★ (${user.reviewsCount} avis)`
+                      ? `${user.rating?.toFixed(1) || "5.0"} (${user.reviewsCount} avis)`
                       : "Nouveau membre"}
                   </span>
                   <span className="account-meta-item">
                     <Clock3 size={13} className="text-blue-500" />
-                    {isKycVerified ? "Identité vérifiée" : "En attente KYC"}
+                    {isKycVerified
+                      ? "Identité vérifiée"
+                      : kycStatus === "pending"
+                        ? "Contrôle KYC en cours"
+                        : "KYC non soumis"}
                   </span>
                 </>
               ) : (
                 <span className="account-meta-item">
                   <Clock3 size={13} className="text-slate-400" />
-                  Complétez votre profil pour publier
+                  Connectez-vous pour publier et vérifier votre profil
                 </span>
               )}
             </div>
           </div>
         </div>
-        {userName ? (
+        {displayName ? (
           <button
             type="button"
             className="account-logout-btn"
@@ -270,11 +427,29 @@ export function Profile({
               className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 shadow-2xs"
               onClick={openGoogleModal}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  fill="#4285F4"
+                />
+                <path
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  fill="#34A853"
+                />
+                <path
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                  fill="#FBBC05"
+                />
+                <path
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                  fill="#EA4335"
+                />
               </svg>
               Google
             </button>
@@ -302,6 +477,191 @@ export function Profile({
         <ChevronRight size={20} />
       </button>
 
+      {/* Email & SMS OTP Verification Cards (for authenticated users) */}
+      {user && (
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-4 my-2 text-left">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <ShieldCheck size={18} className="text-blue-600 dark:text-blue-400" />
+              Vérification de vos coordonnées (OTP)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Confirmez votre adresse e-mail et votre numéro mobile par code à 6 chiffres pour renforcer votre indice de confiance.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {/* Email OTP Card */}
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Mail size={15} className="text-blue-600 shrink-0" />
+                    Adresse e-mail
+                  </span>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {user.email}
+                  </p>
+                </div>
+                {user.emailVerified ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                    <CheckCircle2 size={12} /> Vérifié
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                    <AlertCircle size={12} /> Non vérifié
+                  </span>
+                )}
+              </div>
+
+              {!user.emailVerified && (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={emailOtpBusy}
+                      onClick={() => void handleSendEmailOtp()}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                    >
+                      {emailOtpBusy
+                        ? "Envoi…"
+                        : emailOtpSent
+                          ? "Renvoyer code par e-mail"
+                          : "Envoyer code par e-mail"}
+                    </button>
+                  </div>
+
+                  {emailOtpSent && (
+                    <form
+                      onSubmit={handleVerifyEmailOtp}
+                      className="flex items-center gap-2 pt-1"
+                    >
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        maxLength={10}
+                        placeholder="Code 6 chiffres"
+                        value={emailOtpCode}
+                        onChange={(e) => setEmailOtpCode(e.target.value)}
+                        className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white"
+                      />
+                      <button
+                        type="submit"
+                        disabled={emailOtpBusy || !emailOtpCode.trim()}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold shrink-0"
+                      >
+                        Vérifier code
+                      </button>
+                    </form>
+                  )}
+                </>
+              )}
+
+              {emailOtpMsg && (
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium flex items-start gap-1.5">
+                  <CheckCircle2 size={13} className="shrink-0 mt-0.5" />
+                  <span>{emailOtpMsg}</span>
+                </p>
+              )}
+              {emailOtpError && (
+                <p
+                  role="alert"
+                  className="text-[11px] text-amber-800 dark:text-amber-300 font-medium flex items-start gap-1.5"
+                >
+                  <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                  <span>{emailOtpError}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Phone SMS OTP Card */}
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Smartphone size={15} className="text-blue-600 shrink-0" />
+                    Téléphone mobile
+                  </span>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {profileForm.phone || user.phone || "Numéro non renseigné"}
+                  </p>
+                </div>
+                {user.phoneVerified ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                    <CheckCircle2 size={12} /> Vérifié
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                    <AlertCircle size={12} /> Non vérifié
+                  </span>
+                )}
+              </div>
+
+              {!user.phoneVerified && (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={smsOtpBusy}
+                      onClick={() => void handleSendSmsOtp()}
+                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                    >
+                      {smsOtpBusy
+                        ? "Envoi…"
+                        : smsOtpSent
+                          ? "Renvoyer code SMS"
+                          : "Envoyer code SMS"}
+                    </button>
+                  </div>
+
+                  {smsOtpSent && (
+                    <form
+                      onSubmit={handleVerifySmsOtp}
+                      className="flex items-center gap-2 pt-1"
+                    >
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        maxLength={10}
+                        placeholder="Code SMS 6 chiffres"
+                        value={smsOtpCode}
+                        onChange={(e) => setSmsOtpCode(e.target.value)}
+                        className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-900 dark:text-white"
+                      />
+                      <button
+                        type="submit"
+                        disabled={smsOtpBusy || !smsOtpCode.trim()}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold shrink-0"
+                      >
+                        Vérifier SMS
+                      </button>
+                    </form>
+                  )}
+                </>
+              )}
+
+              {smsOtpMsg && (
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium flex items-start gap-1.5">
+                  <CheckCircle2 size={13} className="shrink-0 mt-0.5" />
+                  <span>{smsOtpMsg}</span>
+                </p>
+              )}
+              {smsOtpError && (
+                <p
+                  role="alert"
+                  className="text-[11px] text-amber-800 dark:text-amber-300 font-medium flex items-start gap-1.5"
+                >
+                  <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                  <span>{smsOtpError}</span>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Profile Selection & Activation */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 space-y-4 my-2 text-left">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -326,7 +686,9 @@ export function Profile({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/20 transition-colors shrink-0 self-start sm:self-auto"
             >
               <AlertCircle size={13} />
-              Déposer mes documents
+              {kycStatus === "pending"
+                ? "Voir mes documents (en attente)"
+                : "Déposer mes documents"}
             </button>
           )}
         </div>
@@ -391,7 +753,7 @@ export function Profile({
         </div>
       </div>
 
-      {/* Statut Super Voyageur & Notation 4 Critères (Dossier Client) */}
+      {/* Statut Super Voyageur & Notation 4 Critères */}
       <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/60 p-5 space-y-4 my-2 text-left shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -407,7 +769,7 @@ export function Profile({
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border shrink-0 self-start sm:self-auto ${
               (user?.completedDeliveries ?? 0) >= 3 && isKycVerified
                 ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
-                : "bg-[#F8FAFC] text-slate-600 border-[#E2E8F0]"
+                : "bg-[#F8FAFC] dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-[#E2E8F0] dark:border-slate-700"
             }`}
           >
             <ShieldCheck size={13} className="text-[#059669]" />
@@ -448,38 +810,42 @@ export function Profile({
               Identité &amp; Coordonnées Bancaires
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Gérez votre profil public et vos coordonnées bancaires pour les virements instantanés.
+              Gérez votre profil public et vos coordonnées bancaires pour les virements.
             </p>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
             {saveSuccess && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 animate-in fade-in">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                 <Check size={13} />
-                Enregistré dans la base de données
+                Profil sauvegardé
               </span>
             )}
-            {!editingProfile ? (
-              <button
-                type="button"
-                onClick={() => setEditingProfile(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors shadow-2xs"
-              >
-                <Edit3 size={14} />
-                Modifier mon profil
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setEditingProfile(false)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors"
-              >
-                Annuler
-              </button>
-            )}
+            {user &&
+              (!editingProfile ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingProfile(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors shadow-2xs"
+                >
+                  <Edit3 size={14} />
+                  Modifier mon profil
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingProfile(false);
+                    setSaveError("");
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors"
+                >
+                  Annuler
+                </button>
+              ))}
           </div>
         </div>
 
-        {editingProfile ? (
+        {editingProfile && user ? (
           <form onSubmit={handleSaveProfile} className="space-y-4 pt-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -490,7 +856,9 @@ export function Profile({
                   type="text"
                   required
                   value={profileForm.name}
-                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, name: e.target.value })
+                  }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -502,7 +870,9 @@ export function Profile({
                   type="tel"
                   required
                   value={profileForm.phone}
-                  onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, phone: e.target.value })
+                  }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -516,7 +886,9 @@ export function Profile({
                 <input
                   type="text"
                   value={profileForm.city}
-                  onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
+                  onChange={(e) =>
+                    setProfileForm({ ...profileForm, city: e.target.value })
+                  }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -528,7 +900,12 @@ export function Profile({
                   type="text"
                   placeholder="ex. CDG, ORY, LYS, MRS, ALG, ORN"
                   value={profileForm.homeAirport}
-                  onChange={(e) => setProfileForm({ ...profileForm, homeAirport: e.target.value })}
+                  onChange={(e) =>
+                    setProfileForm({
+                      ...profileForm,
+                      homeAirport: e.target.value,
+                    })
+                  }
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -541,7 +918,9 @@ export function Profile({
               <textarea
                 rows={2}
                 value={profileForm.bio}
-                onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, bio: e.target.value })
+                }
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -565,55 +944,82 @@ export function Profile({
                 } bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500`}
               />
               {ibanError && (
-                <p className="text-[11px] text-red-500 mt-1 font-medium">{ibanError}</p>
+                <p className="text-[11px] text-red-500 mt-1 font-medium">
+                  {ibanError}
+                </p>
               )}
             </div>
+
+            {saveError && (
+              <p role="alert" className="text-[11px] text-red-600 font-medium">
+                {saveError}
+              </p>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="submit"
                 disabled={saveBusy}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold shadow-md transition-colors flex items-center gap-1.5"
               >
                 <Save size={14} />
-                {saveBusy ? "Sauvegarde..." : "Sauvegarder dans la base"}
+                {saveBusy ? "Sauvegarde…" : "Sauvegarder mon profil"}
               </button>
             </div>
           </form>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
             <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">Contact</span>
-              <strong className="text-xs text-slate-900 dark:text-white block">{profileForm.name}</strong>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">{profileForm.phone}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">
+                Contact
+              </span>
+              <strong className="text-xs text-slate-900 dark:text-white block">
+                {profileForm.name || "Membre Invité"}
+              </strong>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {profileForm.phone || "Téléphone non renseigné"}
+              </span>
             </div>
 
             <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">Localisation</span>
-              <strong className="text-xs text-slate-900 dark:text-white block">{profileForm.city}</strong>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Hub aérien : {profileForm.homeAirport}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">
+                Localisation
+              </span>
+              <strong className="text-xs text-slate-900 dark:text-white block">
+                {profileForm.city || "Ville non renseignée"}
+              </strong>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                Hub aérien : {profileForm.homeAirport || "Non défini"}
+              </span>
             </div>
 
             <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 sm:col-span-2 lg:col-span-1">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">Virement Bancaire (SEPA / Algérie)</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">
+                Virement Bancaire (SEPA / Algérie)
+              </span>
               <strong className="text-xs font-mono text-slate-900 dark:text-white block">
-                {profileForm.iban ? `${profileForm.iban.slice(0, 4)} •••• •••• •••• ${profileForm.iban.slice(-4)}` : "Non renseigné"}
+                {profileForm.iban
+                  ? `${profileForm.iban.slice(0, 4)} •••• •••• •••• ${profileForm.iban.slice(-4)}`
+                  : "Non renseigné"}
               </strong>
               {profileForm.iban && validBankDetails(profileForm.iban) ? (
                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1">
                   <ShieldCheck size={12} />
-                  Stripe Connect Actif · Prêt pour virement
+                  Coordonnées valides · Prêt pour virement
                 </span>
               ) : (
                 <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium inline-flex items-center gap-1">
                   <AlertCircle size={12} />
-                  {profileForm.iban ? "Coordonnées à corriger" : "IBAN / RIB manquant"}
+                  {profileForm.iban
+                    ? "Coordonnées à corriger"
+                    : "IBAN / RIB manquant"}
                 </span>
               )}
             </div>
           </div>
         )}
       </div>
+
       <section className="role-workspace" aria-label="Mes quatre rôles">
         <div className="role-tabs" aria-label="Choisir une activité">
           {(
@@ -714,6 +1120,7 @@ export function Profile({
           </div>
         </div>
       </section>
+
       <div className="pro-entry">
         <ShieldCheck size={24} />
         <div>
@@ -730,32 +1137,43 @@ export function Profile({
                 : application?.status === "approved"
                   ? application.companyName
                   : "Entreprise, documents et flotte en un seul dossier."}
-            </p>
-          </div>
-          {application?.status === "approved" && onOpenCarrierDashboard && (
-            <button type="button" className="role-dashboard-button" onClick={onOpenCarrierDashboard}>
-              Tableau de bord Pro
-            </button>
-          )}
-          {(!application || application.status === "rejected") && (
-            <button onClick={onPro}>Devenir transporteur pro</button>
-          )}
+          </p>
         </div>
+        {application?.status === "approved" && onOpenCarrierDashboard && (
+          <button
+            type="button"
+            className="role-dashboard-button"
+            onClick={onOpenCarrierDashboard}
+          >
+            Tableau de bord Pro
+          </button>
+        )}
+        {(!application || application.status === "rejected") && (
+          <button onClick={onPro}>Devenir transporteur pro</button>
+        )}
+      </div>
+
       <div className="trust-hub-card">
         <ShieldCheck size={24} />
         <div>
-          <strong>Centre de Confiance & Vérification</strong>
+          <strong>Centre de Confiance &amp; Vérification</strong>
           <p>
-            Vérification mobile SMS, pièce d'identité et certification Stripe Identity pour sécuriser vos remises.
+            Vérification mobile SMS, pièce d'identité et dossier KYC pour sécuriser vos remises.
           </p>
         </div>
         {onTrust && (
-          <button type="button" onClick={onTrust}>Vérifier mon profil</button>
+          <button type="button" onClick={onTrust}>
+            Vérifier mon profil
+          </button>
         )}
       </div>
+
       <div className="profile-preferences-header">
         <h3>Préférences de recherche dans Explorer</h3>
-        <p>Sélectionnez les catégories d’annonces à afficher en priorité lors de votre navigation.</p>
+        <p>
+          Sélectionnez les catégories d’annonces à afficher en priorité lors de
+          votre navigation.
+        </p>
       </div>
       <div className="intention-list">
         {[
@@ -811,12 +1229,13 @@ export function Profile({
         <Info size={17} />
         Vous pourrez changer de rôle à tout moment.
       </p>
+
       <section
         className="verification-panel"
         aria-labelledby="verification-title"
       >
         <div className="verification-heading">
-          <h2 id="verification-title">Statut & Vérification</h2>
+          <h2 id="verification-title">Statut &amp; Vérification</h2>
           <span>Votre identité BagVoyage</span>
         </div>
         <div className="kyc-status">
@@ -833,13 +1252,21 @@ export function Profile({
             </strong>
             <p>
               {kycStatus === "pending"
-                ? "Dossier en attente de contrôle d’identité"
-                : kycStatus !== "verified"
-                  ? "Selfie et pièce d’identité à fournir"
-                  : "Selfie et pièce d’identité validés"}
+                ? "Dossier transmis — en attente de contrôle par un administrateur"
+                : rejectedDoc
+                  ? `Justificatif refusé : ${rejectedDoc.rejectionReason || "document non conforme"}`
+                  : kycStatus !== "verified"
+                    ? "Selfie et pièce d’identité à fournir"
+                    : "Selfie et pièce d’identité validés"}
             </p>
           </div>
-          {kycStatus === "pending" ? <Clock3 size={18} /> : <Check size={18} />}
+          {kycStatus === "pending" ? (
+            <Clock3 size={18} />
+          ) : rejectedDoc ? (
+            <XCircle size={18} className="text-rose-500" />
+          ) : (
+            <Check size={18} />
+          )}
         </div>
         <div className="traveler-status">
           <div className="traveler-status-heading">
@@ -861,9 +1288,10 @@ export function Profile({
                 value: (user?.completedDeliveries || 0) >= 5 ? 98 : 0,
                 max: 100,
                 display: (user?.completedDeliveries || 0) >= 5 ? "98%" : "--",
-                detail: (user?.completedDeliveries || 0) >= 5
-                  ? "Réponse en moins de 15 min pour 98% des échanges."
-                  : "Calculé automatiquement après vos premiers échanges en direct.",
+                detail:
+                  (user?.completedDeliveries || 0) >= 5
+                    ? "Réponse en moins de 15 min pour 98% des échanges."
+                    : "Calculé automatiquement après vos premiers échanges en direct.",
               },
               {
                 Icon: Clock3,
@@ -871,19 +1299,24 @@ export function Profile({
                 value: (user?.completedDeliveries || 0) >= 5 ? 99 : 0,
                 max: 100,
                 display: (user?.completedDeliveries || 0) >= 5 ? "99%" : "--",
-                detail: (user?.completedDeliveries || 0) >= 5
-                  ? "99% des rendez-vous honorés à l’heure convenue."
-                  : "Calculé après votre première remise de colis.",
+                detail:
+                  (user?.completedDeliveries || 0) >= 5
+                    ? "99% des rendez-vous honorés à l’heure convenue."
+                    : "Calculé après votre première remise de colis.",
               },
               {
                 Icon: MessageCircle,
                 label: "Échange clair",
-                value: (user?.reviewsCount || 0) > 0 ? (user?.rating || 5) : 0,
+                value: (user?.reviewsCount || 0) > 0 ? user?.rating || 5 : 0,
                 max: 5,
-                display: (user?.reviewsCount || 0) > 0 ? `${(user?.rating || 5.0).toFixed(1)} / 5` : "--",
-                detail: (user?.reviewsCount || 0) > 0
-                  ? `Note moyenne basée sur ${user?.reviewsCount} avis client.`
-                  : "Calculé à partir des avis reçus des expéditeurs.",
+                display:
+                  (user?.reviewsCount || 0) > 0
+                    ? `${(user?.rating || 5.0).toFixed(1)} / 5`
+                    : "--",
+                detail:
+                  (user?.reviewsCount || 0) > 0
+                    ? `Note moyenne basée sur ${user?.reviewsCount} avis client.`
+                    : "Calculé à partir des avis reçus des expéditeurs.",
               },
               {
                 Icon: Package,
@@ -891,9 +1324,10 @@ export function Profile({
                 value: (user?.completedDeliveries || 0) >= 5 ? 100 : 0,
                 max: 100,
                 display: (user?.completedDeliveries || 0) >= 5 ? "100%" : "--",
-                detail: (user?.completedDeliveries || 0) >= 5
-                  ? "100% des marchandises remises en bon état."
-                  : "Calculé à partir de vos livraisons validées par code PIN.",
+                detail:
+                  (user?.completedDeliveries || 0) >= 5
+                    ? "100% des marchandises remises en bon état."
+                    : "Calculé à partir de vos livraisons validées par code PIN.",
               },
             ].map(({ Icon, label, value, max, display, detail }, index) => (
               <li key={label}>
@@ -928,6 +1362,7 @@ export function Profile({
           </p>
         </div>
       </section>
+
       <div className="instant-preference">
         <span className="instant-preference-icon">
           <Zap size={20} />
@@ -968,16 +1403,23 @@ export function Profile({
           <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
             <div className="flex items-center gap-2">
               <Globe size={16} className="text-slate-500 dark:text-slate-400" />
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Langue</span>
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                Langue
+              </span>
             </div>
             <LanguageSelector location="footer" />
           </div>
 
           <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">Mode sombre / clair</span>
+              <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                Mode sombre / clair
+              </span>
             </div>
-            <ThemeToggle showLabel className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium" />
+            <ThemeToggle
+              showLabel
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium"
+            />
           </div>
         </div>
       </div>
@@ -1002,9 +1444,9 @@ export function Profile({
         </svg>
         Continuer avec Apple
       </button>
-      {userName ? (
+      {displayName ? (
         <p className="profile-login">
-          Connecté : {userName}.{" "}
+          Connecté : {displayName}.{" "}
           <button onClick={onLogout}>Se déconnecter</button>
         </p>
       ) : (

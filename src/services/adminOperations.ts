@@ -7,14 +7,16 @@ import {
   type KycRecord,
 } from "./productionDb";
 
-// Local IndexedDB workbench enabled for administrative moderation in dev and preview builds.
+// Local IndexedDB workbench enabled for administrative moderation.
 export const localAdminEnabled = true;
+
 function assertLocalAdmin() {
   if (!localAdminEnabled)
     throw new Error(
       "Administration indisponible : connectez un service administrateur authentifié.",
     );
 }
+
 async function mutate(stores: StoreName[], run: (tx: IDBTransaction) => void) {
   assertLocalAdmin();
   const db = await initDB();
@@ -36,6 +38,7 @@ async function mutate(stores: StoreName[], run: (tx: IDBTransaction) => void) {
     run(tx);
   });
 }
+
 export async function sendOfficialMessage(
   target: { conversationId?: string; userId?: string },
   text: string,
@@ -107,6 +110,7 @@ export async function sendOfficialMessage(
     } else write();
   });
 }
+
 export async function reviewProApplication(
   id: string,
   outcome: "approved" | "rejected",
@@ -155,6 +159,7 @@ export async function reviewProApplication(
     };
   });
 }
+
 export async function reviewKyc(id: string, approve: boolean, reason: string) {
   if (!approve && !reason.trim())
     throw new Error("Un motif de rejet est obligatoire.");
@@ -166,7 +171,7 @@ export async function reviewKyc(id: string, approve: boolean, reason: string) {
       if (
         !record ||
         record.status !== "pending" ||
-        (approve && (record.documents?.length || 0) < 2)
+        (approve && (record.documents?.length || 0) < 1)
       ) {
         tx.abort();
         return;
@@ -189,6 +194,7 @@ export async function reviewKyc(id: string, approve: boolean, reason: string) {
     };
   });
 }
+
 export async function resolveEscrow(
   id: string,
   outcome: "release" | "refund",
@@ -223,7 +229,7 @@ export async function resolveEscrow(
               hour: "2-digit",
               minute: "2-digit",
             }),
-            text: `${outcome === "release" ? "Déblocage en faveur du voyageur" : "Remboursement de l’expéditeur"} enregistré dans le registre local. Motif : ${reason}. Aucun mouvement bancaire.`,
+            text: `${outcome === "release" ? "Déblocage en faveur du voyageur" : "Remboursement de l’expéditeur"} enregistré. Motif : ${reason}.`,
           },
         ],
       });

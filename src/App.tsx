@@ -16,12 +16,20 @@ import {
 import { FreightItem } from "./types";
 import { useProductionStore } from "./hooks/useProductionStore";
 import { saveRecords, saveRecord, getRecord } from "./services/productionDb";
-import { fetchRemoteState, mergeById, pushCollectionItems } from "./utils/apiSync";
+import {
+  apiFetchNotifications,
+  apiMarkNotificationsRead,
+  apiSendChatMessage,
+  fetchRemoteState,
+  mergeById,
+  pushCollectionItems,
+} from "./utils/apiSync";
 import { useStoredState } from "./hooks/useStoredState";
 import { WalletView } from "./components/marketplace/WalletView";
 import {
+  mapBackendNotification,
   NotificationsDrawer,
-  platformNotifications,
+  type AppNotificationItem,
   type NotificationTarget,
 } from "./components/marketplace/NotificationsDrawer";
 import {
@@ -51,7 +59,6 @@ import { HowItWorksModal } from "./components/Modals/HowItWorksModal";
 import {
   createCodes,
   initialConversations,
-  simulatedReply,
 } from "./data/conversations";
 import "./marketplace.css";
 import "./finance.css";
@@ -376,57 +383,76 @@ function Marketplace() {
     return () => window.clearTimeout(t);
   }, [trips, requests, conversations, storageReady]);
   const balance = walletBalances(transactions);
-  const unreadCount = platformNotifications.filter(
-    (item) => !readNotifications.includes(item.id),
+  const [backendNotifications, setBackendNotifications] = useState<AppNotificationItem[]>([]);
+  useEffect(() => {
+    if (!user) {
+      setBackendNotifications([]);
+      return;
+    }
+    let cancelled = false;
+    void apiFetchNotifications()
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.notifications)) {
+          setBackendNotifications(res.notifications.map(mapBackendNotification));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, user?.kycStatus, notificationsOpen]);
+
+  const liveNotifications = useMemo<AppNotificationItem[]>(() => {
+    const items = [...backendNotifications];
+    if (user && user.kycStatus !== "verified" && !items.some((n) => n.category.toLowerCase().includes("kyc"))) {
+      items.push({
+        id: `kyc-status-${user.id}`,
+        category: "Identité & sécurité",
+        title:
+          user.kycStatus === "pending"
+            ? "Vérification d’identité KYC en cours de contrôle"
+            : "Complétez votre vérification d’identité (KYC)",
+        detail:
+          user.kycStatus === "pending"
+            ? "Vos justificatifs ont bien été transmis et sont en attente de validation."
+            : "Ajoutez votre pièce d’identité et votre selfie pour activer les transports et retraits.",
+        action: "Voir mon profil",
+        target: "profile",
+        Icon: ShieldCheck,
+        time: "Maintenant",
+        tone: "identity",
+      });
+    }
+    return items;
+  }, [backendNotifications, user]);
+
+  const unreadCount = liveNotifications.filter(
+    (item) => !item.read && !readNotifications.includes(item.id),
   ).length;
-  const readNotification = (id: string) =>
+  const readNotification = (id: string) => {
     setReadNotifications((current) =>
       current.includes(id) ? current : [...current, id],
     );
-  const replyTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
-  const [pendingReplies, setPendingReplies] = useState<string[]>([]);
-  useEffect(() => {
-    const timers = replyTimers.current;
-    return () => {
-      timers.forEach(clearTimeout);
-      timers.clear();
-    };
-  }, [setConversations]);
+    if (user) {
+      void apiMarkNotificationsRead({ ids: [id] }).catch(() => undefined);
+    }
+  };
+  const [pendingReplies] = useState<string[]>([]);
   const sendMessage = (id: string, text: string, qr?: string) => {
-    if (!text.trim()) return;
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const msg = createMessage(trimmed, true, qr);
     setConversations((current) =>
       current.map((c) =>
         c.id === id
           ? {
               ...c,
-              messages: [...c.messages, createMessage(text.trim(), true, qr)],
+              messages: [...c.messages, msg],
             }
           : c,
       ),
     );
-    if (qr || id.startsWith("support-")) return;
-    setPendingReplies((current) => [...current, id]);
-    const timer = setTimeout(() => {
-      setConversations((current) =>
-        current.map((c) =>
-          c.id === id
-            ? {
-                ...c,
-                messages: [
-                  ...c.messages,
-                  createMessage(simulatedReply(c, text), false),
-                ],
-              }
-            : c,
-        ),
-      );
-      setPendingReplies((current) => {
-        const index = current.indexOf(id);
-        return current.filter((_, i) => i !== index);
-      });
-      replyTimers.current.delete(timer);
-    }, 800);
-    replyTimers.current.add(timer);
+    void apiSendChatMessage(id, msg).catch(() => undefined);
   };
   const [activeChat, setActiveChat] = useState<string | null>(null);
   const [publish, setPublish] = useState(false);
@@ -695,10 +721,10 @@ function Marketplace() {
     setNotificationsOpen(false);
     if (target === "arbitrage") openArbitrage("mrs-alg");
     else if (target === "profile") navigate("profile");
-    else {
-      setActiveChat(target === "sarah" ? "nike-air-max" : "karim-mrs");
-      navigate("messages");
-    }
+    else if (target === "tracking") navigate("tracking");
+    else if (target === "explore") navigate("explore");
+    else if (target === "messages") navigate("messages");
+    else navigate("messages");
   };
   if (!storageReady && !landing && !isSeoPage)
     return (
@@ -757,6 +783,7 @@ function Marketplace() {
             {radar && (
               <InteractiveRadarPage
                 initialReference={route.split("/")[1]}
+                trips={trips}
                 onShip={(movement) => {
                   setRadarBooking(movement);
                   setPublishKind("parcel");
@@ -1062,11 +1089,15 @@ function Marketplace() {
       )}
       {(notificationsOpen || route === "notifications") && (
         <NotificationsDrawer
+          items={liveNotifications}
           readIds={readNotifications}
           onRead={readNotification}
-          onReadAll={() =>
-            setReadNotifications(platformNotifications.map((item) => item.id))
-          }
+          onReadAll={() => {
+            setReadNotifications(liveNotifications.map((item) => item.id));
+            if (user) {
+              void apiMarkNotificationsRead({ all: true }).catch(() => undefined);
+            }
+          }}
           onNavigate={followNotification}
           onClose={() => {
             setNotificationsOpen(false);
@@ -1354,6 +1385,14 @@ function Marketplace() {
       {inspectionOpen && (
         <DepartureInspectionModal
           isOpen={inspectionOpen}
+          missionSubject={conversations[0]?.subject}
+          participantName={user?.name}
+          onInspectionComplete={(proof) => {
+            setInspectionOpen(false);
+            setNotice(
+              `Preuve d’inspection enregistrée (${proof.fileName} · SHA-256 ${proof.sha256.slice(0, 12)}…).`,
+            );
+          }}
           onClose={() => setInspectionOpen(false)}
         />
       )}

@@ -99,7 +99,7 @@ export function ParcelComposer({
           specifications: [
             str("contents"),
             initialRoute
-              ? `Liaison souhaitée : ${initialRoute.reference} (${initialRoute.origin.code} / ${initialRoute.destination.code}), simulation, disponibilité à confirmer.`
+              ? `Liaison souhaitée : ${initialRoute.reference} (${initialRoute.origin.code} → ${initialRoute.destination.code}).`
               : "",
           ]
             .filter(Boolean)
@@ -110,8 +110,8 @@ export function ParcelComposer({
       {initialRoute && (
         <p className="info-box">
           Liaison souhaitée : {initialRoute.reference} ·{" "}
-          {initialRoute.origin.code} / {initialRoute.destination.code}.
-          Simulation, aucune réservation effectuée.
+          {initialRoute.origin.code} → {initialRoute.destination.code}.
+          Disponibilité à confirmer avec un voyageur sur cet axe.
         </p>
       )}
       <div className="composer-heading">

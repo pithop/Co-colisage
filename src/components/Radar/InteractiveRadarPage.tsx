@@ -17,13 +17,137 @@ import {
 } from "lucide-react";
 import {
   flightFerryRadarApi,
+  geodesicDistance,
+  geodesicHeading,
+  geodesicPoint,
+  radarNodes,
   radarStatusLabels,
   type RadarKind,
   type RadarMovement,
+  type RadarNode,
+  type RadarStatus,
 } from "../../services/flightFerryRadarApi";
 import { useModalFocus } from "../../hooks/useModalFocus";
 import { InteractiveMediterraneanMap } from "./InteractiveMediterraneanMap";
-import { corridorLabels, type Corridor } from "../../data/international";
+import { airports, corridorLabels, type Corridor } from "../../data/international";
+import type { Trip } from "../../data/marketplace";
+import { getAll, subscribeToDatabase } from "../../services/productionDb";
+
+function resolveRadarNode(
+  code: string | undefined,
+  cityLabel: string,
+  preferPort: boolean,
+): RadarNode | undefined {
+  const cleanCode = (code || "").trim().toUpperCase();
+  if (preferPort && cleanCode) {
+    const portNode = radarNodes.find((n) => n.code === `${cleanCode}-PORT`);
+    if (portNode) return portNode;
+  }
+  if (cleanCode) {
+    const exact = radarNodes.find((n) => n.code === cleanCode);
+    if (exact) return exact;
+  }
+  const normalizedCity = cityLabel
+    .split("(")[0]
+    .trim()
+    .toLocaleLowerCase("fr");
+  if (!normalizedCity) return undefined;
+  return radarNodes.find(
+    (n) =>
+      (!preferPort || n.kind === "port") &&
+      n.name.toLocaleLowerCase("fr").includes(normalizedCity),
+  );
+}
+
+function tripToRadarMovement(trip: Trip, now: number): RadarMovement | null {
+  if (trip.demo || trip.status === "cancelled") return null;
+  const isFerry = trip.transportType === "bateau";
+  const origin = resolveRadarNode(trip.originCode, trip.origin, isFerry);
+  const destination = resolveRadarNode(
+    trip.destinationCode,
+    trip.destination,
+    isFerry,
+  );
+  if (!origin || !destination || origin.code === destination.code) return null;
+
+  const kind: RadarKind = isFerry ? "ferry" : "flight";
+  const distanceKm = geodesicDistance(origin, destination);
+  const parsedDeparture = Date.parse(
+    `${trip.departureDate}T${trip.departureTime || "09:00"}:00Z`,
+  );
+  const departureAt = Number.isFinite(parsedDeparture)
+    ? parsedDeparture
+    : now + 2 * 3600000;
+  const durationHours =
+    kind === "ferry"
+      ? Math.max(4, distanceKm / 38)
+      : Math.max(1.2, distanceKm / 780);
+  const arrivalAt = departureAt + Math.round(durationHours * 3600000);
+
+  const progress = Math.max(
+    0,
+    Math.min(1, (now - departureAt) / Math.max(1, arrivalAt - departureAt)),
+  );
+  const status: RadarStatus =
+    trip.status === "completed" || now >= arrivalAt
+      ? "arrived"
+      : trip.status === "in_transit" || now >= departureAt
+        ? "moving"
+        : departureAt - now <= 30 * 60000
+          ? "boarding"
+          : "scheduled";
+
+  const position = geodesicPoint(origin, destination, progress);
+  const heading = geodesicHeading(origin, destination);
+  const originCodeClean = (trip.originCode || origin.code).replace("-PORT", "");
+  const destCodeClean = (trip.destinationCode || destination.code).replace(
+    "-PORT",
+    "",
+  );
+  const corridor =
+    airports[destCodeClean]?.corridor ??
+    airports[originCodeClean]?.corridor ??
+    "maghreb";
+
+  return {
+    id: `trip-${trip.id}`,
+    reference: trip.flightNumber?.trim() || trip.transportLabel || trip.title,
+    operator: trip.travelerName || "Voyageur vérifié",
+    vehicle: trip.transportLabel || trip.title,
+    kind,
+    corridor,
+    origin,
+    destination,
+    waypoints: [],
+    departureAt,
+    arrivalAt,
+    capacityKg: Math.max(trip.availableKg, 23),
+    availableKg: trip.availableKg,
+    pricePerKg: trip.pricePerKg,
+    position,
+    heading,
+    progress,
+    status,
+    altitudeM:
+      kind === "flight" && status === "moving"
+        ? Math.round(
+            10500 * Math.min(1, progress / 0.15, (1 - progress) / 0.15),
+          )
+        : 0,
+    groundSpeedKmh:
+      status === "moving" ? (kind === "ferry" ? 38 : 780) : 0,
+    distanceKm,
+    remainingKm: distanceKm * (1 - progress),
+    weather: {
+      windKmh: 18,
+      windDirection: 290,
+      waveHeightM: kind === "ferry" ? 0.9 : null,
+      temperatureC: 20,
+      description:
+        kind === "ferry" ? "Mer peu agitée" : "Visibilité dégagée",
+    },
+  };
+}
 
 const time = (value: number) =>
   new Date(value).toLocaleTimeString("fr-FR", {
@@ -54,10 +178,12 @@ function computeArbitrageMetrics(m: RadarMovement) {
 
 function TelemetryDrawer({
   movement: m,
+  isPublished,
   onClose,
   onShip,
 }: {
   movement: RadarMovement;
+  isPublished?: boolean;
   onClose: () => void;
   onShip: (movement: RadarMovement) => void;
 }) {
@@ -82,12 +208,12 @@ function TelemetryDrawer({
         <header className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
           <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-slate-300">
             <Radio size={14} className="text-[#059669]" />
-            TÉLÉMÉTRIE OPÉRATIONNELLE
+            SUIVI DE CORRIDOR &amp; CAPACITÉS
           </span>
           <button
             type="button"
             className="w-9 h-9 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Fermer la télémétrie"
+            aria-label="Fermer les détails du créneau"
             onClick={onClose}
           >
             <X size={18} />
@@ -99,9 +225,16 @@ function TelemetryDrawer({
             {m.kind === "flight" ? <Plane size={28} /> : <Ship size={28} />}
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              {m.operator}
-            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                {m.operator}
+              </p>
+              {isPublished && (
+                <span className="px-2 py-0.5 rounded-full bg-[#059669]/20 border border-[#059669]/40 text-[10px] font-extrabold text-emerald-300">
+                  Trajet publié
+                </span>
+              )}
+            </div>
             <h2
               id="bv-telemetry-title"
               className="text-2xl font-extrabold tracking-tight text-white"
@@ -109,7 +242,10 @@ function TelemetryDrawer({
               {m.kind === "flight" ? m.reference : m.vehicle}
             </h2>
             <p className="text-xs text-slate-400">
-              {m.kind === "flight" ? m.vehicle : m.reference} · Simulation temps réel
+              {m.kind === "flight" ? m.vehicle : m.reference} ·{" "}
+              {isPublished
+                ? "Trajet publié · Estimations horaires"
+                : "Suivi de corridors · Estimations horaires"}
             </p>
           </div>
         </div>
@@ -239,12 +375,16 @@ function TelemetryDrawer({
 export function InteractiveRadarPage({
   onShip,
   initialReference,
+  trips: propTrips,
 }: {
   initialReference?: string;
   onShip: (movement: RadarMovement) => void;
+  trips?: Trip[];
 }) {
   const [snapshot, setSnapshot] = useState(flightFerryRadarApi.getSnapshot);
+  const [storedTrips, setStoredTrips] = useState<Trip[]>([]);
   const [filter, setFilter] = useState<"all" | RadarKind>("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "published">("all");
   const [query, setQuery] = useState("");
   const [corridor, setCorridor] = useState<"all" | Corridor>("all");
   const [page, setPage] = useState(0);
@@ -255,23 +395,62 @@ export function InteractiveRadarPage({
   const [selectedId, setSelectedId] = useState<string>();
 
   useEffect(() => {
-    if (initialReference)
-      setSelectedId(
-        flightFerryRadarApi
-          .getSnapshot()
-          .movements.find(
-            (m) => encodeURIComponent(m.reference) === initialReference,
-          )?.id,
-      );
-  }, [initialReference]);
+    if (propTrips) return;
+    let active = true;
+    const loadTrips = () => {
+      getAll("trips")
+        .then((rows) => {
+          if (active) setStoredTrips(rows);
+        })
+        .catch(() => {});
+    };
+    loadTrips();
+    const unsub = subscribeToDatabase((store) => {
+      if (store === "trips") loadTrips();
+    });
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [propTrips]);
 
   useEffect(() => flightFerryRadarApi.subscribe(setSnapshot), []);
 
+  const activeTrips = propTrips ?? storedTrips;
+
+  const { publishedMovements, publishedIds } = useMemo(() => {
+    const items: RadarMovement[] = [];
+    const ids = new Set<string>();
+    for (const trip of activeTrips) {
+      const converted = tripToRadarMovement(trip, snapshot.updatedAt);
+      if (converted) {
+        items.push(converted);
+        ids.add(converted.id);
+      }
+    }
+    return { publishedMovements: items, publishedIds: ids };
+  }, [activeTrips, snapshot.updatedAt]);
+
+  const allMovements = useMemo(
+    () => [...publishedMovements, ...snapshot.movements],
+    [publishedMovements, snapshot.movements],
+  );
+
+  useEffect(() => {
+    if (initialReference) {
+      const match = allMovements.find(
+        (m) => encodeURIComponent(m.reference) === initialReference,
+      );
+      if (match) setSelectedId(match.id);
+    }
+  }, [initialReference, allMovements]);
+
   const movements = useMemo(
     () =>
-      snapshot.movements
+      allMovements
         .filter(
           (m) =>
+            (sourceFilter === "all" || publishedIds.has(m.id)) &&
             (filter === "all" || m.kind === filter) &&
             (corridor === "all" || m.corridor === corridor) &&
             `${m.reference} ${m.operator} ${m.vehicle} ${m.origin.code} ${m.origin.name} ${m.destination.code} ${m.destination.name}`
@@ -279,18 +458,30 @@ export function InteractiveRadarPage({
               .includes(query.trim().toLocaleLowerCase("fr")),
         )
         .sort((a, b) => (a[sort] - b[sort]) * (ascending ? 1 : -1)),
-    [snapshot, filter, query, sort, ascending, corridor],
+    [
+      allMovements,
+      publishedIds,
+      sourceFilter,
+      filter,
+      query,
+      sort,
+      ascending,
+      corridor,
+    ],
   );
 
-  useEffect(() => setPage(0), [filter, query, sort, ascending, corridor]);
+  useEffect(
+    () => setPage(0),
+    [sourceFilter, filter, query, sort, ascending, corridor],
+  );
 
   const pageCount = Math.max(1, Math.ceil(movements.length / 9));
   const visibleMovements = movements.slice(
     Math.min(page, pageCount - 1) * 9,
     (Math.min(page, pageCount - 1) + 1) * 9,
   );
-  const selected = snapshot.movements.find((m) => m.id === selectedId);
-  const available = snapshot.movements
+  const selected = allMovements.find((m) => m.id === selectedId);
+  const available = allMovements
     .filter((m) => m.status === "scheduled" || m.status === "boarding")
     .reduce((sum, m) => sum + m.availableKg, 0);
 
@@ -309,8 +500,8 @@ export function InteractiveRadarPage({
           computeArbitrageMetrics(a).netGain,
       )[0];
     }
-    return movements[0] ?? snapshot.movements[0];
-  }, [selected, movements, snapshot.movements]);
+    return movements[0] ?? allMovements[0];
+  }, [selected, movements, allMovements]);
 
   const arbitrageMetrics = featuredArbitrage
     ? computeArbitrageMetrics(featuredArbitrage)
@@ -323,13 +514,13 @@ export function InteractiveRadarPage({
         <div className="space-y-1 sm:space-y-2">
           <span className="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-slate-300">
             <Radio size={13} className="text-[#059669]" />
-            RADAR MULTIMODAL EN DIRECT
+            SUIVI DE CORRIDORS · ESTIMATIONS HORAIRES
           </span>
           <h1 className="text-lg sm:text-4xl font-extrabold tracking-tight text-white">
-            Le réseau mondial en direct
+            Trajets et créneaux actifs
           </h1>
           <p className="hidden sm:block text-sm text-slate-300 max-w-xl">
-            Suivez les vols et traversées maritimes en temps réel et identifiez les meilleures opportunités d&apos;arbitrage bagage.
+            Consultez les corridors aériens et maritimes, les estimations horaires et les trajets publiés pour l&apos;arbitrage bagage.
           </p>
         </div>
         <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-1.5 tabular-nums">
@@ -352,7 +543,7 @@ export function InteractiveRadarPage({
         {[
           {
             label: "Vols en route",
-            value: snapshot.movements.filter(
+            value: allMovements.filter(
               (m) => m.kind === "flight" && m.status === "moving",
             ).length,
             Icon: Plane,
@@ -361,7 +552,7 @@ export function InteractiveRadarPage({
           },
           {
             label: "Ferries en mer",
-            value: snapshot.movements.filter(
+            value: allMovements.filter(
               (m) => m.kind === "ferry" && m.status === "moving",
             ).length,
             Icon: Ship,
@@ -443,7 +634,7 @@ export function InteractiveRadarPage({
                     <span className="opacity-80">
                       (
                       {
-                        snapshot.movements.filter(
+                        allMovements.filter(
                           (m) => id === "all" || m.kind === id,
                         ).length
                       }
@@ -453,16 +644,49 @@ export function InteractiveRadarPage({
                 ))}
               </div>
 
-              <label className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-300 min-w-[220px]">
-                <Search size={15} className="text-slate-400" />
-                <input
-                  aria-label="Rechercher une liaison"
-                  placeholder="Vol, navire, ville…"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="bg-transparent border-0 outline-none text-white placeholder:text-slate-500 w-full text-xs"
-                />
-              </label>
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <div
+                  className="flex p-1 rounded-xl bg-slate-950/80 border border-white/10 gap-1"
+                  role="group"
+                  aria-label="Source des trajets"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={sourceFilter === "all"}
+                    onClick={() => setSourceFilter("all")}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      sourceFilter === "all"
+                        ? "bg-white text-slate-900"
+                        : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    Corridors ({allMovements.length})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={sourceFilter === "published"}
+                    onClick={() => setSourceFilter("published")}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      sourceFilter === "published"
+                        ? "bg-[#059669] text-white"
+                        : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    Trajets publiés ({publishedMovements.length})
+                  </button>
+                </div>
+
+                <label className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-300 flex-1 sm:min-w-[200px]">
+                  <Search size={15} className="text-slate-400" />
+                  <input
+                    aria-label="Rechercher une liaison"
+                    placeholder="Vol, navire, ville…"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="bg-transparent border-0 outline-none text-white placeholder:text-slate-500 w-full text-xs"
+                  />
+                </label>
+              </div>
             </div>
 
             <div
@@ -506,6 +730,7 @@ export function InteractiveRadarPage({
             movements={movements}
             selectedId={selectedId}
             onSelect={setSelectedId}
+            publishedIds={publishedIds}
           />
         </section>
 
@@ -613,12 +838,12 @@ export function InteractiveRadarPage({
           {featuredArbitrage && (
             <section
               className="backdrop-blur-md bg-slate-900/80 border border-white/10 rounded-2xl p-6 space-y-4 tabular-nums"
-              aria-label="Paramètres de vol en direct"
+              aria-label="Paramètres de liaison et estimations"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-2">
                   <Compass size={16} className="text-blue-400" />
-                  Télémétrie liaison
+                  Estimations de liaison
                 </h2>
                 <button
                   type="button"
@@ -670,22 +895,22 @@ export function InteractiveRadarPage({
               LE RÉSEAU BAGVOYAGE
             </span>
             <h2 className="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2.5 mt-1">
-              Manifeste du jour
+              Trajets et créneaux actifs
               <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-bold text-slate-200 tabular-nums">
                 {movements.length}
               </span>
             </h2>
           </div>
           <p className="text-xs text-slate-400">
-            Cliquez sur une liaison pour inspecter sa télémétrie et son gain net d&apos;arbitrage.
+            Cliquez sur une liaison pour inspecter ses estimations horaires et son gain net d&apos;arbitrage.
           </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse whitespace-nowrap text-xs tabular-nums">
             <caption className="sr-only">
-              Liaisons régulières et vols charters directs. Sélectionnez une liaison
-              pour sa télémétrie.
+              Trajets publiés et créneaux actifs par corridor. Sélectionnez une liaison
+              pour ses estimations.
             </caption>
             <thead>
               <tr className="border-b border-white/10 bg-slate-950/60 text-slate-400 uppercase text-[11px]">
@@ -741,6 +966,7 @@ export function InteractiveRadarPage({
             <tbody className="divide-y divide-white/10">
               {visibleMovements.map((m) => {
                 const { netGain } = computeArbitrageMetrics(m);
+                const isPublished = publishedIds.has(m.id);
                 return (
                   <tr
                     key={m.id}
@@ -760,9 +986,16 @@ export function InteractiveRadarPage({
                           )}
                         </span>
                         <span>
-                          <strong className="block text-sm font-bold text-white">
-                            {m.kind === "flight" ? m.reference : m.vehicle}
-                          </strong>
+                          <span className="flex items-center gap-2">
+                            <strong className="block text-sm font-bold text-white">
+                              {m.kind === "flight" ? m.reference : m.vehicle}
+                            </strong>
+                            {isPublished && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-[#059669]/20 border border-[#059669]/40 text-[10px] font-bold text-emerald-300">
+                                Publié
+                              </span>
+                            )}
+                          </span>
                           <small className="block text-xs text-slate-400">
                             {m.operator}
                           </small>
@@ -871,6 +1104,7 @@ export function InteractiveRadarPage({
               onClick={() => {
                 setQuery("");
                 setFilter("all");
+                setSourceFilter("all");
                 setCorridor("all");
               }}
             >
@@ -882,8 +1116,8 @@ export function InteractiveRadarPage({
         <footer className="p-4 border-t border-white/10 flex items-center gap-2.5 text-xs text-slate-400">
           <span className="w-2 h-2 rounded-full bg-[#059669]" />
           <p>
-            Positions géodésiques calculées. Horaires, affectations, météo et
-            capacités simulés pour l&apos;arbitrage inter-corridors.
+            Suivi de corridors · Estimations horaires géodésiques et trajets
+            actifs pour l&apos;arbitrage inter-corridors.
           </p>
         </footer>
       </section>
@@ -891,6 +1125,7 @@ export function InteractiveRadarPage({
       {selected && (
         <TelemetryDrawer
           movement={selected}
+          isPublished={publishedIds.has(selected.id)}
           onClose={() => setSelectedId(undefined)}
           onShip={(m) => {
             setSelectedId(undefined);

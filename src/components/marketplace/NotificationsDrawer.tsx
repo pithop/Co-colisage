@@ -4,74 +4,96 @@ import {
   Bell,
   CheckCheck,
   Clock3,
+  MessageCircle,
   PackageCheck,
   ShieldCheck,
   Sparkles,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { useModalFocus } from "../../hooks/useModalFocus";
+import type { BackendNotification } from "../../utils/apiSync";
 
-export type NotificationTarget = "arbitrage" | "sarah" | "karim" | "profile";
-export const platformNotifications = [
-  {
-    id: "arbitrage",
-    category: "Opportunité Trajet",
-    title:
-      "Voyagez gratuit : Vol Marseille-Alger à 49 € pour 150 € de commandes (Gain net +101 €)",
-    detail:
-      "Une mission de shopping peut financer votre billet. Comparez les départs et ajustez les commandes dans le calculateur.",
-    action: "Estimer ce vol",
-    target: "arbitrage",
-    Icon: Sparkles,
-    time: "Il y a 5 min",
-    tone: "profit",
-  },
-  {
-    id: "pickup",
-    category: "Suivi de commande",
-    title:
-      "Sarah a validé la prise en charge de votre commande avec photo de conformité",
-    detail:
-      "Ouvrez la conversation avec Sarah pour consulter le suivi et les justificatifs disponibles. La caution reste bloquée jusqu’à la validation de la livraison.",
-    action: "Ouvrir le suivi avec Sarah",
-    target: "sarah",
-    Icon: PackageCheck,
-    time: "Il y a 24 min",
-    tone: "tracking",
-  },
-  {
-    id: "delay",
-    category: "Alerte retard",
-    title: "Karim a signalé un retard sur le vol AH1021",
-    detail:
-      "Le rendez-vous de remise peut être décalé. Contactez Karim pour convenir du nouvel horaire avant votre déplacement.",
-    action: "Contacter Karim",
-    target: "karim",
-    Icon: Clock3,
-    time: "Il y a 48 min",
-    tone: "delay",
-  },
-  {
-    id: "kyc",
-    category: "Identité & sécurité",
-    title: "Votre identité a été vérifiée par selfie et pièce d'identité",
-    detail:
-      "Consultez le statut de vérification de votre profil. Cette alerte illustre le parcours KYC et ne modifie pas le statut de votre compte.",
-    action: "Voir mon profil",
-    target: "profile",
-    Icon: ShieldCheck,
-    time: "Il y a 2 h",
-    tone: "identity",
-  },
-] as const;
+export type NotificationTarget =
+  | "arbitrage"
+  | "profile"
+  | "messages"
+  | "tracking"
+  | "explore"
+  | string;
+
+export interface AppNotificationItem {
+  id: string;
+  category: string;
+  title: string;
+  detail: string;
+  action: string;
+  target: NotificationTarget;
+  Icon: LucideIcon;
+  time: string;
+  tone: "profit" | "tracking" | "delay" | "identity";
+  read?: boolean;
+}
+
+export const platformNotifications: AppNotificationItem[] = [];
+
+function formatRelativeTime(iso?: string): string {
+  if (!iso) return "À l’instant";
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return iso;
+  const diffMin = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (diffMin < 1) return "À l’instant";
+  if (diffMin < 60) return `Il y a ${diffMin} min`;
+  const diffH = Math.round(diffMin / 60);
+  if (diffH < 24) return `Il y a ${diffH} h`;
+  const diffD = Math.round(diffH / 24);
+  return `Il y a ${diffD} j`;
+}
+
+export function mapBackendNotification(n: BackendNotification): AppNotificationItem {
+  const cat = (n.category || "Activité").toLowerCase();
+  const Icon =
+    cat.includes("kyc") || cat.includes("sécurité") || cat.includes("identit")
+      ? ShieldCheck
+      : cat.includes("message")
+        ? MessageCircle
+        : cat.includes("retard")
+          ? Clock3
+          : cat.includes("arbitrage")
+            ? Sparkles
+            : PackageCheck;
+  const tone: AppNotificationItem["tone"] =
+    cat.includes("kyc") || cat.includes("identit")
+      ? "identity"
+      : cat.includes("retard")
+        ? "delay"
+        : cat.includes("arbitrage")
+          ? "profit"
+          : "tracking";
+  const hash = (n.targetHash || "#explore").replace(/^#/, "");
+  return {
+    id: n.id,
+    category: n.category || "Notification",
+    title: n.title,
+    detail: n.body || n.title,
+    action: "Ouvrir",
+    target: hash || "explore",
+    Icon,
+    time: formatRelativeTime(n.createdAt),
+    tone,
+    read: n.read,
+  };
+}
 
 export function NotificationsDrawer({
+  items = [],
   readIds,
   onRead,
   onReadAll,
   onNavigate,
   onClose,
 }: {
+  items?: AppNotificationItem[];
   readIds: string[];
   onRead: (id: string) => void;
   onReadAll: () => void;
@@ -81,14 +103,15 @@ export function NotificationsDrawer({
   const ref = useModalFocus(true, onClose);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [onlyUnread, setOnlyUnread] = useState(false);
-  const unread = platformNotifications.filter(
-    (item) => !readIds.includes(item.id),
-  );
+
+  const isRead = (item: AppNotificationItem) =>
+    Boolean(item.read) || readIds.includes(item.id);
+
+  const unread = items.filter((item) => !isRead(item));
   const visible = onlyUnread
-    ? platformNotifications.filter(
-        (item) => !readIds.includes(item.id) || item.id === expanded,
-      )
-    : platformNotifications;
+    ? items.filter((item) => !isRead(item) || item.id === expanded)
+    : items;
+
   return (
     <div
       className="notifications-backdrop"
@@ -153,7 +176,7 @@ export function NotificationsDrawer({
         </div>
         <div className="notifications-feed">
           {visible.map((item) => {
-            const read = readIds.includes(item.id);
+            const read = isRead(item);
             const open = expanded === item.id;
             return (
               <article
@@ -208,17 +231,30 @@ export function NotificationsDrawer({
           {!visible.length && (
             <div className="notifications-empty">
               <Bell size={32} />
-              <h3>Vous êtes à jour</h3>
-              <p>Toutes vos notifications ont été lues.</p>
-              <button
-                className="outline-button"
-                onClick={() => {
-                  setOnlyUnread(false);
-                  setExpanded(null);
-                }}
-              >
-                Voir toutes les notifications
-              </button>
+              <h3>{items.length ? "Vous êtes à jour" : "Aucune notification"}</h3>
+              <p>
+                {items.length
+                  ? "Toutes vos notifications ont été lues."
+                  : "Vos alertes KYC, validations et messages apparaîtront ici en temps réel."}
+              </p>
+              {items.length ? (
+                <button
+                  className="outline-button"
+                  onClick={() => {
+                    setOnlyUnread(false);
+                    setExpanded(null);
+                  }}
+                >
+                  Voir toutes les notifications
+                </button>
+              ) : (
+                <button
+                  className="outline-button"
+                  onClick={() => onNavigate("explore")}
+                >
+                  Explorer les annonces
+                </button>
+              )}
             </div>
           )}
         </div>

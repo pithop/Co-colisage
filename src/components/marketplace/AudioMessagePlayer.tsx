@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FileText, Pause, Play, Sparkles } from "lucide-react";
+import { FileText, Pause, Play, Sparkles, VolumeX } from "lucide-react";
 import type { AudioTranscription } from "../../types/audio";
 
 export const voiceWave = [
@@ -24,126 +24,130 @@ export function AudioMessagePlayer({
 }) {
   const transcriptId = useId();
   const [transcriptVisible, setTranscriptVisible] = useState(false);
-  const total = Number.isFinite(duration) && duration > 0 ? duration : 14;
+  const normalizedUrl = url?.trim() || "";
+  const hasUrl = normalizedUrl.length > 0;
+
+  const fallbackTotal =
+    Number.isFinite(duration) && duration > 0 ? duration : 14;
   const audio = useRef<HTMLAudioElement>(null);
   const request = useRef(0);
   const [playing, setPlaying] = useState(false);
-  const [simulated, setSimulated] = useState(false);
+  const [unavailable, setUnavailable] = useState(!hasUrl);
+  const [mediaDuration, setMediaDuration] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const position = useRef(0);
-  const updatePosition = (value: number) => {
-    position.current = value;
-    setElapsed(value);
-  };
+
+  const total = mediaDuration ?? fallbackTotal;
 
   useEffect(() => {
     const element = audio.current;
     setPlaying(false);
-    setSimulated(false);
+    setUnavailable(!hasUrl);
+    setMediaDuration(null);
     setTranscriptVisible(false);
-    updatePosition(0);
+    setElapsed(0);
     return () => {
       request.current += 1;
       element?.pause();
     };
-  }, [url, total]);
+  }, [hasUrl, normalizedUrl, fallbackTotal]);
+
   useEffect(() => {
     if (audio.current) audio.current.playbackRate = speed;
-  }, [speed, url]);
-  useEffect(() => {
-    if (!playing || !simulated) return;
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const next = Math.min(
-        total,
-        position.current + ((now - last) / 1000) * speed,
-      );
-      last = now;
-      updatePosition(next);
-      if (next >= total) setPlaying(false);
-    }, 100);
-    return () => window.clearInterval(timer);
-  }, [playing, simulated, speed, total]);
+  }, [speed, normalizedUrl]);
 
   const toggle = async () => {
-    const token = ++request.current;
     const element = audio.current;
+    if (!hasUrl || unavailable || !element) return;
+
+    const token = ++request.current;
     if (playing) {
       setPlaying(false);
-      element?.pause();
+      element.pause();
       return;
     }
-    if (position.current >= total) {
-      updatePosition(0);
-      if (element) element.currentTime = 0;
+
+    if (elapsed >= total) {
+      setElapsed(0);
+      element.currentTime = 0;
     }
-    setPlaying(true);
-    if (!url || simulated || !element) {
-      setSimulated(true);
-      return;
-    }
-    // A bounded wait also covers browsers that leave play() pending indefinitely.
-    const timeout = window.setTimeout(() => {
-      if (request.current === token) {
-        request.current += 1;
-        element.pause();
-        setSimulated(true);
-      }
-    }, 1800);
+
     try {
       element.playbackRate = speed;
       await element.play();
-      if (request.current !== token) element.pause();
+      if (request.current !== token) {
+        element.pause();
+        return;
+      }
+      setPlaying(true);
     } catch {
-      if (request.current === token) setSimulated(true);
-    } finally {
-      window.clearTimeout(timeout);
+      if (request.current === token) {
+        setPlaying(false);
+        setUnavailable(true);
+      }
     }
   };
 
   const handleSeek = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (unavailable || !audio.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const newTime = ratio * total;
-    updatePosition(newTime);
-    if (audio.current && Number.isFinite(audio.current.duration)) {
-      audio.current.currentTime = newTime;
+    setElapsed(newTime);
+    if (Number.isFinite(audio.current.duration) && audio.current.duration > 0) {
+      audio.current.currentTime = Math.min(newTime, audio.current.duration);
     }
   };
 
   return (
     <div className={`voice-player ${mine ? "voice-player-mine" : ""}`}>
-      <audio
-        ref={audio}
-        src={url}
-        preload="none"
-        onTimeUpdate={() => {
-          if (!simulated && audio.current) {
-            updatePosition(Math.min(total, audio.current.currentTime));
-            if (audio.current.currentTime >= total) {
-              audio.current.pause();
-              setPlaying(false);
+      {hasUrl && (
+        <audio
+          ref={audio}
+          src={normalizedUrl}
+          preload="metadata"
+          onLoadedMetadata={() => {
+            const dur = audio.current?.duration;
+            if (dur && Number.isFinite(dur) && dur > 0) {
+              setMediaDuration(dur);
             }
-          }
-        }}
-        onEnded={() => {
-          updatePosition(total);
-          setPlaying(false);
-        }}
-        onError={() => {
-          audio.current?.pause();
-          setSimulated(true);
-        }}
-      />
+          }}
+          onTimeUpdate={() => {
+            if (!audio.current) return;
+            const current = audio.current.currentTime;
+            setElapsed(Math.min(total, current));
+          }}
+          onEnded={() => {
+            setElapsed(total);
+            setPlaying(false);
+          }}
+          onPause={() => {
+            setPlaying(false);
+          }}
+          onError={() => {
+            audio.current?.pause();
+            setPlaying(false);
+            setUnavailable(true);
+          }}
+        />
+      )}
       <button
         type="button"
         className="voice-play"
+        disabled={unavailable}
         onClick={() => void toggle()}
-        aria-label={playing ? "Mettre en pause" : "Écouter la note vocale"}
+        aria-label={
+          unavailable
+            ? "Message vocal indisponible"
+            : playing
+              ? "Mettre en pause"
+              : "Écouter la note vocale"
+        }
       >
-        {playing ? (
+        {unavailable ? (
+          <VolumeX size={18} />
+        ) : playing ? (
           <Pause size={18} fill="currentColor" />
         ) : (
           <Play size={18} fill="currentColor" />
@@ -156,10 +160,14 @@ export function AudioMessagePlayer({
           role="slider"
           aria-label="Position dans la note vocale"
           aria-valuemin={0}
-          aria-valuemax={total}
+          aria-valuemax={Math.round(total)}
           aria-valuenow={Math.round(elapsed)}
-          tabIndex={0}
-          style={{ cursor: "pointer" }}
+          aria-disabled={unavailable}
+          tabIndex={unavailable ? -1 : 0}
+          style={{
+            cursor: unavailable ? "not-allowed" : "pointer",
+            opacity: unavailable ? 0.5 : 1,
+          }}
           onClick={handleSeek}
         >
           {voiceWave.map((height, index) => (
@@ -171,7 +179,9 @@ export function AudioMessagePlayer({
               height={height}
               rx="1.5"
               className={
-                index / voiceWave.length < elapsed / total ? "played" : ""
+                !unavailable && index / voiceWave.length < elapsed / total
+                  ? "played"
+                  : ""
               }
             />
           ))}
@@ -183,6 +193,7 @@ export function AudioMessagePlayer({
       <button
         type="button"
         className="voice-speed"
+        disabled={unavailable}
         aria-label={`Vitesse de lecture : ${speed}x`}
         onClick={() =>
           setSpeed((current) => (current === 1 ? 1.5 : current === 1.5 ? 2 : 1))
@@ -190,9 +201,9 @@ export function AudioMessagePlayer({
       >
         {speed}x
       </button>
-      {simulated && (
-        <small className="voice-fallback">
-          Aperçu simulé · audio indisponible
+      {unavailable && (
+        <small className="voice-fallback" role="status">
+          Message vocal indisponible (fichier audio absent)
         </small>
       )}
       <button

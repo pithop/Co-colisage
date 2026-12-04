@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
   ChevronDown,
   CirclePlus,
   HelpCircle,
@@ -173,7 +174,7 @@ export function MarketplaceHeader(props: Props) {
             <span className="hidden sm:inline">Publier</span>
           </button>
 
-          {/* 2. Messages Icon with Live Badge (desktop/tablet; BottomNavBar handles mobile Messages) */}
+          {/* 2. Messages & Notifications Icons with Live Badges */}
           <button
             type="button"
             onClick={() => navigate("messages")}
@@ -186,8 +187,25 @@ export function MarketplaceHeader(props: Props) {
             title="Messagerie sécurisée"
           >
             <MessageCircle size={19} />
+          </button>
+
+          <button
+            type="button"
+            onClick={props.onNotifications}
+            aria-expanded={props.notificationsOpen}
+            className={`hidden md:inline-flex relative min-w-[38px] min-h-[38px] items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors cursor-pointer ${
+              props.notificationsOpen || route === "notifications"
+                ? "bg-[#F8FAFC] dark:bg-slate-800 text-[#2563EB]"
+                : ""
+            }`}
+            aria-label={props.unreadCount > 0 ? `Centre de notifications (${props.unreadCount} non lues)` : "Centre de notifications"}
+            title="Centre de notifications"
+          >
+            <Bell size={19} />
             {props.unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900" />
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 tabular-nums">
+                {props.unreadCount > 9 ? "9+" : props.unreadCount}
+              </span>
             )}
           </button>
 

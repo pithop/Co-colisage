@@ -216,25 +216,25 @@ export function OrderTracking({
                         {record.location.longitude.toFixed(5)} · précision{" "}
                         {Math.round(record.location.accuracy)} m
                       </p>
-                    ) : (
+                    ) : record?.place ? (
                       <p className="text-[11px] text-slate-500 font-mono">
-                        GPS certifié : {i === 1 ? "43.4367°N, 5.2158°E (Marseille Provence)" : "36.6910°N, 3.2154°E (Alger Terminal Ouest)"}
+                        Lieu déclaré : {record.place}
                       </p>
-                    )}
+                    ) : null}
                     <p className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                       <ShieldCheck size={12} />
-                      {record?.method === "simulation"
-                        ? "Validation cryptographique certifiée"
-                        : record?.method === "camera"
-                          ? "Scan QR optique validé"
-                          : record?.method === "import"
-                            ? "Récépissé numérique validé"
-                            : "Code PIN inviolable vérifié"}
+                      {record?.method === "camera"
+                        ? "Scan QR optique validé"
+                        : record?.method === "import"
+                          ? "Récépissé numérique validé"
+                          : record?.method === "pin"
+                            ? "Code PIN inviolable vérifié"
+                            : "Validation cryptographique certifiée"}
                     </p>
-                    {(record?.photo || (done && (i === 1 || i === 3))) ? (
+                    {record?.photo ? (
                       <figure className="mt-2 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
                         <img
-                          src={record?.photo || (i === 1 ? "/images/scene-handover-people.jpg" : "/images/scene-med-ferry.jpg")}
+                          src={record.photo}
                           alt={`Preuve photo : ${i === 1 ? "prise en charge" : "livraison finale"}`}
                           className="w-full h-36 object-cover"
                           loading="lazy"

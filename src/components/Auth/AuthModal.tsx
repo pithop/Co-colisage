@@ -1,18 +1,15 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Camera,
-  Check,
-  FileCheck,
-  ShieldCheck,
-  UserRound,
-  Upload,
-} from "lucide-react";
+import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { UserRole } from "../../types/auth";
-import { readAttachment } from "../../services/uploads";
-import { Registration } from "../../lib/localAuth";
+import type {
+  Registration,
+  RegistrationAttachment,
+} from "../../lib/localAuth";
+import type { KycDocumentType } from "../../types/auth";
 import { Dialog } from "../marketplace/Dialog";
+import { CameraCapture } from "../common/CameraCapture";
+
+const MAX_DATA_URL_BYTES = 2_800_000;
 
 const emptyProfile: Registration = {
   username: "",
@@ -26,133 +23,33 @@ const emptyProfile: Registration = {
   role: "voyageur",
 };
 
-function IdentityUpload({
-  label,
-  selfie,
-  file,
-  onChange,
-}: {
-  label: string;
-  selfie?: boolean;
-  file: File | null;
-  onChange: (file: File | null) => void;
-}) {
-  const [preview, setPreview] = useState("");
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (!file || !file.type.startsWith("image/")) {
-      setPreview("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  return (
-    <div className="identity-upload">
-      <label>
-        <span>
-          {selfie ? <Camera size={20} /> : <FileCheck size={20} />}
-          {label}
-        </span>
-        <span className="identity-file-action" aria-hidden="true">
-          <Upload size={16} /> Choisir un fichier
-        </span>
-        <input
-          className="identity-file-input"
-          aria-label={label}
-          type="file"
-          accept={
-            selfie
-              ? "image/jpeg,image/png,image/webp"
-              : "image/jpeg,image/png,image/webp,application/pdf"
-          }
-          capture={selfie ? "user" : undefined}
-          onChange={(event) => {
-            const next = event.target.files?.[0];
-            if (!next) return;
-            const allowed = [
-              "image/jpeg",
-              "image/png",
-              "image/webp",
-              ...(!selfie ? ["application/pdf"] : []),
-            ];
-            if (
-              !allowed.includes(next.type) ||
-              next.size > 4 * 1024 * 1024 ||
-              next.size === 0
-            ) {
-              setError(
-                "Choisissez un fichier JPG, PNG ou WebP" +
-                  (!selfie ? " ou PDF" : "") +
-                  " de 4 Mo maximum.",
-              );
-              onChange(null);
-              event.target.value = "";
-              return;
-            }
-            setError("");
-            onChange(next);
-          }}
-        />
-      </label>
-      <div
-        className={`identity-viewfinder ${selfie ? "selfie-viewfinder" : "document-viewfinder"}`}
-      >
-        <button
-          type="button"
-          className="scanner-capture"
-          aria-label={
-            selfie ? "Cadrer mon selfie" : "Cadrer ma pièce d’identité"
-          }
-          onClick={(event) =>
-            event.currentTarget
-              .closest(".identity-upload")
-              ?.querySelector("input")
-              ?.click()
-          }
-        >
-          {preview ? (
-            <img src={preview} alt={`Aperçu : ${label}`} />
-          ) : selfie ? (
-            <UserRound size={68} strokeWidth={1} />
-          ) : (
-            <FileCheck size={56} strokeWidth={1} />
-          )}
-          <span
-            className={
-              selfie ? "biometric-oval-scanner" : "document-corner-scanner"
-            }
-            aria-hidden="true"
-          >
-            <i />
-            <i />
-            <i />
-            <i />
-            <span className="identity-laser" />
-          </span>
-          <span className="scanner-guidance">
-            {file
-              ? "Capture reçue · contrôle en attente"
-              : selfie
-                ? "Placez votre visage au centre"
-                : "Alignez les quatre coins du document"}
-          </span>
-        </button>
-      </div>
-      {file && (
-        <p className="upload-status">
-          <Check size={16} />
-          {file.name}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="error-message">
-          {error}
-        </p>
-      )}
-    </div>
-  );
+async function buildAttachment(
+  file: File,
+  previewUrl: string,
+  docType: KycDocumentType,
+): Promise<RegistrationAttachment> {
+  let dataUrl = previewUrl;
+  if (!dataUrl || !dataUrl.startsWith("data:")) {
+    dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () =>
+        reject(new Error("Impossible de lire le fichier sélectionné."));
+      reader.readAsDataURL(file);
+    });
+  }
+  if (dataUrl.length > MAX_DATA_URL_BYTES) {
+    throw new Error(
+      `Le fichier "${file.name}" est trop volumineux (max ~2 Mo).`,
+    );
+  }
+  return {
+    id: crypto.randomUUID(),
+    name: file.name,
+    type: file.type || "image/jpeg",
+    data: dataUrl,
+    docType,
+  };
 }
 
 export function AuthModal({
@@ -166,26 +63,31 @@ export function AuthModal({
   onClose: () => void;
   onSuccess: (message: string) => void;
 }) {
-  const { login, signIn, register } = useAuth();
+  const { signIn, register } = useAuth();
   const [tab, setTab] = useState(initialTab);
   const [step, setStep] = useState<"profile" | "identity">("profile");
   const [profile, setProfile] = useState(emptyProfile);
-  const [selfie, setSelfie] = useState<File | null>(null);
-  const [identity, setIdentity] = useState<File | null>(null);
+  const [selfieAttachment, setSelfieAttachment] =
+    useState<RegistrationAttachment | null>(null);
+  const [identityAttachment, setIdentityAttachment] =
+    useState<RegistrationAttachment | null>(null);
   const [identityDeferred, setIdentityDeferred] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const mounted = useRef(true);
   const stepHeading = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
     };
   }, []);
+
   useEffect(() => {
     if (step === "identity") stepHeading.current?.focus();
   }, [step]);
+
   const passwordCriteria = [
     { label: "8+ caractères", passed: profile.password.length >= 8 },
     { label: "Majuscule", passed: /[A-ZÀ-ÖØ-Þ]/.test(profile.password) },
@@ -198,10 +100,31 @@ export function AuthModal({
   const passwordLabel = ["Faible", "Faible", "Moyen", "Fort", "Impénétrable"][
     passwordScore
   ];
+
   const change = (field: keyof Registration, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }));
     setError("");
   };
+
+  const handleCapturedFile = async (
+    file: File,
+    previewUrl: string,
+    docType: KycDocumentType,
+    setter: (att: RegistrationAttachment | null) => void,
+  ) => {
+    setError("");
+    try {
+      const att = await buildAttachment(file, previewUrl, docType);
+      setter(att);
+      setIdentityDeferred(false);
+    } catch (err) {
+      setter(null);
+      setError(
+        err instanceof Error ? err.message : "Fichier justificatif invalide.",
+      );
+    }
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
@@ -210,46 +133,56 @@ export function AuthModal({
       setStep("identity");
       return;
     }
-    if (tab === "register" && !identityDeferred && (!selfie || !identity)) {
-      setError("Ajoutez un selfie et une pièce d’identité pour continuer.");
+    if (
+      tab === "register" &&
+      !identityDeferred &&
+      (!selfieAttachment || !identityAttachment)
+    ) {
+      setError(
+        "Ajoutez un selfie et une pièce d’identité, ou cliquez sur « Fournir mes justificatifs plus tard ».",
+      );
       return;
     }
     setBusy(true);
     try {
-      if (tab === "login") await signIn(profile.email, profile.password);
-      else
+      if (tab === "login") {
+        await signIn(profile.email, profile.password);
+      } else {
         await register({
           ...profile,
           identityDocuments:
-            !identityDeferred && identity && selfie
-              ? await Promise.all([
-                  readAttachment(identity, true),
-                  readAttachment(selfie),
-                ])
+            !identityDeferred && identityAttachment && selfieAttachment
+              ? [identityAttachment, selfieAttachment]
               : undefined,
         });
-      if (mounted.current)
+      }
+      if (mounted.current) {
         onSuccess(
           tab === "login"
-            ? "Vous êtes connecté à votre compte local."
-            : "Votre compte a été créé. Votre identité reste en attente de vérification.",
+            ? "Connexion réussie."
+            : !identityDeferred
+              ? "Compte créé. Vos justificatifs KYC sont en attente de validation."
+              : "Compte créé. Vous pourrez déposer vos justificatifs KYC depuis votre profil.",
         );
+      }
     } catch (cause) {
-      if (mounted.current)
+      if (mounted.current) {
         setError(
           cause instanceof Error
             ? cause.message
             : "Connexion indisponible. Réessayez.",
         );
+      }
     } finally {
       if (mounted.current) setBusy(false);
     }
   };
+
   return (
     <Dialog
       title={
         apple
-          ? "Continuer avec Apple"
+          ? "Connexion / Inscription"
           : tab === "login"
             ? "Se connecter"
             : "Créer un compte"
@@ -259,13 +192,14 @@ export function AuthModal({
       {apple && (
         <p className="info-box">
           <ShieldCheck size={18} />
-          La connexion Apple sera disponible lorsque le service
-          d’authentification sera connecté. Vous pouvez explorer le parcours
-          avec un profil enregistré sur cet appareil.
+          Apple Sign-In n’est pas encore configuré sur cette instance.
+          Connectez-vous ou créez votre compte avec votre adresse e-mail
+          ci-dessous.
         </p>
       )}
       <div className="segment auth-tabs" aria-label="Authentification">
         <button
+          type="button"
           aria-pressed={tab === "login"}
           disabled={busy}
           onClick={() => {
@@ -276,6 +210,7 @@ export function AuthModal({
           Connexion
         </button>
         <button
+          type="button"
           aria-pressed={tab === "register"}
           disabled={busy}
           onClick={() => {
@@ -465,31 +400,42 @@ export function AuthModal({
             )}
           </>
         ) : (
-          <>
+          <div className="space-y-3">
             <h3 ref={stepHeading} tabIndex={-1}>
               Vérification d’identité KYC
             </h3>
             <p className="muted">
-              Ajoutez un selfie et une pièce d’identité. Utilisez les repères de
-              cadrage pour préparer une image nette. Les fichiers restent en
-              mémoire pendant cette étape et sont effacés à sa fermeture.
+              Prenez un selfie et photographiez ou importez votre pièce
+              d’identité. Votre dossier sera examiné par un administrateur.
             </p>
-            <IdentityUpload
-              label="Selfie"
-              selfie
-              file={selfie}
-              onChange={(file) => {
-                setSelfie(file);
-                setIdentityDeferred(false);
-              }}
+            <CameraCapture
+              mode="user"
+              label="Selfie de vérification"
+              captureLabel="Prendre mon selfie"
+              acceptFiles="image/jpeg,image/png,image/webp"
+              onCapture={(file, url) =>
+                void handleCapturedFile(
+                  file,
+                  url,
+                  "selfie",
+                  setSelfieAttachment,
+                )
+              }
+              onError={(msg) => setError(msg)}
             />
-            <IdentityUpload
-              label="Pièce d’identité"
-              file={identity}
-              onChange={(file) => {
-                setIdentity(file);
-                setIdentityDeferred(false);
-              }}
+            <CameraCapture
+              mode="environment"
+              label="Pièce d’identité (CNI ou Passeport)"
+              captureLabel="Capturer ma pièce d’identité"
+              onCapture={(file, url) =>
+                void handleCapturedFile(
+                  file,
+                  url,
+                  "cni",
+                  setIdentityAttachment,
+                )
+              }
+              onError={(msg) => setError(msg)}
             />
             <button
               type="button"
@@ -504,15 +450,15 @@ export function AuthModal({
             {identityDeferred && (
               <p role="status" className="info-box">
                 <Check size={18} />
-                Vous pourrez compléter vos justificatifs ultérieurement. Votre
-                identité reste en attente.
+                Vous pourrez compléter vos justificatifs ultérieurement depuis
+                votre profil.
               </p>
             )}
             <p className="demo-note">
-              Votre identité reste en attente jusqu’au contrôle des
-              justificatifs par un service de vérification connecté.
+              Votre identité reste en attente jusqu’à la validation manuelle de
+              vos justificatifs.
             </p>
-          </>
+          </div>
         )}
         {error && (
           <p role="alert" className="error-message">
@@ -527,7 +473,7 @@ export function AuthModal({
             (tab === "register" &&
               step === "identity" &&
               !identityDeferred &&
-              (!selfie || !identity))
+              (!selfieAttachment || !identityAttachment))
           }
         >
           {busy

@@ -3,11 +3,11 @@ import {
   ArrowRight,
   Check,
   Clock3,
-  Compass,
   FileCheck2,
   FileText,
   KeyRound,
   Landmark,
+  LogIn,
   MapPin,
   Package,
   Plane,
@@ -16,7 +16,6 @@ import {
   Search,
   ShieldCheck,
   Ship,
-  Sparkles,
   Truck,
   X,
 } from "lucide-react";
@@ -49,194 +48,6 @@ const stageLabels: Record<ConversationData["stage"], string> = {
   delivered: "Livré & Séquestre libéré",
 };
 
-interface DemoShipmentRecord {
-  conversation: ConversationData;
-  context: TransportContext;
-  parcelImage: string;
-  carrierAvatar: string;
-  carrierRating: number;
-  carrierTrips: number;
-  telemetry: {
-    flightNumber: string;
-    altitudeM: number;
-    speedKmh: number;
-    eta: string;
-    coordinates: string;
-    carrierType: "air" | "sea";
-  };
-}
-
-const DEMO_SHIPMENTS: DemoShipmentRecord[] = [
-  {
-    conversation: {
-      id: "BV-2026-ALG-8842",
-      name: "Karim Bouzid",
-      subject: "iPhone 15 Pro Max (256 Go) Titane Naturel",
-      amount: 1199,
-      stage: "collected",
-      securedAt: "2026-10-14T08:15:00Z",
-      pickupCode: "1042",
-      deliveryCode: "4821",
-      handovers: [
-        {
-          stage: "pickup",
-          at: "2026-10-14T08:15:00Z",
-          place: "Aéroport Marseille Provence (MRS)",
-          method: "camera",
-          location: {
-            latitude: 43.4367,
-            longitude: 5.2158,
-            accuracy: 4,
-          },
-          photo:
-            "/images/scene-handover-people.jpg",
-          photoAt: "2026-10-14T08:16:30Z",
-        },
-      ],
-      messages: [],
-    },
-    context: {
-      id: "BV-2026-ALG-8842",
-      subject: "iPhone 15 Pro Max (256 Go) Titane Naturel",
-      sender: "Lina Martin",
-      senderAddress: "Aéroport Marseille Provence (MRS) Hall 1",
-      carrier: "Karim Bouzid",
-      recipient: "Yacine Benali",
-      recipientAddress: "Aéroport Alger Houari Boumediene (ALG)",
-      origin: "Marseille Provence (MRS)",
-      destination: "Alger Houari Boumediene (ALG)",
-      reference: "Air Algérie AH1021",
-      date: "2026-10-14",
-      weight: 0.5,
-      value: 1199,
-      currency: "EUR",
-    },
-    parcelImage:
-      "/images/phone.jpg",
-    carrierAvatar:
-      "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg",
-    carrierRating: 4.95,
-    carrierTrips: 38,
-    telemetry: {
-      flightNumber: "AH1021",
-      altitudeM: 10600,
-      speedKmh: 820,
-      eta: "09:55",
-      coordinates: "39.124°N, 4.312°E (Au-dessus des Baléares)",
-      carrierType: "air",
-    },
-  },
-  {
-    conversation: {
-      id: "BV-2026-ORN-4912",
-      name: "Amine S.",
-      subject: "Coffret Parfums & Cosmétiques de Provence",
-      amount: 195,
-      stage: "secured",
-      securedAt: "2026-10-13T16:30:00Z",
-      pickupCode: "2088",
-      deliveryCode: "7193",
-      handovers: [],
-      messages: [],
-    },
-    context: {
-      id: "BV-2026-ORN-4912",
-      subject: "Coffret Parfums & Cosmétiques de Provence",
-      sender: "Nadia K.",
-      senderAddress: "Gare Maritime de Marseille",
-      carrier: "Amine S.",
-      recipient: "Sofiane M.",
-      recipientAddress: "Port d'Oran (Gare Maritime)",
-      origin: "Marseille Port (MRS-PORT)",
-      destination: "Oran Port (ORN-PORT)",
-      reference: "Corsica Linea 'A Nepita'",
-      date: "2026-10-14",
-      weight: 2.4,
-      value: 195,
-      currency: "EUR",
-    },
-    parcelImage:
-      "/images/perfume.jpg",
-    carrierAvatar:
-      "/images/portraits/photo-1500648767791-00dcc994a43e.jpg",
-    carrierRating: 4.9,
-    carrierTrips: 24,
-    telemetry: {
-      flightNumber: "FERRY-MED-04",
-      altitudeM: 0,
-      speedKmh: 38,
-      eta: "18:30",
-      coordinates: "42.812°N, 5.120°E (Golfe du Lion)",
-      carrierType: "sea",
-    },
-  },
-  {
-    conversation: {
-      id: "BV-2026-CDG-1029",
-      name: "Sarah L.",
-      subject: "Sneakers Rares Nike Air Jordan 1 Retro",
-      amount: 180,
-      stage: "delivered",
-      securedAt: "2026-10-12T10:00:00Z",
-      pickupCode: "3099",
-      deliveryCode: "3382",
-      handovers: [
-        {
-          stage: "pickup",
-          at: "2026-10-12T10:00:00Z",
-          place: "Paris Orly (ORY)",
-          method: "camera",
-          location: { latitude: 48.7262, longitude: 2.3652, accuracy: 5 },
-          photo:
-            "/images/scene-handover-people.jpg",
-          photoAt: "2026-10-12T10:02:00Z",
-        },
-        {
-          stage: "delivery",
-          at: "2026-10-12T13:45:00Z",
-          place: "Alger Terminal Ouest (ALG)",
-          method: "pin",
-          location: { latitude: 36.691, longitude: 3.2154, accuracy: 3 },
-          photo:
-            "/images/scene-med-ferry.jpg",
-          photoAt: "2026-10-12T13:46:10Z",
-        },
-      ],
-      messages: [],
-    },
-    context: {
-      id: "BV-2026-CDG-1029",
-      subject: "Sneakers Rares Nike Air Jordan 1 Retro",
-      sender: "Rayan B.",
-      senderAddress: "Paris Orly (ORY)",
-      carrier: "Sarah L.",
-      recipient: "Karim D.",
-      recipientAddress: "Alger Terminal Ouest (ALG)",
-      origin: "Paris Orly (ORY)",
-      destination: "Alger Houari Boumediene (ALG)",
-      reference: "Transavia TO7240",
-      date: "2026-10-12",
-      weight: 1.2,
-      value: 180,
-      currency: "EUR",
-    },
-    parcelImage:
-      "/images/nike.jpg",
-    carrierAvatar:
-      "/images/portraits/photo-1534528741775-53994a69daeb.jpg",
-    carrierRating: 5.0,
-    carrierTrips: 52,
-    telemetry: {
-      flightNumber: "TO7240",
-      altitudeM: 0,
-      speedKmh: 0,
-      eta: "Livré",
-      coordinates: "Terminal Ouest Alger (ALG)",
-      carrierType: "air",
-    },
-  },
-];
-
 export function TrackingPage({
   conversations,
   requests = [],
@@ -267,13 +78,13 @@ export function TrackingPage({
     tool: LogisticsTool;
     context: TransportContext;
   }>();
-  const [showDemo, setShowDemo] = useState(true);
-  const [releasedDemoIds, setReleasedDemoIds] = useState<string[]>([]);
 
-  // Real user shipments
+  // Real user shipments derived from secured, collected, or delivered conversations
   const userShipments = conversations.filter(
     (c) =>
-      c.stage !== "discussion" &&
+      (c.stage === "secured" ||
+        c.stage === "collected" ||
+        c.stage === "delivered") &&
       (!user ||
         !c.participantIds ||
         c.participantIds.includes(user.id) ||
@@ -281,10 +92,6 @@ export function TrackingPage({
   );
 
   const contextFor = (c: ConversationData): TransportContext => {
-    // Check if it's one of the demo records
-    const demo = DEMO_SHIPMENTS.find((d) => d.conversation.id === c.id);
-    if (demo) return demo.context;
-
     const request = requests.find((r) => r.id === c.id);
     const trip = trips.find((t) => t.id === c.id);
     const known: Partial<TransportContext> = request
@@ -301,47 +108,41 @@ export function TrackingPage({
       carrier: known.carrier ?? c.name,
       recipient: known.recipient ?? "Destinataire vérifié",
       recipientAddress: request?.location ?? "Point de livraison sécurisé",
-      origin: known.origin ?? "Marseille (MRS)",
-      destination: known.destination ?? "Alger (ALG)",
-      reference: known.reference ?? "Air Algérie AH1021",
-      date: known.date ?? new Date().toISOString().split("T")[0],
+      origin: known.origin ?? "Départ à préciser",
+      destination: known.destination ?? "Arrivée à préciser",
+      reference: known.reference ?? c.id,
+      date:
+        known.date ??
+        c.securedAt?.split("T")[0] ??
+        new Date().toISOString().split("T")[0],
       weight: known.weight ?? 1.5,
       value: known.value ?? c.amount ?? 85,
       currency: known.currency ?? "EUR",
     };
   };
 
-  // Determine active dataset
-  const hasUserShipments = userShipments.length > 0;
-  const isDemonstrationMode = !hasUserShipments || showDemo;
-
-  const demoItems = DEMO_SHIPMENTS.map((d) =>
-    releasedDemoIds.includes(d.conversation.id)
-      ? { ...d.conversation, stage: "delivered" as const }
-      : d.conversation,
-  );
-  const allAvailable = hasUserShipments
-    ? showDemo
-      ? [...userShipments, ...demoItems]
-      : userShipments
-    : demoItems;
-
-  const active = allAvailable.filter(
+  const active = userShipments.filter(
     (c) => c.stage !== "delivered" && !c.resolution,
   );
-  const complete = allAvailable.filter(
+  const complete = userShipments.filter(
     (c) => c.stage === "delivered" || c.resolution,
   );
 
   const visible = (
-    filter === "active" ? active : filter === "delivered" ? complete : allAvailable
+    filter === "active"
+      ? active
+      : filter === "delivered"
+        ? complete
+        : userShipments
   ).filter((c) => {
     const ctx = contextFor(c);
     const searchable = `${c.subject} ${c.id} ${c.name} ${ctx.origin} ${ctx.destination} ${ctx.reference}`;
-    return searchable.toLocaleLowerCase("fr").includes(query.trim().toLocaleLowerCase("fr"));
+    return searchable
+      .toLocaleLowerCase("fr")
+      .includes(query.trim().toLocaleLowerCase("fr"));
   });
 
-  const selected = allAvailable.find((c) => c.id === detail);
+  const selected = userShipments.find((c) => c.id === detail);
 
   return (
     <div className="bv-expansion bv-tracking-page bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-white tabular-nums">
@@ -354,63 +155,24 @@ export function TrackingPage({
             Chaque colis, suivi en direct.
           </h1>
           <p className="hidden sm:block text-slate-600 dark:text-slate-400">
-            De la pesée au départ jusqu'à la remise avec code PIN, suivez vos
-            marchandises avec télémétrie certifiée.
+            De la prise en charge jusqu&apos;à la remise avec code PIN, suivez
+            vos expéditions sécurisées par séquestre.
           </p>
         </div>
         <button
           type="button"
           className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-5 sm:py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer"
-          onClick={() => setRadarRef("AH1021")}
+          onClick={() =>
+            setRadarRef(
+              active[0] ? contextFor(active[0]).reference || "AH1021" : "AH1021",
+            )
+          }
         >
           <Radio size={15} />
           Radar Méditerranée
           <ArrowRight size={15} />
         </button>
       </header>
-
-      {/* Interactive Demonstration Banner when showing mock data */}
-      {isDemonstrationMode && (
-        <div
-          className="bv-demo-banner rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-3.5 sm:p-5"
-          role="region"
-          aria-label="Mode démonstration"
-        >
-          <div className="flex items-start gap-2.5 sm:gap-3">
-            <span className="bv-demo-badge !bg-[#ECFDF5] dark:!bg-emerald-950/60 !text-[#059669] dark:!text-emerald-300 !border-[#059669]/20">
-              <Sparkles size={12} /> EXEMPLES
-            </span>
-            <div className="bv-demo-info">
-              <h3 className="text-sm sm:text-base text-slate-900 dark:text-white">Suivi d&apos;Acheminement &amp; Code PIN</h3>
-              <p className="hidden sm:block text-slate-600 dark:text-slate-300">
-                {hasUserShipments
-                  ? "Les missions témoin ci-dessous illustrent le suivi étape par étape et la validation par code PIN."
-                  : "Voici 3 exemples de missions illustrant le suivi étape par étape et la remise contre code PIN."}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {hasUserShipments && (
-              <button
-                type="button"
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-slate-700 hover:bg-slate-100 cursor-pointer"
-                onClick={() => setShowDemo(!showDemo)}
-              >
-                {showDemo ? "Masquer la démo" : "Afficher la démo"}
-              </button>
-            )}
-            {!user && (
-              <a
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs"
-                href="#login"
-              >
-                Me connecter pour mes colis
-                <ArrowRight size={14} />
-              </a>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* KPI Status Tiles */}
       <div className="bv-kpis bv-tracking-kpis">
@@ -466,7 +228,7 @@ export function TrackingPage({
                 label: "Clôturées",
                 count: complete.length,
               },
-              { id: "all", label: "Toutes", count: allAvailable.length },
+              { id: "all", label: "Toutes", count: userShipments.length },
             ] as const
           ).map((f) => (
             <button
@@ -484,7 +246,7 @@ export function TrackingPage({
           <Search size={17} />
           <input
             aria-label="Rechercher une expédition"
-            placeholder="N° suivi (BV-...), vol, partenaire, ville…"
+            placeholder="N° suivi, vol, partenaire, ville…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -495,45 +257,105 @@ export function TrackingPage({
         <p className="bv-empty" role="status">
           Chargement des expéditions en cours…
         </p>
+      ) : userShipments.length === 0 ? (
+        <section
+          className="rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-7 sm:p-12 text-center shadow-xs"
+          aria-label="Aucune expédition active"
+        >
+          <div className="max-w-lg mx-auto space-y-5">
+            <div className="w-14 h-14 rounded-2xl bg-[#ECFDF5] dark:bg-emerald-950/50 border border-[#059669]/20 flex items-center justify-center text-[#059669] dark:text-emerald-400 mx-auto">
+              <Package size={26} />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Aucune expédition active pour le moment
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Dès qu&apos;un accord est sécurisé par séquestre Stripe Connect,
+                suivez ici la prise en charge, les documents douaniers et la
+                validation finale par code PIN.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
+              <a
+                href="#bagandgo"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-xs transition-all"
+              >
+                Explorer les annonces
+                <ArrowRight size={16} />
+              </a>
+              <a
+                href="#publish/parcel"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-sm transition-all"
+              >
+                <Package size={16} />
+                Publier un colis
+              </a>
+              {!user && (
+                <a
+                  href="#login"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-[#059669]/30 bg-[#ECFDF5] dark:bg-emerald-950/40 text-[#059669] dark:text-emerald-300 hover:bg-emerald-100/70 font-bold text-sm transition-all"
+                >
+                  <LogIn size={16} />
+                  Me connecter
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
       ) : !visible.length ? (
-        <div className="bv-empty bv-tracking-empty rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-8">
-          <Package size={42} />
-          <h2>
-            {query
-              ? "Aucun colis ne correspond à votre recherche."
-              : "Le prochain départ commence avec vous."}
-          </h2>
-          <p>
-            {query
-              ? `Aucun colis ne correspond à "${query}". Essayez avec "AH1021", "Alger" ou "BV-2026".`
-              : "Les accords confirmés associés à votre compte apparaîtront ici avec télémétrie complète."}
-          </p>
-          {query ? (
-            <button
-              className="bv-secondary cursor-pointer"
-              onClick={() => setQuery("")}
-            >
-              Effacer la recherche
-            </button>
-          ) : (
-            <a className="bv-primary !bg-[#2563EB]" href="#explore">
-              Trouver un voyageur
-              <ArrowRight size={18} />
-            </a>
-          )}
+        <div className="rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-8 sm:p-10 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto">
+            <Search size={22} />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+              {query
+                ? "Aucun colis ne correspond à votre recherche."
+                : "Aucune expédition dans cette catégorie."}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {query
+                ? `Aucun colis ne correspond à "${query}". Vérifiez la référence, le transporteur ou la destination.`
+                : "Basculez sur « Toutes » pour afficher l'ensemble de vos expéditions."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {query && (
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-white font-bold text-xs cursor-pointer"
+                onClick={() => setQuery("")}
+              >
+                Effacer la recherche
+              </button>
+            )}
+            {filter !== "all" && (
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs cursor-pointer"
+                onClick={() => setFilter("all")}
+              >
+                Voir toutes les expéditions
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="bv-shipment-list">
           {visible.map((c) => {
             const context = contextFor(c);
-            const demo = DEMO_SHIPMENTS.find((d) => d.conversation.id === c.id);
+            const request = requests.find((r) => r.id === c.id);
+            const trip = trips.find((t) => t.id === c.id);
             const parcelImage =
-              demo?.parcelImage ||
+              request?.image ||
+              c.handovers?.find((h) => h.photo)?.photo ||
               "/images/scene-handover-people.jpg";
             const carrierAvatar =
-              demo?.carrierAvatar ||
+              trip?.travelerAvatar ||
+              request?.buyerAvatar ||
               "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg";
-            const telemetry = demo?.telemetry;
+            const latestHandover = c.handovers?.[c.handovers.length - 1];
 
             const stage =
               c.stage === "delivered"
@@ -544,10 +366,10 @@ export function TrackingPage({
 
             return (
               <article
-                className="bv-shipment rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-5 sm:p-6"
+                className="bv-shipment rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 p-5 sm:p-6"
                 key={c.id}
               >
-                {/* Header with High-Resolution Parcel Thumbnail and Verified Carrier Badge */}
+                {/* Header with Parcel Thumbnail and Carrier Badge */}
                 <header>
                   <div className="bv-shipment-photo-wrap">
                     <img
@@ -561,7 +383,7 @@ export function TrackingPage({
                         src={carrierAvatar}
                         alt={c.name}
                         className="bv-carrier-avatar"
-                        title={`Voyageur certifié : ${c.name}`}
+                        title={`Partenaire : ${c.name}`}
                       />
                       <span
                         className="bv-verified-dot !bg-[#059669]"
@@ -575,11 +397,6 @@ export function TrackingPage({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="bv-eyebrow tabular-nums">RÉF. {c.id}</span>
-                      {demo && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#059669]/20">
-                          Mission Témoin
-                        </span>
-                      )}
                     </div>
                     <h2>{c.subject}</h2>
                     <p className="flex items-center gap-1.5 tabular-nums">
@@ -587,11 +404,6 @@ export function TrackingPage({
                       <strong className="text-slate-900 dark:text-white font-semibold">
                         {c.name}
                       </strong>
-                      {demo && (
-                        <span className="text-[#059669] font-bold">
-                          ({demo.carrierRating}★ · {demo.carrierTrips} trajets)
-                        </span>
-                      )}
                     </p>
                   </div>
 
@@ -606,7 +418,7 @@ export function TrackingPage({
                 {(context.origin || context.destination) && (
                   <div className="bv-shipment-route tabular-nums">
                     <span className="flex items-center gap-1">
-                      {telemetry?.carrierType === "sea" ? (
+                      {trip?.transportType === "bateau" ? (
                         <Ship size={14} className="text-[#059669] shrink-0" />
                       ) : (
                         <Plane size={14} className="text-[#059669] shrink-0" />
@@ -615,45 +427,34 @@ export function TrackingPage({
                     </span>
                     <ArrowRight size={15} className="text-slate-400" />
                     <span>{context.destination || "Arrivée à préciser"}</span>
-                    {context.reference && (
-                      <strong className="font-mono bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 rounded text-[11px]">
+                    {context.reference && context.reference !== c.id && (
+                      <strong className="font-mono bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 px-2 py-0.5 rounded text-[11px]">
                         {context.reference}
                       </strong>
                     )}
                   </div>
                 )}
 
-                {/* Live Telemetry & Security Strip */}
-                {telemetry && (
-                  <div
-                    className="bv-telemetry-strip tabular-nums"
-                    role="region"
-                    aria-label="Télémétrie en direct"
-                  >
-                    {telemetry.altitudeM > 0 && (
-                      <span className="bv-telemetry-pill live">
-                        <Compass size={12} />
-                        Altitude : {telemetry.altitudeM.toLocaleString("fr-FR")} m
-                      </span>
-                    )}
-                    {telemetry.speedKmh > 0 && (
-                      <span className="bv-telemetry-pill">
-                        Vitesse : {telemetry.speedKmh} km/h
-                      </span>
-                    )}
+                {/* Real Handover & Escrow Strip */}
+                <div
+                  className="bv-telemetry-strip tabular-nums"
+                  role="region"
+                  aria-label="Statut de sécurité et séquestre"
+                >
+                  {latestHandover?.place && (
                     <span className="bv-telemetry-pill">
                       <MapPin size={12} className="text-slate-600" />
-                      {telemetry.coordinates}
+                      {latestHandover.place}
                     </span>
-                    <span className="bv-telemetry-pill verified !text-[#059669]">
-                      <ShieldCheck size={12} />
-                      Colis scellé vérifié
-                    </span>
-                    <span className="bv-telemetry-pill verified !text-[#059669] font-bold">
-                      Séquestre Stripe : {context.value} €
-                    </span>
-                  </div>
-                )}
+                  )}
+                  <span className="bv-telemetry-pill verified !text-[#059669]">
+                    <ShieldCheck size={12} />
+                    Remise protégée par PIN
+                  </span>
+                  <span className="bv-telemetry-pill verified !text-[#059669] font-bold">
+                    Séquestre Stripe : {context.value} {context.currency}
+                  </span>
+                </div>
 
                 {/* 4-Step Interactive Timeline */}
                 <ol className="bv-shipment-timeline tabular-nums">
@@ -982,9 +783,6 @@ export function TrackingPage({
               });
             } catch (err) {
               console.warn("Failed to update order state after PIN release:", err);
-            }
-            if (DEMO_SHIPMENTS.some((d) => d.conversation.id === cid)) {
-              setReleasedDemoIds((curr) => (curr.includes(cid) ? curr : [...curr, cid]));
             }
             if (conversations.some((c) => c.id === cid) && onUpdateConversation) {
               onUpdateConversation({
