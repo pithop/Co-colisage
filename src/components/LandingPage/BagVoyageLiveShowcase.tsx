@@ -121,7 +121,7 @@ const SCENARIO_DATA: Record<
         routeFrom: "MRS",
         routeTo: "ORN",
         metaLeft: "DHL : 110 €",
-        metaRight: "Yacine M. · 4.9★",
+        metaRight: "Yacine M. · 4.9 / 5",
       },
       {
         stepTag: "02 · Prise en charge QR",
@@ -140,7 +140,7 @@ const SCENARIO_DATA: Record<
         stepTag: "03 · Remise main propre",
         title: "Colis remis au destinataire",
         subtitle: "Le destinataire confirme avec le code PIN à 4 chiffres",
-        islandLabel: "Colis livré ✓",
+        islandLabel: "Colis livré",
         badgeText: "Code PIN vérifié",
         amountLabel: "Mission clôturée",
         amountValue: "24h chrono",
@@ -204,7 +204,7 @@ const SCENARIO_DATA: Record<
 
 export function BagVoyageLiveShowcase({
   activeScenario,
-  onScenarioChange,
+  onScenarioChange: _onScenarioChange,
   transportType = "avion",
   originLabel,
   destinationLabel,
@@ -280,63 +280,19 @@ export function BagVoyageLiveShowcase({
 
   return (
     <div
-      className="relative flex flex-col items-center select-none"
+      className="relative flex flex-col items-center select-none w-full"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocusCapture={() => setIsHovered(true)}
       onBlurCapture={() => setIsHovered(false)}
       role="region"
       aria-label={text(
-        "Démonstration interactive autonome de BagVoyage",
-        "BagVoyage autonomous interactive demonstration",
+        "Aperçu interactif en direct de BagVoyage",
+        "BagVoyage live interactive preview",
       )}
     >
-      {/* Scenario Switcher + Play/Pause Control (WCAG 2.2.2) */}
-      <div className="flex items-center justify-center gap-2 mb-3 sm:mb-4 w-full sm:max-w-[368px]">
-        <div
-          className="inline-flex items-center p-1 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-xs flex-1 min-w-0"
-          role="group"
-          aria-label={text("Scénarios de démonstration", "Demo scenarios")}
-        >
-          {(["voyageur", "bagandgo", "shopandgo"] as ShowcaseScenario[]).map((key) => {
-            const item = SCENARIO_DATA[key];
-            const Icon = item.icon;
-            const active = activeScenario === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onScenarioChange?.(key)}
-                className={`flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? "bg-[#0F172A] text-white shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <Icon size={12} aria-hidden="true" />
-                <span>{language === "fr" ? item.labelFr : item.labelEn}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsPlaying((p) => !p)}
-          aria-label={
-            isPlaying
-              ? text("Mettre l'animation en pause", "Pause animation")
-              : text("Relancer l'animation", "Play animation")
-          }
-          title={isPlaying ? text("Pause", "Pause") : text("Lecture", "Play")}
-          className="w-10 h-10 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] hover:bg-slate-50 text-slate-700 flex items-center justify-center shadow-xs cursor-pointer shrink-0"
-        >
-          {isPlaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-        </button>
-      </div>
-
       {/* Bezel-free Live App Card on Mobile (< sm), Tactile iPhone Shell on Desktop (sm+) */}
-      <div className="relative w-full sm:max-w-[344px] rounded-3xl sm:rounded-[42px] bg-[#FFFFFF] sm:bg-[#0F172A] border border-[#E2E8F0] sm:border-[6px] sm:border-slate-800 p-1.5 sm:p-3.5 shadow-xl sm:shadow-2xl shadow-slate-900/[0.08] sm:shadow-slate-950/25 overflow-hidden">
+      <div className="relative w-full sm:max-w-[348px] rounded-3xl sm:rounded-[42px] bg-white dark:bg-slate-900 sm:bg-[#0F172A] sm:dark:bg-slate-950 border border-slate-200 dark:border-slate-800 sm:border-[6px] sm:border-slate-800 sm:dark:border-slate-800 p-1.5 sm:p-3.5 shadow-xl sm:shadow-2xl shadow-slate-900/[0.08] sm:shadow-slate-950/35 dark:shadow-black/50 overflow-hidden transition-colors">
         {/* Status Bar + Dynamic Island (Desktop iPhone frame only) */}
         <div className="hidden sm:flex items-center justify-between text-[11px] font-bold text-slate-300 px-2 pb-2.5">
           <span className="tabular-nums">9:41</span>
@@ -363,30 +319,46 @@ export function BagVoyageLiveShowcase({
         </div>
 
         {/* Interactive Phone Screen Canvas */}
-        <div className="rounded-[20px] sm:rounded-[28px] bg-[#F8FAFC] text-slate-900 p-3 sm:p-3.5 space-y-2.5 sm:space-y-3 sm:border sm:border-white/10 sm:min-h-[348px] flex flex-col justify-between">
+        <div className="rounded-[20px] sm:rounded-[28px] bg-[#F8FAFC] dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-3 sm:p-3.5 space-y-2.5 sm:space-y-3 sm:border sm:border-white/10 dark:sm:border-slate-800 sm:min-h-[348px] flex flex-col justify-between transition-colors">
           {/* App Mini Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shadow-xs shrink-0">
                 <ScenarioIcon size={14} aria-hidden="true" />
               </div>
-              <div className="leading-tight">
-                <span className="text-xs font-extrabold text-slate-900 block">
+              <div className="leading-tight min-w-0">
+                <span className="text-xs font-extrabold text-slate-900 dark:text-white block truncate">
                   BagVoyage
                 </span>
-                <span className="text-[10px] font-semibold text-slate-500">
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
                   {language === "fr" ? scenario.labelFr : scenario.labelEn} · Live
                 </span>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[10px] font-bold">
-              <ShieldCheck size={11} aria-hidden="true" />
-              Stripe
-            </span>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-[#059669] dark:text-emerald-400 text-[10px] font-bold">
+                <ShieldCheck size={11} aria-hidden="true" />
+                Stripe
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsPlaying((p) => !p)}
+                aria-label={
+                  isPlaying
+                    ? text("Mettre l'aperçu en pause", "Pause live preview")
+                    : text("Relancer l'aperçu", "Play live preview")
+                }
+                title={isPlaying ? text("Pause", "Pause") : text("Lecture", "Play")}
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              >
+                {isPlaying ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
 
           {/* 3-Step Interactive Progress Pills with Autonomous Timer Sweep */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800/90">
             {[
               { idx: 0, label: text("1. Match", "1. Match") },
               { idx: 1, label: text("2. Séquestre", "2. Escrow") },
@@ -401,10 +373,10 @@ export function BagVoyageLiveShowcase({
                   onClick={() => setBeatIndex(step.idx)}
                   className={`relative overflow-hidden py-1.5 px-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? "bg-[#FFFFFF] text-[#2563EB] shadow-2xs"
+                      ? "bg-[#FFFFFF] dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs"
                       : isDone
-                        ? "text-[#059669]"
-                        : "text-slate-500 hover:text-slate-800"
+                        ? "text-[#059669] dark:text-emerald-400"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
                   }`}
                 >
                   <span>{step.label}</span>
@@ -413,7 +385,7 @@ export function BagVoyageLiveShowcase({
                       key={`timer-${activeScenario}-${beatIndex}-${isPlaying}`}
                       data-playing={isPlaying ? "true" : "false"}
                       data-paused={isHovered ? "true" : "false"}
-                      className="bv-showcase-timer-fill absolute inset-x-1.5 bottom-0.5 h-[2px] rounded-full bg-[#2563EB]"
+                      className="bv-showcase-timer-fill absolute inset-x-1.5 bottom-0.5 h-[2px] rounded-full bg-[#2563EB] dark:bg-blue-400"
                       aria-hidden="true"
                     />
                   )}
@@ -425,29 +397,29 @@ export function BagVoyageLiveShowcase({
           {/* Animated Morphing Card Scene (compositor-only transform & opacity) */}
           <div
             key={`${activeScenario}-${beatIndex}`}
-            className="bv-showcase-stage rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-3.5 shadow-sm space-y-2.5"
+            className="bv-showcase-stage rounded-2xl bg-[#FFFFFF] dark:bg-slate-950/75 border border-[#E2E8F0] dark:border-slate-800 p-3.5 shadow-sm space-y-2.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[10px] font-extrabold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-blue-400 border border-blue-100/80 dark:border-blue-900/60 text-[10px] font-extrabold uppercase tracking-wider">
                 <Sparkles size={10} aria-hidden="true" />
                 {beat.stepTag}
               </span>
-              <span className="text-[10px] font-bold text-[#059669] bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full whitespace-nowrap">
+              <span className="text-[10px] font-bold text-[#059669] dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/60 px-2 py-0.5 rounded-full whitespace-nowrap">
                 {beat.badgeText}
               </span>
             </div>
 
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900 leading-snug">
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
                 {displayTitle}
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                 {displaySubtitle}
               </p>
             </div>
 
             {/* Live Corridor Arc & GPU-Composited Craft Tracker */}
-            <div className="rounded-xl bg-[#0F172A] text-white p-3 space-y-2">
+            <div className="rounded-xl bg-[#0F172A] dark:bg-slate-900 border border-slate-800 text-white p-3 space-y-2">
               <div className="flex items-center justify-between text-sm font-black tracking-tight tabular-nums">
                 <span>{displayFrom}</span>
                 <div className="relative flex-1 mx-3 h-5 flex items-center">
@@ -478,18 +450,18 @@ export function BagVoyageLiveShowcase({
 
             {/* Beat-Specific Visual Action Row */}
             {beatIndex === 0 && (
-              <div className="flex items-center justify-between pt-1 border-t border-[#E2E8F0]">
+              <div className="flex items-center justify-between pt-1.5 border-t border-[#E2E8F0] dark:border-slate-800">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
                     {beat.amountLabel}
                   </span>
-                  <strong className="text-lg font-black text-[#059669] tabular-nums">
+                  <strong className="text-lg font-black text-[#059669] dark:text-emerald-400 tabular-nums">
                     {beat.amountValue}
                   </strong>
                 </div>
                 <a
                   href={`/#${activeScenario}`}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-bold no-underline transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-bold no-underline transition-colors shadow-xs"
                 >
                   <span>{text("GO · Accepter", "GO · Accept")}</span>
                   <ArrowRight size={12} aria-hidden="true" />
@@ -498,26 +470,26 @@ export function BagVoyageLiveShowcase({
             )}
 
             {beatIndex === 1 && (
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#E2E8F0]">
-                <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-                  <LockKeyhole size={14} className="text-[#059669] shrink-0" aria-hidden="true" />
+              <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#E2E8F0] dark:border-slate-800">
+                <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#F8FAFC] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800">
+                  <LockKeyhole size={14} className="text-[#059669] dark:text-emerald-400 shrink-0" aria-hidden="true" />
                   <div className="leading-tight min-w-0">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase block">
+                    <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase block">
                       {beat.amountLabel}
                     </span>
-                    <strong className="text-xs font-extrabold text-slate-900 tabular-nums">
+                    <strong className="text-xs font-extrabold text-slate-900 dark:text-white tabular-nums">
                       {beat.amountValue}
                     </strong>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-                  <Camera size={14} className="text-[#2563EB] shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#F8FAFC] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800">
+                  <Camera size={14} className="text-[#2563EB] dark:text-blue-400 shrink-0" aria-hidden="true" />
                   <div className="leading-tight min-w-0">
-                    <span className="text-[9px] font-bold text-slate-400 uppercase block">
-                      Preuve
+                    <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase block">
+                      {text("Preuve", "Proof")}
                     </span>
-                    <strong className="text-xs font-extrabold text-[#059669] inline-flex items-center gap-1">
-                      <QrCode size={11} aria-hidden="true" /> Validée
+                    <strong className="text-xs font-extrabold text-[#059669] dark:text-emerald-400 inline-flex items-center gap-1">
+                      <QrCode size={11} aria-hidden="true" /> {text("Validée", "Verified")}
                     </strong>
                   </div>
                 </div>
@@ -525,43 +497,43 @@ export function BagVoyageLiveShowcase({
             )}
 
             {beatIndex === 2 && (
-              <div className="space-y-2 pt-1 border-t border-[#E2E8F0]">
+              <div className="space-y-2 pt-1.5 border-t border-[#E2E8F0] dark:border-slate-800">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1">
-                    <KeyRound size={13} className="text-[#059669] mr-0.5 shrink-0" aria-hidden="true" />
+                    <KeyRound size={13} className="text-[#059669] dark:text-emerald-400 mr-0.5 shrink-0" aria-hidden="true" />
                     {(beat.pinDigits || ["4", "8", "2", "1"]).map((digit, i) => (
                       <span
                         key={i}
                         style={{ animationDelay: `${i * 55}ms` }}
-                        className="bv-pin-digit w-6 h-7 rounded-lg bg-[#ECFDF5] border border-[#059669]/30 text-[#059669] font-mono font-black text-xs flex items-center justify-center tabular-nums"
+                        className="bv-pin-digit w-6 h-7 rounded-lg bg-[#ECFDF5] dark:bg-emerald-950/70 border border-[#059669]/30 dark:border-emerald-500/40 text-[#059669] dark:text-emerald-400 font-mono font-black text-xs flex items-center justify-center tabular-nums"
                       >
                         {digit}
                       </span>
                     ))}
                   </div>
                   <div className="text-right">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
                       {beat.amountLabel}
                     </span>
-                    <strong className="text-sm font-black text-[#059669] inline-flex items-center gap-1 tabular-nums">
+                    <strong className="text-sm font-black text-[#059669] dark:text-emerald-400 inline-flex items-center gap-1 tabular-nums">
                       <Wallet size={12} aria-hidden="true" />
                       {beat.amountValue}
                     </strong>
                   </div>
                 </div>
-                <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[10px] font-bold text-slate-700">
+                <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-[#F8FAFC] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">
                   <span>{text("4 critères · Super Voyageur", "4 criteria · Super Traveler")}</span>
-                  <span className="text-[#059669] tabular-nums">5.0 / 5</span>
+                  <span className="text-[#059669] dark:text-emerald-400 tabular-nums">5.0 / 5</span>
                 </div>
               </div>
             )}
           </div>
 
           {/* Interactive Home Bar Footer inside Phone */}
-          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 px-1 pt-0.5">
+          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400 px-1 pt-0.5">
             <a
               href={`/#${activeScenario}`}
-              className="inline-flex items-center gap-1 text-[#059669] hover:underline font-bold no-underline"
+              className="inline-flex items-center gap-1 text-[#059669] dark:text-emerald-400 hover:underline font-bold no-underline"
             >
               <CheckCircle2 size={12} aria-hidden="true" />
               {text("Tester ce parcours en direct", "Try this flow live")}

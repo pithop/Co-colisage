@@ -576,10 +576,10 @@ export function RegisterPage() {
               <form className="bv-form" onSubmit={submit}>
                 {step === 0 && (
                   <>
-                    <div className="bv-oauth-group mb-4">
+                    <div className="mb-4">
                       <button
                         type="button"
-                        className="bv-oauth-btn google"
+                        className="bv-oauth-btn google w-full"
                         onClick={() => openGoogleModal()}
                       >
                         <svg
@@ -606,7 +606,7 @@ export function RegisterPage() {
                             fill="#EA4335"
                           />
                         </svg>
-                        <span>Inscription instantanée avec Google</span>
+                        <span>Continuer avec Google</span>
                       </button>
                     </div>
                     <div className="bv-auth-divider mb-4">

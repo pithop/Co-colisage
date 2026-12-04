@@ -345,6 +345,14 @@ export async function checkBackendAvailable(force = false): Promise<boolean> {
   if (typeof window === "undefined" || typeof fetch === "undefined") {
     return false;
   }
+  // Avoid firing a noisy 404 probe against static hosts (Vite preview / Vercel without VITE_API_URL)
+  if (
+    !API_BASE &&
+    window.location.port !== "8080"
+  ) {
+    backendAvailable = false;
+    return false;
+  }
   try {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 1800);

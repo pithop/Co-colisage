@@ -411,7 +411,7 @@ export function AwwwardsLanding({
             : "/images/hero-airport-traveler.jpg";
 
   return (
-    <div className="bv-landing-v2 min-h-screen bg-[#F8FAFC] text-slate-900 antialiased" lang={language}>
+    <div className="bv-landing-v2 min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors overflow-x-hidden" lang={language}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -420,8 +420,8 @@ export function AwwwardsLanding({
       />
 
       {/* Sticky Header — Minimaliste 2027 */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/85 dark:bg-slate-950/90 backdrop-blur-xl border-b border-[#E2E8F0]/90 dark:border-slate-800 transition-colors">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-[#FFFFFF]/85 dark:bg-slate-950/90 backdrop-blur-xl border-b border-[#E2E8F0]/90 dark:border-slate-800/90 transition-colors">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           <a
             href="/#landing"
             className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white shrink-0 no-underline"
@@ -433,24 +433,24 @@ export function AwwwardsLanding({
             className="hidden md:flex items-center gap-7 text-[13px] font-semibold text-slate-600 dark:text-slate-300"
             aria-label={text("Présentation de BagVoyage", "About BagVoyage")}
           >
-            <a href="/#voyageur" className="hover:text-slate-900 transition-colors no-underline">
+            <a href="/#voyageur" className="hover:text-slate-900 dark:hover:text-white transition-colors no-underline">
               {text("Explorer", "Explore")}
             </a>
-            <a href="#simulator" className="hover:text-slate-900 transition-colors no-underline">
+            <a href="#simulator" className="hover:text-slate-900 dark:hover:text-white transition-colors no-underline">
               {text("Tarifs", "Pricing")}
             </a>
-            <a href="#features" className="hover:text-slate-900 transition-colors no-underline">
+            <a href="#features" className="hover:text-slate-900 dark:hover:text-white transition-colors no-underline">
               {text("3 Modes", "3 Modes")}
             </a>
-            <a href="#mobile" className="hover:text-slate-900 transition-colors no-underline">
+            <a href="#mobile" className="hover:text-slate-900 dark:hover:text-white transition-colors no-underline">
               {text("Sécurité", "Security")}
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
             <div
-              className="hidden sm:inline-flex p-0.5 rounded-xl bg-slate-100 border border-[#E2E8F0]"
+              className="hidden sm:inline-flex p-0.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800"
               role="group"
               aria-label="Langue / Language"
             >
@@ -460,8 +460,8 @@ export function AwwwardsLanding({
                 aria-pressed={language === "fr"}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   language === "fr"
-                    ? "bg-[#FFFFFF] text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-[#FFFFFF] dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 FR
@@ -472,8 +472,8 @@ export function AwwwardsLanding({
                 aria-pressed={language === "en"}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   language === "en"
-                    ? "bg-[#FFFFFF] text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-[#FFFFFF] dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 EN
@@ -481,9 +481,16 @@ export function AwwwardsLanding({
             </div>
 
             <a
+              href="/#login"
+              className="hidden sm:inline-flex items-center px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors no-underline whitespace-nowrap"
+            >
+              {text("Connexion", "Sign in")}
+            </a>
+
+            <a
               href="/#explore"
               aria-label={c.cta}
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap shadow-xs"
             >
               <span>{text("Lancer l’app", "Open app")}</span>
               <ArrowUpRight size={15} aria-hidden="true" />
@@ -515,7 +522,7 @@ export function AwwwardsLanding({
       />
 
       {/* Hero Photographique Humain + Trajectoires Avion / Bateau / Voiture */}
-      <section className="relative overflow-hidden bg-[#071024] pt-7 pb-8 sm:pt-12 sm:pb-14 px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-[#071024] pt-6 pb-8 sm:pt-12 sm:pb-14 px-4 sm:px-6">
         {/* Full-bleed editorial background photo reacting live to mode & transport */}
         <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
           <img
@@ -528,7 +535,7 @@ export function AwwwardsLanding({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(105deg, rgba(7,16,36,0.90) 0%, rgba(10,22,51,0.76) 52%, rgba(7,16,36,0.50) 100%)",
+                "linear-gradient(105deg, rgba(7,16,36,0.92) 0%, rgba(10,22,51,0.78) 52%, rgba(7,16,36,0.54) 100%)",
             }}
           />
         </div>
@@ -540,23 +547,23 @@ export function AwwwardsLanding({
         />
 
         <div className="relative z-10 max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 items-center pb-6 sm:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center pb-5 sm:pb-10">
             {/* Left Column: Instant Human Clarity + Streamlined Console */}
             <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-              <div className="text-center lg:text-left space-y-2 sm:space-y-3.5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-sky-100 whitespace-nowrap">
+              <div className="text-center lg:text-left space-y-2.5 sm:space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-sky-100 whitespace-nowrap shadow-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                   <span>{text("France · Maghreb · Monde", "France · Maghreb · Global")}</span>
                 </div>
 
-                <h1 className="bv-hero-headline text-[26px] sm:text-5xl xl:text-[52px] font-extrabold tracking-[-0.035em] text-white leading-[1.08] drop-shadow-xs">
+                <h1 className="bv-hero-headline text-[28px] sm:text-5xl xl:text-[52px] font-extrabold tracking-[-0.035em] text-white leading-[1.08] drop-shadow-xs">
                   {text("Rentabilisez vos voyages.", "Fund your travels.")}{" "}
                   <span className="text-sky-300 block sm:inline">
                     {text("Expédiez vos colis en 24h.", "Ship parcels in 24h.")}
                   </span>
                 </h1>
 
-                <p className="bv-hero-lead text-xs sm:text-[17px] text-slate-100 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                <p className="bv-hero-lead text-[13px] sm:text-[17px] text-slate-100/95 leading-relaxed max-w-xl mx-auto lg:mx-0">
                   {text(
                     "Des voyageurs vérifiés transportent vos colis ou achètent en boutique sur leur trajet. Paiement bloqué sur Stripe et libéré par code PIN.",
                     "Verified travelers carry parcels or shop retail along their trip. Payment escrowed on Stripe and released via PIN.",
@@ -587,10 +594,10 @@ export function AwwwardsLanding({
               </div>
 
               {/* Streamlined Tri-Modal Console */}
-              <div className="bg-white border border-white/80 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/30 overflow-hidden text-slate-900">
+              <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-white/25 dark:border-slate-700/80 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/35 overflow-hidden text-slate-900 dark:text-slate-100 transition-colors">
                 {/* 3 Sleek Tabs */}
                 <div
-                  className="bv-hero-mode-tabs grid grid-cols-3 border-b border-[#E2E8F0] bg-[#F8FAFC]/80"
+                  className="bv-hero-mode-tabs grid grid-cols-3 border-b border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC]/90 dark:bg-slate-950/60"
                   role="tablist"
                 >
                   {(
@@ -625,8 +632,8 @@ export function AwwwardsLanding({
                         }}
                         className={`min-h-[44px] px-1.5 py-2 sm:px-4 sm:py-3.5 flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-bold transition-colors cursor-pointer text-center ${
                           isSelected
-                            ? "bg-[#FFFFFF] text-[#2563EB]"
-                            : "text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10"
+                            ? "bg-[#FFFFFF] dark:bg-slate-900 text-[#2563EB] dark:text-blue-400"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60"
                         }`}
                       >
                         <Icon size={14} className="shrink-0 hidden sm:block" aria-hidden="true" />
@@ -637,16 +644,16 @@ export function AwwwardsLanding({
                 </div>
 
                 {/* Compact Route Strip (Collapsible summary pill on Mobile < sm, Inline row on Desktop sm+) */}
-                <div className="p-3 sm:p-6 space-y-2.5 sm:space-y-4">
-                  <div className="flex sm:hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 truncate">
-                      <MapPin size={13} className="text-[#2563EB] shrink-0" />
+                <div className="p-3.5 sm:p-6 space-y-3 sm:space-y-4">
+                  <div className="flex sm:hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <MapPin size={13} className="text-[#2563EB] dark:text-blue-400 shrink-0" />
                       <span className="truncate">{heroOrigin} → {heroDestination}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowMobileRouteEditor(!showMobileRouteEditor)}
-                      className="text-[11px] font-bold text-[#2563EB] bg-transparent border-0 p-0 cursor-pointer shrink-0 whitespace-nowrap"
+                      className="text-[11px] font-bold text-[#2563EB] dark:text-blue-400 bg-transparent border-0 p-0 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       {showMobileRouteEditor
                         ? text("Fermer", "Done")
@@ -661,8 +668,8 @@ export function AwwwardsLanding({
                   >
                     <div className="sm:col-span-8 grid grid-cols-[1fr_auto_1fr] gap-1.5 sm:gap-2 items-end">
                       <div className="space-y-1 min-w-0">
-                        <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                          <MapPin size={12} className="text-slate-400 shrink-0" />
+                        <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                          <MapPin size={12} className="text-slate-400 dark:text-slate-500 shrink-0" />
                           <span>{text("Départ", "From")}</span>
                         </label>
                         <CityAutocomplete
@@ -682,14 +689,14 @@ export function AwwwardsLanding({
                           setHeroOrigin(heroDestination);
                           setHeroDestination(prev);
                         }}
-                        className="w-10 h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="w-10 h-11 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       >
                         <ArrowLeftRight size={14} />
                       </button>
 
                       <div className="space-y-1 min-w-0">
-                        <label className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                          <MapPin size={12} className="text-slate-400 shrink-0" />
+                        <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                          <MapPin size={12} className="text-slate-400 dark:text-slate-500 shrink-0" />
                           <span>{text("Arrivée", "To")}</span>
                         </label>
                         <CityAutocomplete
@@ -705,9 +712,9 @@ export function AwwwardsLanding({
                     <div className="sm:col-span-4 space-y-1">
                       <label
                         htmlFor="hero-date-input"
-                        className="text-[11px] font-bold text-slate-500 flex items-center gap-1"
+                        className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1"
                       >
-                        <Calendar size={12} className="text-slate-400 shrink-0" />
+                        <Calendar size={12} className="text-slate-400 dark:text-slate-500 shrink-0" />
                         <span>{text("Date prévue", "Target date")}</span>
                       </label>
                       <input
@@ -715,14 +722,14 @@ export function AwwwardsLanding({
                         type="date"
                         value={heroDate}
                         onChange={(e) => setHeroDate(e.target.value)}
-                        className="w-full h-11 px-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs sm:text-sm font-medium text-slate-900 outline-none focus:border-[#2563EB] tabular-nums"
+                        className="w-full h-11 px-3 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-[#2563EB] dark:focus:border-blue-400 tabular-nums"
                       />
                     </div>
                   </div>
 
                   {/* Wrapped Mobile-Safe Mode Options Strip */}
                   {heroMode === "voyageur" && (
-                    <div className="pt-2 sm:pt-3 sm:border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+                    <div className="pt-2 sm:pt-3 sm:border-t border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         {(
                           [
@@ -737,8 +744,8 @@ export function AwwwardsLanding({
                             onClick={() => setHeroTransportType(id)}
                             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                               heroTransportType === id
-                                ? "bg-[#0F172A] text-white border-[#0F172A]"
-                                : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:bg-slate-100"
+                                ? "bg-[#0F172A] dark:bg-white text-white dark:text-slate-950 border-[#0F172A] dark:border-white"
+                                : "bg-[#F8FAFC] dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
                             }`}
                           >
                             <Icon size={12} />
@@ -756,7 +763,7 @@ export function AwwwardsLanding({
                             className={`px-2 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer tabular-nums shrink-0 ${
                               heroCapacityKg === kg
                                 ? "bg-[#2563EB] text-white border-[#2563EB]"
-                                : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:bg-slate-100"
+                                : "bg-[#F8FAFC] dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
                             }`}
                           >
                             {kg}kg
@@ -767,9 +774,9 @@ export function AwwwardsLanding({
                   )}
 
                   {heroMode === "bagandgo" && (
-                    <div className="pt-2 sm:pt-3 sm:border-t border-[#E2E8F0] space-y-2">
+                    <div className="pt-2 sm:pt-3 sm:border-t border-[#E2E8F0] dark:border-slate-800 space-y-2">
                       <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-                        <span className="text-[11px] font-bold text-slate-500 shrink-0 whitespace-nowrap">
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
                           {text("Format du colis", "Parcel size")}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -787,8 +794,8 @@ export function AwwwardsLanding({
                               onClick={() => setHeroParcelPreset(id)}
                               className={`px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
                                 heroParcelPreset === id
-                                  ? "bg-[#0F172A] text-white border-[#0F172A]"
-                                  : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:bg-slate-100"
+                                  ? "bg-[#0F172A] dark:bg-white text-white dark:text-slate-950 border-[#0F172A] dark:border-white"
+                                  : "bg-[#F8FAFC] dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
                               }`}
                             >
                               {label}
@@ -810,7 +817,7 @@ export function AwwwardsLanding({
                             className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                               heroUrgency === id
                                 ? "bg-[#2563EB] text-white border-[#2563EB]"
-                                : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:bg-slate-100"
+                                : "bg-[#F8FAFC] dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
                             }`}
                           >
                             {label}
@@ -821,9 +828,9 @@ export function AwwwardsLanding({
                   )}
 
                   {heroMode === "shopandgo" && (
-                    <div className="pt-2 sm:pt-3 sm:border-t border-[#E2E8F0] space-y-2">
+                    <div className="pt-2 sm:pt-3 sm:border-t border-[#E2E8F0] dark:border-slate-800 space-y-2">
                       <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-                        <span className="text-[11px] font-bold text-slate-500 shrink-0 whitespace-nowrap">
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
                           {text("Catégorie de produit", "Product category")}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -839,8 +846,8 @@ export function AwwwardsLanding({
                               onClick={() => setHeroStoreCategory(cat)}
                               className={`px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                                 heroStoreCategory === cat
-                                  ? "bg-[#0F172A] text-white border-[#0F172A]"
-                                  : "bg-[#F8FAFC] text-slate-700 border-[#E2E8F0] hover:bg-slate-100"
+                                  ? "bg-[#0F172A] dark:bg-white text-white dark:text-slate-950 border-[#0F172A] dark:border-white"
+                                  : "bg-[#F8FAFC] dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
                               }`}
                             >
                               {cat}
@@ -855,49 +862,49 @@ export function AwwwardsLanding({
                         value={heroProductName}
                         onChange={(e) => setHeroProductName(e.target.value)}
                         placeholder={text("Article souhaité : Ex. AirPods Pro, Dior Sauvage…", "Desired item: e.g. AirPods Pro, Dior Sauvage…")}
-                        className="hidden sm:block w-full h-10 px-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs sm:text-sm text-slate-900 outline-none focus:border-[#2563EB]"
+                        className="hidden sm:block w-full h-10 px-3.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-[#2563EB] dark:focus:border-blue-400"
                       />
                     </div>
                   )}
                 </div>
 
                 {/* Crisp Result + CTA Bar */}
-                <div className="bg-[#F8FAFC]/90 border-t border-[#E2E8F0] px-3.5 py-3 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                <div className="bg-[#F8FAFC]/90 dark:bg-slate-950/70 border-t border-[#E2E8F0] dark:border-slate-800 px-3.5 py-3 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                   <div className="flex items-center justify-between sm:block">
                     <div className="flex items-baseline gap-1.5">
                       {heroMode === "voyageur" && (
                         <>
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             {text("Gain estimé :", "Est. gain:")}
                           </span>
-                          <strong className="text-lg sm:text-2xl font-black text-[#059669] tabular-nums">
+                          <strong className="text-lg sm:text-2xl font-black text-[#059669] dark:text-emerald-400 tabular-nums">
                             +{heroEarning} €
                           </strong>
                         </>
                       )}
                       {heroMode === "bagandgo" && (
                         <>
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             {text("Tarif :", "Rate:")}
                           </span>
-                          <strong className="text-lg sm:text-2xl font-black text-[#059669] tabular-nums">
+                          <strong className="text-lg sm:text-2xl font-black text-[#059669] dark:text-emerald-400 tabular-nums">
                             {heroParcelPrice} €
                           </strong>
                         </>
                       )}
                       {heroMode === "shopandgo" && (
                         <>
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             {text("Dès", "From")}
                           </span>
-                          <strong className="text-lg sm:text-2xl font-black text-[#059669] tabular-nums">
+                          <strong className="text-lg sm:text-2xl font-black text-[#059669] dark:text-emerald-400 tabular-nums">
                             20 €
                           </strong>
                         </>
                       )}
                     </div>
-                    <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 sm:mt-0.5">
-                      <ShieldCheck size={13} className="text-[#059669] shrink-0" />
+                    <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 sm:mt-0.5">
+                      <ShieldCheck size={13} className="text-[#059669] dark:text-emerald-400 shrink-0" />
                       <span className="sm:hidden">{text("Séquestre Stripe", "Stripe Escrow")}</span>
                       <span className="hidden sm:inline">
                         {heroMode === "voyageur"
@@ -914,14 +921,14 @@ export function AwwwardsLanding({
                       <>
                         <a
                           href="/#voyageur"
-                          className="bv-hero-action-cta flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
+                          className="bv-hero-action-cta flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap shadow-xs"
                         >
                           <span>{text("Rentabiliser mon voyage", "Monetize my trip")}</span>
                           <ArrowRight size={14} />
                         </a>
                         <a
                           href="/#publish/trips"
-                          className="bv-hero-secondary-cta inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
+                          className="bv-hero-secondary-cta inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
                         >
                           <span>{text("Publier", "Publish")}</span>
                         </a>
@@ -931,14 +938,14 @@ export function AwwwardsLanding({
                       <>
                         <a
                           href="/#bagandgo"
-                          className="bv-hero-action-cta flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
+                          className="bv-hero-action-cta flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap shadow-xs"
                         >
                           <span>{text("Trouver un convoyeur", "Find a carrier")}</span>
                           <ArrowRight size={14} />
                         </a>
                         <a
                           href="/#publish/parcel"
-                          className="bv-hero-secondary-cta inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
+                          className="bv-hero-secondary-cta inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
                         >
                           <span>{text("Publier", "Publish")}</span>
                         </a>
@@ -948,14 +955,14 @@ export function AwwwardsLanding({
                       <>
                         <a
                           href="/#shopandgo"
-                          className="bv-hero-action-cta flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
+                          className="bv-hero-action-cta flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap shadow-xs"
                         >
                           <span>{text("Commander avec un voyageur", "Order with a traveler")}</span>
                           <ArrowRight size={14} />
                         </a>
                         <a
                           href="/#publish/requests"
-                          className="bv-hero-secondary-cta inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
+                          className="bv-hero-secondary-cta inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-colors no-underline whitespace-nowrap"
                         >
                           <span>{text("Demander", "Request")}</span>
                         </a>
@@ -967,7 +974,7 @@ export function AwwwardsLanding({
             </div>
 
             {/* Right Column / Mobile Showcase Above-the-Fold */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center pt-2 lg:pt-2">
+            <div className="lg:col-span-5 flex flex-col items-center justify-center pt-1 lg:pt-0">
               <BagVoyageLiveShowcase
                 activeScenario={heroMode}
                 onScenarioChange={setHeroMode}
@@ -980,7 +987,7 @@ export function AwwwardsLanding({
           </div>
 
           {/* Architectural Trust Strip Floating on Photographic Hero (Compact 2x2 on Mobile, 4x1 on Desktop) */}
-          <div className="mt-4 sm:mt-8 bg-[#FFFFFF]/95 backdrop-blur-xl border border-white/60 rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E2E8F0] overflow-hidden shadow-2xl shadow-black/20">
+          <div className="mt-4 sm:mt-8 backdrop-blur-xl border border-white/25 dark:border-slate-700/80 rounded-2xl grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E2E8F0]/90 dark:bg-slate-800 overflow-hidden shadow-2xl shadow-black/25">
             {[
               {
                 Icon: ShieldCheck,
@@ -1009,17 +1016,21 @@ export function AwwwardsLanding({
             ].map(({ Icon, title, desc, green }) => (
               <div
                 key={title}
-                className="bv-trust-bar-item bg-white px-3.5 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3"
+                className="bv-trust-bar-item bg-white/95 dark:bg-slate-900/95 px-3.5 py-3 sm:px-5 sm:py-4 flex items-center gap-2.5 sm:gap-3 transition-colors"
               >
                 <Icon
                   size={17}
-                  className={green ? "text-[#059669] shrink-0" : "text-[#2563EB] shrink-0"}
+                  className={
+                    green
+                      ? "text-[#059669] dark:text-emerald-400 shrink-0"
+                      : "text-[#2563EB] dark:text-blue-400 shrink-0"
+                  }
                 />
                 <div className="min-w-0">
-                  <strong className="block text-[11px] sm:text-sm font-extrabold text-slate-900 leading-tight sm:truncate">
+                  <strong className="block text-[11px] sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight sm:truncate">
                     {title}
                   </strong>
-                  <p className="hidden sm:block text-xs text-slate-500 truncate mt-0.5">
+                  <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {desc}
                   </p>
                 </div>
@@ -1030,22 +1041,22 @@ export function AwwwardsLanding({
       </section>
 
       {/* Catégories Visuelles & Demandes Populaires (Carrousel Horizontal Tactile Mobile, Grille Desktop) */}
-      <section className="bv-reveal-section bg-[#F8FAFC] py-9 sm:py-14 px-4 sm:px-6">
+      <section className="bv-reveal-section bg-[#F8FAFC] dark:bg-slate-950 py-10 sm:py-14 px-4 sm:px-6 transition-colors">
         <div className="max-w-6xl mx-auto space-y-8 sm:space-y-10">
           {/* Strip Catégories Photos */}
           <div className="space-y-3 sm:space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-blue-400">
                   {text("Explorer par univers", "Browse by category")}
                 </span>
-                <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+                <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
                   {text("Ce que les voyageurs rapportent", "What travelers bring back")}
                 </h2>
               </div>
               <a
                 href="/#shopandgo"
-                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#2563EB] hover:underline no-underline shrink-0"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#2563EB] dark:text-blue-400 hover:underline no-underline shrink-0"
               >
                 <span>{text("Explorer", "Explore")}</span>
                 <ArrowRight size={14} />
@@ -1057,7 +1068,7 @@ export function AwwwardsLanding({
                 <a
                   key={cat.id}
                   href={cat.href}
-                  className="group relative w-[40vw] max-w-[170px] sm:w-auto sm:max-w-none shrink-0 snap-start rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] sm:aspect-[5/4] shadow-sm border border-[#E2E8F0] no-underline block"
+                  className="group relative w-[40vw] max-w-[170px] sm:w-auto sm:max-w-none shrink-0 snap-start rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] sm:aspect-[5/4] shadow-sm border border-[#E2E8F0] dark:border-slate-800 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 no-underline block"
                 >
                   <img
                     src={cat.image}
@@ -1083,16 +1094,16 @@ export function AwwwardsLanding({
           <div className="space-y-3 sm:space-y-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669] dark:text-emerald-400">
                   {text("Communauté active", "Active community")}
                 </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
                   {text("Demandes populaires à rentabiliser", "Popular requests to fulfill")}
                 </h2>
               </div>
               <a
                 href="/#explore"
-                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#2563EB] hover:underline no-underline shrink-0"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#2563EB] dark:text-blue-400 hover:underline no-underline shrink-0"
               >
                 <span>{text("Voir tout", "See all")}</span>
                 <ArrowRight size={14} />
@@ -1104,10 +1115,10 @@ export function AwwwardsLanding({
                 <a
                   key={offer.id}
                   href={offer.href}
-                  className="group w-[72vw] max-w-[265px] sm:w-auto sm:max-w-none shrink-0 snap-start bg-[#FFFFFF] rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between no-underline"
+                  className="group w-[72vw] max-w-[265px] sm:w-auto sm:max-w-none shrink-0 snap-start bg-[#FFFFFF] dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 overflow-hidden shadow-xs hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 flex flex-col justify-between no-underline"
                 >
                   <div>
-                    <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100">
+                    <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
                       <img
                         src={offer.image}
                         alt={offer.title}
@@ -1124,28 +1135,28 @@ export function AwwwardsLanding({
                     </div>
 
                     <div className="p-3.5 sm:p-4 space-y-1">
-                      <span className="text-[11px] font-bold text-slate-500 block">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">
                         {offer.route}
                       </span>
-                      <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#2563EB] transition-colors">
+                      <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-[#2563EB] dark:group-hover:text-blue-400 transition-colors">
                         {offer.title}
                       </h3>
                     </div>
                   </div>
 
-                  <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <img
                         src={offer.avatar}
                         alt={offer.traveler}
                         loading="lazy"
-                        className="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 shrink-0"
+                        className="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
                       />
-                      <span className="text-xs font-semibold text-slate-600 truncate">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
                         {offer.traveler}
                       </span>
                     </div>
-                    <strong className="text-sm font-black text-slate-900 tabular-nums shrink-0">
+                    <strong className="text-sm font-black text-slate-900 dark:text-white tabular-nums shrink-0">
                       {offer.price}
                     </strong>
                   </div>
@@ -1159,24 +1170,24 @@ export function AwwwardsLanding({
       {/* Corridors Actifs + Comparateur Direct */}
       <section
         id="simulator"
-        className="bv-reveal-section bg-[#FFFFFF] border-y border-[#E2E8F0] py-9 sm:py-14 px-4 sm:px-6"
+        className="bv-reveal-section bg-[#FFFFFF] dark:bg-slate-900 border-y border-[#E2E8F0] dark:border-slate-800 py-10 sm:py-14 px-4 sm:px-6 transition-colors"
       >
         <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-blue-400">
                 {text("Corridors & Tarifs", "Corridors & Pricing")}
               </span>
-              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
                 {c.compare}
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md">{c.compareText}</p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md">{c.compareText}</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
             {/* Compact 2x2 Grid on Mobile, Editorial List on Desktop */}
-            <div className="lg:col-span-6 grid grid-cols-2 lg:grid-cols-1 gap-2.5 lg:gap-0 lg:bg-[#F8FAFC] lg:border lg:border-[#E2E8F0] lg:rounded-2xl lg:divide-y lg:divide-[#E2E8F0] overflow-hidden">
+            <div className="lg:col-span-6 grid grid-cols-2 lg:grid-cols-1 gap-2.5 lg:gap-0 lg:bg-[#F8FAFC] lg:dark:bg-slate-800/40 lg:border lg:border-[#E2E8F0] lg:dark:border-slate-800 lg:rounded-2xl lg:divide-y lg:divide-[#E2E8F0] lg:dark:divide-slate-800 overflow-hidden">
               {corridors.map((item) => {
                 const isActive = origin === item.from && destination === item.to;
                 return (
@@ -1188,10 +1199,10 @@ export function AwwwardsLanding({
                       setDestination(item.to);
                       setHasCustomQuote(false);
                     }}
-                    className={`p-3 lg:px-4 lg:py-3.5 rounded-2xl lg:rounded-none border lg:border-0 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-left transition-colors cursor-pointer ${
+                    className={`p-3 lg:px-4 lg:py-3.5 rounded-2xl lg:rounded-none border lg:border-0 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-left transition-all cursor-pointer ${
                       isActive
-                        ? "bg-[#FFFFFF] border-[#2563EB] ring-1 ring-inset ring-[#2563EB]/30 shadow-xs lg:shadow-none"
-                        : "bg-[#F8FAFC] border-[#E2E8F0] hover:bg-[#FFFFFF]/70"
+                        ? "bg-[#FFFFFF] dark:bg-slate-800 border-[#2563EB] dark:border-blue-500 ring-1 ring-inset ring-[#2563EB]/30 dark:ring-blue-500/40 shadow-xs lg:shadow-none"
+                        : "bg-[#F8FAFC] dark:bg-slate-800/50 border-[#E2E8F0] dark:border-slate-800 hover:bg-[#FFFFFF]/70 dark:hover:bg-slate-800"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
@@ -1199,18 +1210,18 @@ export function AwwwardsLanding({
                         src={item.image}
                         alt={`${item.from} - ${item.to}`}
                         loading="lazy"
-                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-[#E2E8F0]"
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-[#E2E8F0] dark:border-slate-700"
                       />
                       <div className="min-w-0">
-                        <strong className="block text-xs sm:text-base font-extrabold text-slate-900 truncate">
+                        <strong className="block text-xs sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
                           {item.from} → {item.to}
                         </strong>
-                        <span className="text-[11px] sm:text-xs text-slate-500 block truncate">
+                        <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 block truncate">
                           {item.delay} · {item.code}
                         </span>
                       </div>
                     </div>
-                    <strong className="text-sm sm:text-lg font-black text-[#059669] tabular-nums shrink-0">
+                    <strong className="text-sm sm:text-lg font-black text-[#059669] dark:text-emerald-400 tabular-nums shrink-0">
                       {item.price}
                     </strong>
                   </button>
@@ -1219,19 +1230,19 @@ export function AwwwardsLanding({
             </div>
 
             {/* Streamlined Benchmark Comparator */}
-            <div className="lg:col-span-6 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 space-y-5 tabular-nums">
+            <div className="lg:col-span-6 bg-[#F8FAFC] dark:bg-slate-950/70 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5 tabular-nums shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {origin} → {destination}
                 </span>
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => setNeed("parcel")}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                       need === "parcel"
-                        ? "bg-[#0F172A] text-white border-[#0F172A]"
-                        : "bg-[#FFFFFF] text-slate-700 border-[#E2E8F0]"
+                        ? "bg-[#0F172A] dark:bg-white text-white dark:text-slate-950 border-[#0F172A] dark:border-white"
+                        : "bg-[#FFFFFF] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
                     }`}
                   >
                     {text("Colis", "Parcel")}
@@ -1239,10 +1250,10 @@ export function AwwwardsLanding({
                   <button
                     type="button"
                     onClick={() => setNeed("shop")}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                       need === "shop"
-                        ? "bg-[#0F172A] text-white border-[#0F172A]"
-                        : "bg-[#FFFFFF] text-slate-700 border-[#E2E8F0]"
+                        ? "bg-[#0F172A] dark:bg-white text-white dark:text-slate-950 border-[#0F172A] dark:border-white"
+                        : "bg-[#FFFFFF] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
                     }`}
                   >
                     Shop &amp; Go
@@ -1251,9 +1262,9 @@ export function AwwwardsLanding({
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
                   <span>{text("Poids du colis", "Parcel weight")}</span>
-                  <strong className="text-sm font-black text-slate-900">{weight} kg</strong>
+                  <strong className="text-sm font-black text-slate-900 dark:text-white">{weight} kg</strong>
                 </div>
                 <input
                   type="range"
@@ -1262,7 +1273,7 @@ export function AwwwardsLanding({
                   aria-label={text("Poids (kg)", "Weight (kg)")}
                   value={weight}
                   onChange={(e) => setWeight(Number(e.target.value))}
-                  className="w-full accent-[#2563EB]"
+                  className="w-full accent-[#2563EB] dark:accent-blue-500 cursor-pointer"
                 />
               </div>
 
@@ -1278,15 +1289,15 @@ export function AwwwardsLanding({
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                         competitor === comp
-                          ? "bg-[#0F172A] text-white border-[#0F172A]"
-                          : "bg-[#FFFFFF] text-slate-700 border-[#E2E8F0]"
+                          ? "bg-[#0F172A] dark:bg-white text-white dark:text-slate-950 border-[#0F172A] dark:border-white"
+                          : "bg-[#FFFFFF] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
                       }`}
                     >
                       {comp}
                     </button>
                   ))}
                 </div>
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <span>{c.quote}</span>
                   <input
                     type="number"
@@ -1296,25 +1307,25 @@ export function AwwwardsLanding({
                       setHasCustomQuote(true);
                       setCustomQuote(Math.max(1, Number(e.target.value) || 0));
                     }}
-                    className="w-20 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-slate-900 font-bold"
+                    className="w-20 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-800 text-slate-900 dark:text-white font-bold outline-none focus:border-[#2563EB] dark:focus:border-blue-400"
                   />
                 </label>
               </div>
 
-              <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
+              <div className="bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-xl p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-slate-500">
+                  <span className="text-slate-500 dark:text-slate-400">
                     {competitor} ({weight} kg)
                   </span>
-                  <strong className="line-through text-slate-400 font-bold">
+                  <strong className="line-through text-slate-400 dark:text-slate-500 font-bold">
                     {quote} €
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-900">BagVoyage</span>
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">BagVoyage</span>
                   <div className="flex items-center gap-2">
-                    <strong className="text-2xl font-black text-[#059669]">{gross} €</strong>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] text-xs font-black">
+                    <strong className="text-2xl font-black text-[#059669] dark:text-emerald-400">{gross} €</strong>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-emerald-950/70 text-[#059669] dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60 text-xs font-black">
                       −{percent} %
                     </span>
                   </div>
@@ -1323,7 +1334,7 @@ export function AwwwardsLanding({
 
               <a
                 href="/#explore"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold transition-colors no-underline"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold transition-colors no-underline shadow-xs"
               >
                 <span>{text("Voir les voyageurs disponibles", "Browse available travelers")}</span>
                 <ArrowRight size={16} />
@@ -1334,13 +1345,13 @@ export function AwwwardsLanding({
       </section>
 
       {/* 3 Univers Humains & Photographiques (Carrousel Horizontal Tactile Mobile, Grille 3 Colonnes Desktop) */}
-      <section id="features" className="bv-reveal-section py-9 sm:py-14 px-4 sm:px-6 bg-[#F8FAFC]">
+      <section id="features" className="bv-reveal-section py-10 sm:py-14 px-4 sm:px-6 bg-[#F8FAFC] dark:bg-slate-950 transition-colors">
         <div className="max-w-6xl mx-auto space-y-5">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-blue-400">
               {text("Trois modes intégrés", "Three integrated modes")}
             </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+            <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
               {c.universes}
             </h2>
           </div>
@@ -1389,7 +1400,7 @@ export function AwwwardsLanding({
             ].map(({ href, Icon, badge, image, stat, title, desc, cta }) => (
               <article
                 key={badge}
-                className="group w-[80vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-start bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                className="group w-[80vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-start bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
@@ -1400,7 +1411,7 @@ export function AwwwardsLanding({
                       className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md text-[11px] font-extrabold text-[#2563EB] shadow-xs">
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-white/40 dark:border-slate-700/80 text-[11px] font-extrabold text-[#2563EB] dark:text-blue-400 shadow-xs">
                       <Icon size={13} />
                       <span>{badge}</span>
                     </span>
@@ -1410,17 +1421,17 @@ export function AwwwardsLanding({
                   </div>
 
                   <div className="p-4 sm:p-5 space-y-1.5">
-                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
                       {title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{desc}</p>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{desc}</p>
                   </div>
                 </div>
 
                 <div className="px-4 sm:px-5 pb-4 sm:pb-5">
                   <a
                     href={href}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#2563EB] hover:underline no-underline"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#2563EB] dark:text-blue-400 hover:underline no-underline"
                   >
                     <span>{cta}</span>
                     <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
@@ -1435,18 +1446,18 @@ export function AwwwardsLanding({
       {/* Protocole Sécurité 4 Étapes, Photographie Confiance & App Mobile */}
       <section
         id="mobile"
-        className="bv-reveal-section bg-[#FFFFFF] text-slate-900 py-9 sm:py-14 px-4 sm:px-6 border-t border-[#E2E8F0]"
+        className="bv-reveal-section bg-[#FFFFFF] dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-10 sm:py-14 px-4 sm:px-6 border-t border-[#E2E8F0] dark:border-slate-800 transition-colors"
         aria-labelledby="mobile-title"
       >
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#059669] dark:text-emerald-400">
                 {text("Confiance & Sécurité", "Trust & Security")}
               </span>
               <h2
                 id="mobile-title"
-                className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5"
+                className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5"
               >
                 {c.trust}
               </h2>
@@ -1462,28 +1473,30 @@ export function AwwwardsLanding({
               ].map((step) => (
                 <li
                   key={step.n}
-                  className="p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-0.5"
+                  className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700/80 space-y-1 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300"
                 >
-                  <span className="text-[10px] font-extrabold text-[#059669] tabular-nums">
+                  <span className="text-[10px] font-extrabold text-[#059669] dark:text-emerald-400 tabular-nums">
                     {step.n}
                   </span>
-                  <strong className="block text-xs font-bold text-slate-900">
+                  <strong className="block text-xs font-bold text-slate-900 dark:text-white">
                     {step.title}
                   </strong>
-                  <span className="block text-[11px] text-slate-500">{step.sub}</span>
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400">{step.sub}</span>
                 </li>
               ))}
             </ol>
 
-            <div className="space-y-3.5">
+            <div className="space-y-4 pt-1">
               <AppStoreBadges language={language} onClick={openMobileLaunch} />
-              <MobileWaitlistForm language={language} />
+              <div className="rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/50 border border-[#E2E8F0] dark:border-slate-800 p-4">
+                <MobileWaitlistForm language={language} />
+              </div>
             </div>
           </div>
 
           {/* Photographie Confiance Humaine (Zero Fake Barcode Clutter) */}
           <div className="lg:col-span-6">
-            <div className="relative rounded-3xl overflow-hidden border border-[#E2E8F0] shadow-xl aspect-[16/10] bg-slate-900">
+            <div className="relative rounded-3xl overflow-hidden border border-[#E2E8F0] dark:border-slate-800 shadow-xl aspect-[16/10] bg-slate-900">
               <img
                 src="/images/scene-trust-passport.jpg"
                 alt={text("Vérification identité et paiement sécurisé Stripe", "Identity verification and Stripe escrow handover")}
@@ -1491,8 +1504,8 @@ export function AwwwardsLanding({
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
-              <div className="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-slate-900 text-[11px] font-extrabold shadow-sm inline-flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-[#059669]" />
+              <div className="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-white/40 dark:border-slate-700 text-slate-900 dark:text-white text-[11px] font-extrabold shadow-sm inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-[#059669] dark:text-emerald-400" />
                 <span>Powered by Stripe Connect</span>
               </div>
               <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3">
@@ -1504,7 +1517,7 @@ export function AwwwardsLanding({
                     {text("Remise validée par code PIN & photo scellée", "Handover verified via PIN & sealed photo")}
                   </strong>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold tabular-nums shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-[#059669] text-white text-xs font-extrabold tabular-nums shrink-0 shadow-sm">
                   15 kg · +140 €
                 </span>
               </div>
@@ -1514,15 +1527,15 @@ export function AwwwardsLanding({
       </section>
 
       {/* Comparatif Unifié + FAQ Compacte (#F8FAFC) */}
-      <section id="faq" className="bv-reveal-section bg-[#F8FAFC] border-t border-[#E2E8F0] py-9 sm:py-14 px-4 sm:px-6">
+      <section id="faq" className="bv-reveal-section bg-[#F8FAFC] dark:bg-slate-950 border-t border-[#E2E8F0] dark:border-slate-800 py-10 sm:py-14 px-4 sm:px-6 transition-colors">
         <div className="max-w-5xl mx-auto space-y-8 sm:space-y-10">
           {/* Comparatif Confiance Unifié */}
-          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0] overflow-hidden shadow-2xs">
+          <div className="bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0] dark:divide-slate-800 overflow-hidden shadow-xs">
             <div className="p-4 sm:p-6 space-y-2.5">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {text("Groupes informels", "Informal groups")}
               </span>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 list-none p-0 m-0">
+              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-none p-0 m-0">
                 {[
                   text("Risque d’arnaque et désistements", "Risk of scams and no-shows"),
                   text("Aucune garantie financière", "No financial guarantee"),
@@ -1530,18 +1543,18 @@ export function AwwwardsLanding({
                   text("Aucune traçabilité de remise", "No handover traceability"),
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <CircleMinus size={15} className="text-slate-400 shrink-0" />
+                    <CircleMinus size={15} className="text-slate-400 dark:text-slate-500 shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="p-4 sm:p-6 space-y-2.5 bg-[#ECFDF5]/35">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+            <div className="p-4 sm:p-6 space-y-2.5 bg-[#ECFDF5]/35 dark:bg-emerald-950/25">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669] dark:text-emerald-400">
                 BagVoyage · {text("Protocole certifié", "Certified protocol")}
               </span>
-              <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-slate-800 list-none p-0 m-0">
+              <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 list-none p-0 m-0">
                 {[
                   text("Séquestre bancaire Stripe Connect 100 % garanti", "100% guaranteed Stripe Connect escrow"),
                   text("Identité et justificatifs vérifiés", "Verified identity and documents"),
@@ -1549,7 +1562,7 @@ export function AwwwardsLanding({
                   text("Assistance dédiée en cas de litige", "Dedicated dispute support"),
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
-                    <CircleCheck size={15} className="text-[#059669] shrink-0" />
+                    <CircleCheck size={15} className="text-[#059669] dark:text-emerald-400 shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -1560,30 +1573,30 @@ export function AwwwardsLanding({
           {/* FAQ Compacte */}
           <div className="space-y-3.5">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB] dark:text-blue-400">
                 FAQ
               </span>
-              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-0.5">
+              <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
                 {c.faq}
               </h2>
             </div>
 
-            <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] rounded-2xl bg-[#FFFFFF] overflow-hidden">
+            <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 overflow-hidden">
               {faqs[language].map(([question, answer], index) => (
                 <details key={question} className="group p-4 sm:p-5">
-                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-xs sm:text-base text-slate-900">
+                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-xs sm:text-base text-slate-900 dark:text-white">
                     <span className="flex items-center gap-2.5 sm:gap-3">
-                      <span className="text-xs font-extrabold text-slate-400 tabular-nums">
+                      <span className="text-xs font-extrabold text-[#2563EB]/70 dark:text-blue-400/80 tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       {question}
                     </span>
                     <ArrowRight
                       size={15}
-                      className="text-slate-400 group-open:rotate-90 transition-transform shrink-0"
+                      className="text-slate-400 dark:text-slate-500 group-open:rotate-90 transition-transform shrink-0"
                     />
                   </summary>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-2.5 pl-6 sm:pl-7">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2.5 pl-6 sm:pl-7">
                     {answer}
                   </p>
                 </details>
@@ -1593,15 +1606,15 @@ export function AwwwardsLanding({
         </div>
       </section>
 
-      {/* Footer Lumineux #FFFFFF */}
-      <footer className="bg-[#FFFFFF] text-slate-900 py-12 px-4 sm:px-6 border-t border-[#E2E8F0]">
+      {/* Footer Lumineux / Dark Parity */}
+      <footer className="bg-[#FFFFFF] dark:bg-slate-900 text-slate-900 dark:text-slate-100 py-12 px-4 sm:px-6 border-t border-[#E2E8F0] dark:border-slate-800 transition-colors">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                 BAGVOYAGE · FRANCE / ALGÉRIE / INTERNATIONAL
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 {c.end.split("\n").map((line, index) => (
                   <span key={index} className="block">
                     {line}
@@ -1619,62 +1632,62 @@ export function AwwwardsLanding({
           </div>
 
           <nav
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-600 pt-6 border-t border-[#E2E8F0]"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300 pt-6 border-t border-[#E2E8F0] dark:border-slate-800"
             aria-label={text("Liens de pied de page", "Footer links")}
           >
-            <a href="/#how-it-works" className="hover:text-slate-900 no-underline">
+            <a href="/#how-it-works" className="hover:text-slate-900 dark:hover:text-white no-underline">
               {text("Comment ça marche", "How it works")}
             </a>
-            <a href="/#pricing" className="hover:text-slate-900 no-underline">
+            <a href="/#pricing" className="hover:text-slate-900 dark:hover:text-white no-underline">
               {text("Tarifs & Comparateur", "Pricing & Comparison")}
             </a>
-            <a href="/#trust" className="hover:text-slate-900 no-underline">
+            <a href="/#trust" className="hover:text-slate-900 dark:hover:text-white no-underline">
               {text("Sécurité & Séquestre", "Security & Escrow")}
             </a>
-            <a href="/#faq" className="hover:text-slate-900 no-underline">
+            <a href="/#faq" className="hover:text-slate-900 dark:hover:text-white no-underline">
               {text("Centre d'Aide FAQ", "Help Center FAQ")}
             </a>
-            <a href="#simulator" className="hover:text-slate-900 no-underline">
+            <a href="#simulator" className="hover:text-slate-900 dark:hover:text-white no-underline">
               {text("Simulateur", "Simulator")}
             </a>
-            <a href="#mobile" className="hover:text-slate-900 no-underline">
+            <a href="#mobile" className="hover:text-slate-900 dark:hover:text-white no-underline">
               {text("Application Mobile", "Mobile App")}
             </a>
             <button
               type="button"
               onClick={() => setLegalDoc("cgu")}
-              className="hover:text-slate-900 font-semibold cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-600"
+              className="hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-600 dark:text-slate-300"
             >
               {text("CGU & CGV", "Terms & Conditions")}
             </button>
             <button
               type="button"
               onClick={() => setLegalDoc("privacy")}
-              className="hover:text-slate-900 font-semibold cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-600"
+              className="hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-600 dark:text-slate-300"
             >
               {text("Confidentialité RGPD", "Privacy & GDPR")}
             </button>
             <button
               type="button"
               onClick={() => setLegalDoc("mentions")}
-              className="hover:text-slate-900 font-semibold cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-600"
+              className="hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer bg-transparent border-0 p-0 text-xs text-slate-600 dark:text-slate-300"
             >
               {text("Mentions légales", "Legal Notice")}
             </button>
           </nav>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 pt-4 border-t border-[#E2E8F0]">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-[#E2E8F0] dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                <ShieldCheck size={14} className="text-[#059669]" />
+              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-medium">
+                <ShieldCheck size={14} className="text-[#059669] dark:text-emerald-400" />
                 Stripe Connect Escrow
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                <CheckCircle2 size={14} className="text-[#059669]" />
+              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-medium">
+                <CheckCircle2 size={14} className="text-[#059669] dark:text-emerald-400" />
                 {text("Scellé STEB & QR", "STEB Seal & QR")}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                <LockKeyhole size={14} className="text-slate-500" />
+              <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 font-medium">
+                <LockKeyhole size={14} className="text-slate-500 dark:text-slate-400" />
                 TLS 256-bit
               </span>
             </div>
@@ -1687,7 +1700,7 @@ export function AwwwardsLanding({
                   onClick={() => {
                     window.location.hash = "admin";
                   }}
-                  className="text-xs font-bold text-slate-700 hover:text-slate-900 underline cursor-pointer"
+                  className="text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
                 >
                   Super Admin
                 </button>
@@ -1699,46 +1712,46 @@ export function AwwwardsLanding({
 
       {legalDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="legal-modal-title"
           onClick={() => setLegalDoc(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] shadow-2xl p-6 space-y-5 text-slate-900"
+            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 shadow-2xl p-6 space-y-5 text-slate-900 dark:text-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E8F0] dark:border-slate-800">
               <div className="flex items-center gap-2.5">
-                <span className="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#2563EB]">
+                <span className="w-9 h-9 rounded-xl bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 flex items-center justify-center text-[#2563EB] dark:text-blue-400">
                   <FileText size={18} />
                 </span>
                 <div>
-                  <h3 id="legal-modal-title" className="text-lg font-extrabold text-slate-900">
+                  <h3 id="legal-modal-title" className="text-lg font-extrabold text-slate-900 dark:text-white">
                     {legalDoc === "cgu"
                       ? text("Conditions Générales d'Utilisation & de Vente", "Terms of Service & Sale")
                       : legalDoc === "privacy"
                         ? text("Politique de Confidentialité (RGPD)", "Privacy Policy (GDPR)")
                         : text("Mentions Légales", "Legal Notice")}
                   </h3>
-                  <p className="text-xs text-slate-500">BagVoyage · {text("Mise à jour novembre 2026", "Updated November 2026")}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">BagVoyage · {text("Mise à jour novembre 2026", "Updated November 2026")}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setLegalDoc(null)}
                 aria-label={text("Fermer", "Close")}
-                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-[#F8FAFC] cursor-pointer"
+                className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
             {legalDoc === "cgu" && (
-              <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div className="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">1. {text("Objet de la plateforme", "Platform Purpose")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">1. {text("Objet de la plateforme", "Platform Purpose")}</h4>
                   <p>
                     {text(
                       "BagVoyage met en relation des voyageurs disposant de capacité bagage disponible avec des expéditeurs de colis et des acheteurs en boutique/Duty-Free (Voyageur, Bag & Go, Shop & Go).",
@@ -1747,7 +1760,7 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">2. {text("Séquestre Stripe Connect & Libération des fonds", "Stripe Connect Escrow & Payout Release")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">2. {text("Séquestre Stripe Connect & Libération des fonds", "Stripe Connect Escrow & Payout Release")}</h4>
                   <p>
                     {text(
                       "Les paiements sont cantonnés sous séquestre bancaire dès la validation de la réservation. Les fonds ne sont libérés au voyageur qu'après inspection du colis, remise en main propre et saisie du code PIN à 4 chiffres ou double validation QR.",
@@ -1756,7 +1769,7 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">3. {text("Articles interdits & Douanes", "Prohibited Items & Customs")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">3. {text("Articles interdits & Douanes", "Prohibited Items & Customs")}</h4>
                   <p>
                     {text(
                       "Sont strictement interdits : produits stupéfiants, armes, contrefaçons, liquides inflammables, denrées périssables non déclarées et batteries lithium hors normes IATA. Chaque utilisateur s'engage à déclarer loyalement le contenu et à respecter la réglementation douanière du pays de destination.",
@@ -1765,7 +1778,7 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">4. {text("Annulations & Litiges", "Cancellations & Disputes")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">4. {text("Annulations & Litiges", "Cancellations & Disputes")}</h4>
                   <p>
                     {text(
                       "En cas d'annulation avant prise en charge ou de non-remise avérée, l'intégralité du montant séquestré est remboursée. Tout litige doit être signalé sous 48h avec les preuves photo horodatées du scellé.",
@@ -1777,9 +1790,9 @@ export function AwwwardsLanding({
             )}
 
             {legalDoc === "privacy" && (
-              <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div className="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">1. {text("Données collectées & Finalité", "Collected Data & Purpose")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">1. {text("Données collectées & Finalité", "Collected Data & Purpose")}</h4>
                   <p>
                     {text(
                       "BagVoyage traite uniquement les données nécessaires à la mise en relation, à la vérification d'identité (KYC) et à la sécurisation des transactions : nom, e-mail, téléphone, détails de trajet, justificatifs de voyage et preuves de remise.",
@@ -1788,7 +1801,7 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">2. {text("Conservation & Sécurité", "Retention & Security")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">2. {text("Conservation & Sécurité", "Retention & Security")}</h4>
                   <p>
                     {text(
                       "Les données de paiement bancaire sont traitées directement par Stripe (certifié PCI-DSS niveau 1) et ne transitent pas en clair sur nos serveurs applicatifs. Les communications sont chiffrées en TLS 256-bit.",
@@ -1797,7 +1810,7 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">3. {text("Vos droits RGPD", "Your GDPR Rights")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">3. {text("Vos droits RGPD", "Your GDPR Rights")}</h4>
                   <p>
                     {text(
                       "Conformément au Règlement (UE) 2016/679, vous disposez d'un droit d'accès, de rectification, de portabilité et d'effacement de vos données en écrivant à dpo@bagvoyage.com.",
@@ -1809,9 +1822,9 @@ export function AwwwardsLanding({
             )}
 
             {legalDoc === "mentions" && (
-              <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <div className="space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">{text("Éditeur de la plateforme", "Platform Publisher")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">{text("Éditeur de la plateforme", "Platform Publisher")}</h4>
                   <p>
                     {text(
                       "BagVoyage SAS — Plateforme numérique d'intermédiation collaborative pour le transport de bagages et l'achat assisté international (corridors Europe / Afrique du Nord / Monde).",
@@ -1820,7 +1833,7 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">{text("Prestataire de services de paiement", "Payment Service Provider")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">{text("Prestataire de services de paiement", "Payment Service Provider")}</h4>
                   <p>
                     {text(
                       "Les services de paiement et le cantonnement des fonds sous séquestre sont opérés via Stripe Connect conformément aux directives européennes DSP2.",
@@ -1829,13 +1842,13 @@ export function AwwwardsLanding({
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 mb-1">{text("Contact & Support", "Contact & Support")}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-1">{text("Contact & Support", "Contact & Support")}</h4>
                   <p>support@bagvoyage.com · dpo@bagvoyage.com</p>
                 </div>
               </div>
             )}
 
-            <div className="pt-3 border-t border-[#E2E8F0] flex justify-end">
+            <div className="pt-3 border-t border-[#E2E8F0] dark:border-slate-800 flex justify-end">
               <button
                 type="button"
                 onClick={() => setLegalDoc(null)}

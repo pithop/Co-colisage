@@ -20,6 +20,11 @@ import {
   AlertCircle,
   LogOut,
   Users,
+  Server,
+  Globe2,
+  Mail,
+  Smartphone,
+  CreditCard,
 } from "lucide-react";
 import { useDatabaseQuery } from "../../hooks/useDatabaseQuery";
 import { useAuth } from "../../context/AuthContext";
@@ -185,13 +190,15 @@ function ProductionAdminDashboard() {
         setBackendLive(up);
         if (!up) {
           setRemoteOverview(null);
+          setRemoteConfig(null);
           setRemoteAuthRequired(false);
           return;
         }
-        const [overview, cfg] = await Promise.all([
-          apiGetAdminOverview(keyToUse || undefined),
-          getBackendConfigStatus(),
-        ]);
+        const cfg = await getBackendConfigStatus();
+        if (cfg) {
+          setRemoteConfig(cfg);
+        }
+        const overview = await apiGetAdminOverview(keyToUse || undefined);
         setRemoteOverview(overview);
         setRemoteConfig(overview.configStatus || cfg);
         setRemoteAuthRequired(false);
@@ -387,11 +394,11 @@ function ProductionAdminDashboard() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="admin-session">
             <ShieldCheck size={17} />
-            {remoteOverview
-              ? "API SQLite connectée"
+            {backendLive && remoteOverview
+              ? "Backend SQLite · Mini-Serveur Connecté"
               : backendLive
-                ? "API verrouillée"
-                : "Mode local IndexedDB"}
+                ? "API SQLite détectée · Clé Admin requise"
+                : "Mode local IndexedDB (hors-ligne)"}
           </span>
           {backendLive && (
             <button
@@ -645,6 +652,171 @@ function ProductionAdminDashboard() {
               <ArrowUpRight size={18} />
             </button>
           </div>
+
+          {(() => {
+            const hasViteApiUrl = Boolean(
+              (import.meta.env.VITE_API_URL as string | undefined)?.trim(),
+            );
+            const hasGoogleClientId = Boolean(
+              (
+                import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+              )?.trim(),
+            );
+            const hasStripePublishable = Boolean(
+              (
+                import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as
+                  | string
+                  | undefined
+              )?.trim(),
+            );
+
+            const integrations = [
+              {
+                id: "sqlite",
+                title: "Base de données SQLite",
+                envHint: "mini-server-1",
+                configured: backendLive,
+                detail: backendLive
+                  ? hasViteApiUrl
+                    ? "Connecté via VITE_API_URL"
+                    : "Mini-serveur SQLite actif (/api)"
+                  : hasViteApiUrl
+                    ? "VITE_API_URL défini mais serveur injoignable"
+                    : "VITE_API_URL absent · repli IndexedDB",
+                Icon: Server,
+              },
+              {
+                id: "google",
+                title: "Google OAuth",
+                envHint: "VITE_GOOGLE_CLIENT_ID + BAGVOYAGE_GOOGLE_CLIENT_ID",
+                configured:
+                  hasGoogleClientId && Boolean(remoteConfig?.googleOAuth),
+                detail: `Client Vite : ${hasGoogleClientId ? "présent" : "manquant"} · Serveur : ${remoteConfig ? (remoteConfig.googleOAuth ? "actif" : "manquant") : "hors-ligne"}`,
+                Icon: Globe2,
+              },
+              {
+                id: "email",
+                title: "E-mails transactionnels & OTP",
+                envHint: "RESEND_API_KEY ou SMTP",
+                configured: Boolean(remoteConfig?.email),
+                detail: remoteConfig
+                  ? remoteConfig.email
+                    ? "Transport e-mail opérationnel"
+                    : "Fournisseur e-mail serveur non configuré"
+                  : "En attente de connexion mini-server-1",
+                Icon: Mail,
+              },
+              {
+                id: "sms",
+                title: "SMS OTP téléphone",
+                envHint: "TWILIO_* ou Webhook",
+                configured: Boolean(remoteConfig?.sms),
+                detail: remoteConfig
+                  ? remoteConfig.sms
+                    ? "Passerelle SMS OTP active"
+                    : "Passerelle SMS serveur non configurée"
+                  : "En attente de connexion mini-server-1",
+                Icon: Smartphone,
+              },
+              {
+                id: "stripe",
+                title: "Paiements Stripe Connect",
+                envHint: "STRIPE_SECRET_KEY + VITE_STRIPE_PUBLISHABLE_KEY",
+                configured:
+                  Boolean(remoteConfig?.stripe) && hasStripePublishable,
+                detail: `Clé publique Vite : ${hasStripePublishable ? "présente" : "manquante"} · Clé secrète : ${remoteConfig ? (remoteConfig.stripe ? "active" : "manquante") : "hors-ligne"}`,
+                Icon: CreditCard,
+              },
+            ];
+            const configuredCount = integrations.filter(
+              (item) => item.configured,
+            ).length;
+
+            return (
+              <section
+                aria-labelledby="admin-prod-integrations-title"
+                className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs space-y-4"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                  <div>
+                    <h3
+                      id="admin-prod-integrations-title"
+                      className="text-base font-bold text-slate-900 dark:text-white"
+                    >
+                      État des Intégrations Production
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Diagnostic en temps réel des variables Vite et des
+                      services exposés par{" "}
+                      <code className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px]">
+                        GET /api/config/status
+                      </code>
+                      .
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border self-start sm:self-auto ${
+                      configuredCount === integrations.length
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                        : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                    }`}
+                  >
+                    {configuredCount === integrations.length ? (
+                      <CheckCircle2 size={13} />
+                    ) : (
+                      <AlertCircle size={13} />
+                    )}
+                    {configuredCount}/{integrations.length} actifs
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {integrations.map((item) => {
+                    const ServiceIcon = item.Icon;
+                    return (
+                      <article
+                        key={item.id}
+                        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 flex flex-col justify-between gap-3"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <span className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shrink-0">
+                              <ServiceIcon size={16} />
+                            </span>
+                            <div className="min-w-0">
+                              <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                                {item.title}
+                              </h4>
+                              <code className="block text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 break-all">
+                                {item.envHint}
+                              </code>
+                            </div>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${
+                              item.configured
+                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                                : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                            }`}
+                          >
+                            {item.configured ? (
+                              <CheckCircle2 size={11} />
+                            ) : (
+                              <AlertCircle size={11} />
+                            )}
+                            {item.configured ? "Configuré" : "À configurer"}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                          {item.detail}
+                        </p>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
         </>
       )}
 
