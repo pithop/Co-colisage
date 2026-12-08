@@ -3151,12 +3151,11 @@ img.vehicle-illustration {
     height: 100%;
   }
   .conversation-detail > header {
-    padding: 10px 12px;
+    padding: 8px 12px;
     gap: 8px;
   }
   .conversation-detail > header > div {
-    flex-wrap: wrap;
-    row-gap: 8px;
+    flex-wrap: nowrap;
   }
   .conversation-detail header p {
     font-size: 11px;

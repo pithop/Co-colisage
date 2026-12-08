@@ -18,12 +18,24 @@ test.describe("Messagerie Transactionnelle & Protocole de Remise Sécurisée 2 T
     await expect(contactBtn).toBeVisible();
     await contactBtn.click();
 
-    // Verify we landed in #messages with the 4-step stepper & contextual banner
+    // Verify we landed in #messages with compact slim action bar and on-demand Details & Options
     await expect(page).toHaveURL(/#messages/);
+    const detailsBtn = page.locator("button[aria-label='Afficher les détails de la mission']");
+    await expect(detailsBtn).toBeVisible();
+    await detailsBtn.click();
     await expect(page.locator("text=1. Accord")).toBeVisible();
     await expect(page.locator("text=2. Séquestre")).toBeVisible();
     await expect(page.locator("text=3. Dépôt QR/Photo")).toBeVisible();
     await expect(page.locator("text=4. Livraison PIN")).toBeVisible();
+
+    // Collapse details again to keep message feed clear
+    await page.locator("button[aria-label='Masquer les détails de la mission']").click();
+
+    // Verify Options popover opens and dismisses cleanly
+    await page.locator("button[aria-label='Options de la conversation']").click();
+    await expect(page.locator("[role='menuitem']:has-text('Suivi & documents')")).toBeVisible();
+    await expect(page.locator("[role='menuitem']:has-text('Signaler un retard de trajet')")).toBeVisible();
+    await page.keyboard.press("Escape");
 
     // Send a quick message
     const composer = page.locator("input[placeholder='Votre message…']");

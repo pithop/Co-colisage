@@ -8,6 +8,9 @@ import {
   Check,
   CheckCheck,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
   Copy,
   Eye,
   EyeOff,
@@ -18,11 +21,14 @@ import {
   MapPin,
   MessageCircle,
   Mic,
+  MoreVertical,
   Plane,
+  QrCode,
   Search,
   ShieldCheck,
   Tag,
   X,
+  Zap,
 } from "lucide-react";
 
 import { QrImage } from "./QrImage";
@@ -253,6 +259,10 @@ export function Conversation({
   const [offerInput, setOfferInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [stageFilter, setStageFilter] = useState<StageFilter>("all");
+  const [showDetails, setShowDetails] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [showQuickReplies, setShowQuickReplies] = useState(false);
+  const optionsMenuRef = useRef<HTMLDivElement>(null);
 
   const c = conversations.find((item) => item.id === activeId);
   const isOfferProposed = Boolean(
@@ -271,7 +281,31 @@ export function Conversation({
     setEditingOffer(false);
     setOfferInput("");
     setRevealedPins({});
+    setShowDetails(false);
+    setOptionsOpen(false);
+    setShowQuickReplies(false);
   }, [activeId]);
+
+  useEffect(() => {
+    if (!optionsOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        optionsMenuRef.current &&
+        !optionsMenuRef.current.contains(event.target as Node)
+      ) {
+        setOptionsOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOptionsOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [optionsOpen]);
 
   useEffect(() => {
     feed.current?.scrollTo({ top: feed.current.scrollHeight });
@@ -588,8 +622,8 @@ export function Conversation({
                         {t.name}
                       </strong>
                       {t.myRole && (
-                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                          {t.myRole === "sender" ? "Expéditeur" : "Voyageur"}
+                        <span className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
+                          {t.myRole === "sender" ? "Vous : Exp." : "Vous : Voy."}
                         </span>
                       )}
                     </div>
@@ -630,9 +664,10 @@ export function Conversation({
 
       {c ? (
         <div className="conversation-detail bg-neutral-50 dark:bg-neutral-950">
+          {/* Compact 1-row Header */}
           <header className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 w-full min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2 w-full min-w-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
                 <button
                   type="button"
                   className="icon-button chat-back text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0"
@@ -643,178 +678,372 @@ export function Conversation({
                 </button>
                 <Avatar name={c.name} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <h2 className="truncate max-w-[165px] sm:max-w-none text-sm sm:text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <h2 className="truncate text-sm sm:text-[15px] font-bold text-neutral-900 dark:text-neutral-100">
                       {c.name}
                     </h2>
-                    {c.myRole && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 whitespace-nowrap">
-                        {c.myRole === "sender" ? "Expéditeur" : "Voyageur"}
-                      </span>
-                    )}
                     {!c.id.startsWith("support-") && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 whitespace-nowrap">
+                      <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-extrabold tabular-nums px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 whitespace-nowrap">
                         <LockKeyhole size={10} aria-hidden="true" />
                         {euro(c.amount)}
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5 min-w-0 mt-0.5 flex-wrap">
-                    <p className="truncate text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400">
-                      {c.subject}
-                    </p>
-                    {(c.origin || c.destination) && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 whitespace-nowrap">
-                        <MapPin size={10} aria-hidden="true" />
-                        <span>{c.origin || "Départ"}</span>
-                        <ArrowRight size={10} aria-hidden="true" />
-                        <span>{c.destination || "Arrivée"}</span>
-                      </span>
-                    )}
-                  </div>
-                  {c.arbitrage && (
-                    <small className="demo-label tabular-nums block mt-0.5">
-                      Groupe de {c.arbitrage.requestIds.length} missions ·
-                      accords à confirmer
-                    </small>
-                  )}
+                  <p className="truncate text-[11px] sm:text-xs text-neutral-500 dark:text-neutral-400">
+                    {c.subject ||
+                      (c.origin || c.destination
+                        ? `${c.origin || "Départ"} → ${c.destination || "Arrivée"}`
+                        : "Mission BagVoyage")}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+              {/* Right Controls: Toggle Details + Options Menu */}
+              <div
+                ref={optionsMenuRef}
+                className="relative flex items-center gap-1.5 shrink-0"
+              >
+                {!c.id.startsWith("support-") && (
+                  <button
+                    type="button"
+                    aria-expanded={showDetails}
+                    aria-label={
+                      showDetails
+                        ? "Masquer les détails de la mission"
+                        : "Afficher les détails de la mission"
+                    }
+                    onClick={() => setShowDetails((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 h-9 px-2.5 rounded-xl border text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                      showDetails
+                        ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"
+                        : "border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200"
+                    }`}
+                  >
+                    <Info size={13} aria-hidden="true" />
+                    <span>Détails</span>
+                    {showDetails ? (
+                      <ChevronUp size={13} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown size={13} aria-hidden="true" />
+                    )}
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setTracking(true)}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold whitespace-nowrap transition-colors"
+                  aria-haspopup="menu"
+                  aria-expanded={optionsOpen}
+                  aria-label="Options de la conversation"
+                  onClick={() => setOptionsOpen((prev) => !prev)}
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-colors ${
+                    optionsOpen
+                      ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300"
+                      : "border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200"
+                  }`}
                 >
-                  <FileCheck2 size={13} aria-hidden="true" />
-                  <span>Suivi & Docs</span>
+                  <MoreVertical size={16} aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  disabled={
-                    !!c.resolution ||
-                    c.id.startsWith("support-") ||
-                    c.stage === "delivered"
-                  }
-                  onClick={() => setDelay(true)}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold whitespace-nowrap transition-colors"
-                >
-                  <Plane size={13} aria-hidden="true" />
-                  <span>Retard vol</span>
-                </button>
+
+                {optionsOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Options de la mission"
+                    className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 shadow-xl p-1.5 space-y-0.5"
+                  >
+                    {!c.id.startsWith("support-") && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setShowDetails((prev) => !prev);
+                          setOptionsOpen(false);
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                      >
+                        <Info
+                          size={15}
+                          className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                        />
+                        <span>
+                          {showDetails
+                            ? "Masquer détails & étapes"
+                            : "Afficher détails & étapes"}
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setTracking(true);
+                        setOptionsOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                    >
+                      <FileCheck2
+                        size={15}
+                        className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                      />
+                      <span>Suivi &amp; documents (LTA, Douane)</span>
+                    </button>
+
+                    {(c.stage === "secured" || c.stage === "collected") &&
+                      !c.resolution && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            confetti.reset();
+                            onNotice("");
+                            setDelivery(true);
+                            setOptionsOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                        >
+                          <QrCode
+                            size={15}
+                            className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                          />
+                          <span>
+                            {c.stage === "secured"
+                              ? "Pass remise 1/2 (QR & Photo)"
+                              : "Pass livraison 2/2 (PIN / QR)"}
+                          </span>
+                        </button>
+                      )}
+
+                    {c.stage === "discussion" &&
+                      !c.resolution &&
+                      !c.id.startsWith("support-") && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            openOfferEditor();
+                            setOptionsOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                        >
+                          <Tag
+                            size={15}
+                            className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                          />
+                          <span>Modifier le tarif ({euro(c.amount)})</span>
+                        </button>
+                      )}
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={
+                        !!c.resolution ||
+                        c.id.startsWith("support-") ||
+                        c.stage === "delivered"
+                      }
+                      onClick={() => {
+                        setDelay(true);
+                        setOptionsOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <Clock
+                        size={15}
+                        className="text-amber-600 dark:text-amber-400 shrink-0"
+                      />
+                      <span>Signaler un retard de trajet</span>
+                    </button>
+
+                    <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setShowQuickReplies((prev) => !prev);
+                        setOptionsOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                    >
+                      <Zap
+                        size={15}
+                        className="text-indigo-600 dark:text-indigo-400 shrink-0"
+                      />
+                      <span>
+                        {showQuickReplies
+                          ? "Masquer réponses rapides"
+                          : "Afficher réponses rapides"}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </header>
 
-          {!c.id.startsWith("support-") && (
-            <nav
-              aria-label="Cycle de vie de la mission"
-              className="shrink-0 bg-white/90 dark:bg-neutral-900/90 border-b border-neutral-200 dark:border-neutral-800 px-2.5 sm:px-5 py-1.5 sm:py-2"
+          {/* Expandable Details Drawer (4-step stepper + Clear Role Breakdown + Route + STEB) */}
+          {!c.id.startsWith("support-") && showDetails && (
+            <section
+              aria-label="Détails de la mission et étapes"
+              className="shrink-0 bg-neutral-50/95 dark:bg-neutral-900/95 border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-5 py-3 space-y-2.5"
             >
-              <ol className="flex items-center justify-between gap-1 sm:gap-2 w-full">
-                {LIFECYCLE_STEPS.map((step, idx) => {
-                  const isCompleted = idx < stepProgress.completedCount;
-                  const isActive = idx === stepProgress.activeIndex;
-                  return (
-                    <li
-                      key={step.id}
-                      className="flex items-center gap-1 sm:gap-1.5 min-w-0"
-                      aria-current={isActive ? "step" : undefined}
-                    >
-                      <span
-                        className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center shrink-0 text-[9px] font-bold transition-colors ${
+              {/* Clear Who-Is-Who Role Card */}
+              <div className="rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-2 py-0.5 rounded-md text-[11px]">
+                      Vous :{" "}
+                      {c.myRole === "traveler" ? "Voyageur" : "Expéditeur"}
+                    </span>
+                    <span className="text-neutral-400 dark:text-neutral-500">
+                      ·
+                    </span>
+                    <span className="text-neutral-700 dark:text-neutral-200 font-medium text-[11px]">
+                      {c.name} :{" "}
+                      {c.myRole === "traveler" ? "Expéditeur" : "Voyageur"}
+                    </span>
+                  </div>
+                  {(c.origin || c.destination || c.sealNumber) && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {(c.origin || c.destination) && (
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-neutral-600 dark:text-neutral-300">
+                          <MapPin size={11} className="text-indigo-500" />
+                          {c.origin || "Départ"} → {c.destination || "Arrivée"}
+                        </span>
+                      )}
+                      {c.sealNumber && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                          <ShieldCheck size={10} />
+                          Scellé {c.sealNumber}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 leading-snug max-w-md">
+                  {c.resolution
+                    ? c.resolution.reason
+                    : c.stage === "discussion"
+                      ? "Convenez d'un tarif puis bloquez la somme sous séquestre Stripe Connect (assurance 1 500 €)."
+                      : c.stage === "secured"
+                        ? c.myRole === "traveler"
+                          ? "Contrôlez le colis devant l'expéditeur puis scannez son QR ou entrez son PIN de départ."
+                          : "Posez un scellé STEB et montrez votre QR ou PIN secret au voyageur au moment du dépôt."
+                        : c.stage === "collected"
+                          ? c.myRole === "traveler"
+                            ? "Remettez le colis au destinataire et demandez-lui son code PIN d'arrivée pour débloquer le virement."
+                            : "Transmettez le pass PIN/QR d'arrivée au destinataire pour valider la réception finale."
+                          : "Livraison confirmée des deux côtés et virement débloqué."}
+                </p>
+              </div>
+
+              {/* 4-Step Lifecycle Stepper */}
+              <nav aria-label="Cycle de vie de la mission">
+                <ol className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  {LIFECYCLE_STEPS.map((step, idx) => {
+                    const isCompleted = idx < stepProgress.completedCount;
+                    const isActive = idx === stepProgress.activeIndex;
+                    return (
+                      <li
+                        key={step.id}
+                        aria-current={isActive ? "step" : undefined}
+                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] ${
                           isCompleted
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-semibold"
                             : isActive
-                              ? "bg-indigo-600 text-white ring-2 ring-indigo-500/25 animate-pulse motion-reduce:animate-none"
-                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500 border border-neutral-200 dark:border-neutral-700"
+                              ? "bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-bold"
+                              : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-400 dark:text-neutral-500 font-medium"
                         }`}
                       >
-                        {isCompleted ? (
-                          <Check size={10} strokeWidth={3} aria-hidden="true" />
-                        ) : (
-                          idx + 1
-                        )}
-                      </span>
-                      <span
-                        className={`text-[9.5px] sm:text-[11px] leading-tight whitespace-nowrap ${
-                          isCompleted
-                            ? "font-semibold text-emerald-700 dark:text-emerald-400"
-                            : isActive
-                              ? "font-bold text-indigo-700 dark:text-indigo-300"
-                              : "font-medium text-neutral-400 dark:text-neutral-500"
-                        }`}
-                      >
-                        {step.label}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </nav>
+                        <span
+                          className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-[9px] font-bold ${
+                            isCompleted
+                              ? "bg-emerald-500 text-white"
+                              : isActive
+                                ? "bg-indigo-600 text-white"
+                                : "bg-neutral-200 dark:bg-neutral-800 text-neutral-500"
+                          }`}
+                        >
+                          {isCompleted ? (
+                            <Check size={10} strokeWidth={3} />
+                          ) : (
+                            idx + 1
+                          )}
+                        </span>
+                        <span className="truncate">{step.label}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+
+              <p className="flex items-center gap-1.5 text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                <ShieldCheck
+                  size={13}
+                  className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                />
+                <span>
+                  Ne communiquez jamais votre code PIN 4 chiffres par message
+                  avant la remise physique.
+                </span>
+              </p>
+            </section>
           )}
 
-          {/* Contextual role-aware action banner */}
+          {/* Slim Single-Line Contextual Action Strip (~44px) */}
           {!c.id.startsWith("support-") && (
             <div
               role="region"
               aria-label="Action contextuelle de la mission"
-              className="shrink-0 mx-2.5 sm:mx-3 mt-1.5 sm:mt-2.5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-3 py-2 sm:px-4 sm:py-3 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4 tabular-nums"
+              className="shrink-0 bg-white/95 dark:bg-neutral-900/95 border-b border-neutral-200 dark:border-neutral-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 tabular-nums"
             >
-              <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-                <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   {c.stage === "discussion" ? (
-                    <LockKeyhole size={15} />
+                    <LockKeyhole size={14} />
                   ) : c.stage === "secured" ? (
-                    <Camera size={15} />
+                    <Camera size={14} />
                   ) : c.stage === "collected" ? (
-                    <KeyRound size={15} />
+                    <KeyRound size={14} />
                   ) : (
-                    <Check size={15} strokeWidth={2.5} />
+                    <Check size={14} strokeWidth={2.5} />
                   )}
-                </div>
-                <div className="space-y-0.5 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 whitespace-nowrap">
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] sm:text-xs font-bold text-neutral-900 dark:text-neutral-100 truncate">
                       {c.resolution
                         ? c.resolution.outcome === "refund"
                           ? "Remboursé"
                           : "Fonds libérés"
                         : c.stage === "discussion" && !isOfferProposed
-                          ? "Étape 1/4 · Offre"
+                          ? "Étape 1 · Accord"
                           : c.stage === "discussion" && isOfferProposed
-                            ? "Étape 2/4 · Séquestre"
+                            ? "Étape 2 · Séquestre"
                             : c.stage === "secured"
-                              ? "Remise 1/2 · Dépôt"
+                              ? "Remise 1/2 · Départ"
                               : c.stage === "collected"
-                                ? "Remise 2/2 · Livraison"
-                                : "Mission livrée · Fonds libérés"}
+                                ? "Remise 2/2 · Arrivée"
+                                : "Livré · Fonds libérés"}
                     </span>
-                    <strong className="text-xs sm:text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                    <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                       {euro(c.amount)}
-                    </strong>
-                    {c.stage === "collected" && c.sealNumber && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 whitespace-nowrap">
-                        <ShieldCheck size={11} aria-hidden="true" />
-                        Scellé {c.sealNumber}
-                      </span>
-                    )}
+                    </span>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-neutral-600 dark:text-neutral-300 font-medium leading-snug break-words">
+                  <p className="text-[10.5px] text-neutral-500 dark:text-neutral-400 truncate">
                     {c.resolution
                       ? c.resolution.reason
-                      : c.stage === "discussion" && !isOfferProposed
-                        ? "Négociez le montant puis bloquez les fonds sous séquestre Stripe Connect (assurance 1 500 € incluse)."
-                        : c.stage === "discussion" && isOfferProposed
-                          ? "Offre validée : bloquez les fonds sous séquestre Stripe Connect (assurance 1 500 € incluse)."
-                          : c.stage === "secured"
-                            ? c.myRole === "traveler"
-                              ? "Présentez votre CNI, inspectez le colis puis scannez le QR de l'expéditeur."
-                              : "Préparez le colis avec le scellé STEB et présentez votre QR / PIN au voyageur."
-                            : c.stage === "collected"
-                              ? "Colis en transit : vérifiez l'identité du destinataire et confirmez la livraison par PIN ou scan QR."
-                              : "Mission livrée · Fonds libérés sur le compte du voyageur."}
+                      : c.stage === "discussion"
+                        ? isOfferProposed
+                          ? "Bloquez les fonds pour démarrer"
+                          : "Fixez le tarif ou séquestrez"
+                        : c.stage === "secured"
+                          ? c.myRole === "traveler"
+                            ? "Contrôlez & scannez au départ"
+                            : "Présentez votre QR/PIN au départ"
+                          : c.stage === "collected"
+                            ? "Code PIN requis à l'arrivée"
+                            : "Consultez le certificat de remise"}
                   </p>
                 </div>
               </div>
@@ -823,19 +1052,19 @@ export function Conversation({
                 <button
                   type="button"
                   onClick={() => setTracking(true)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-xs font-bold transition-all whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-[11px] font-bold whitespace-nowrap shrink-0"
                 >
-                  <FileCheck2 size={14} />
-                  <span>Voir le certificat & les preuves</span>
+                  <FileCheck2 size={13} />
+                  <span>Preuves</span>
                 </button>
               ) : (
-                <div className="w-full sm:w-auto flex flex-wrap items-center justify-end gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {c.stage === "discussion" && editingOffer ? (
                     <form
                       onSubmit={confirmOffer}
-                      className="flex flex-wrap items-center gap-2 w-full sm:w-auto"
+                      className="flex items-center gap-1.5"
                     >
-                      <label className="inline-flex items-center gap-1 h-9 sm:h-10 px-3 rounded-xl border border-indigo-500 bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus-within:ring-2 focus-within:ring-indigo-500/20">
+                      <label className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl border border-indigo-500 bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100">
                         <input
                           type="number"
                           min={5}
@@ -844,25 +1073,26 @@ export function Conversation({
                           aria-label="Montant de l'offre en euros"
                           value={offerInput}
                           onChange={(e) => setOfferInput(e.target.value)}
-                          className="w-20 bg-transparent text-xs font-extrabold outline-none tabular-nums"
+                          className="w-14 bg-transparent text-xs font-extrabold outline-none tabular-nums"
                         />
-                        <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
+                        <span className="text-xs font-bold text-neutral-500">
                           €
                         </span>
                       </label>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1 h-9 sm:h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold whitespace-nowrap"
                       >
-                        <Check size={14} />
+                        <Check size={13} />
                         Valider
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingOffer(false)}
-                        className="h-9 sm:h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 text-xs font-semibold"
+                        aria-label="Annuler l'offre"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-500"
                       >
-                        Annuler
+                        <X size={13} />
                       </button>
                     </form>
                   ) : c.stage === "discussion" && !isOfferProposed ? (
@@ -870,21 +1100,19 @@ export function Conversation({
                       <button
                         type="button"
                         onClick={openOfferEditor}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-100 text-[11px] font-bold whitespace-nowrap"
                       >
-                        <span>Faire une offre</span>
-                        <ArrowRight size={14} />
+                        <span className="sm:hidden">Offre</span>
+                        <span className="hidden sm:inline">Faire une offre</span>
                       </button>
                       <button
                         type="button"
                         onClick={secureAgreement}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-100 text-xs font-bold transition-all whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1 h-8 px-2.5 sm:px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs whitespace-nowrap"
                       >
-                        <LockKeyhole
-                          size={14}
-                          className="text-emerald-600 dark:text-emerald-400"
-                        />
-                        <span>Séquestrer les fonds</span>
+                        <LockKeyhole size={12} />
+                        <span className="sm:hidden">Séquestrer</span>
+                        <span className="hidden sm:inline">Séquestrer les fonds</span>
                       </button>
                     </>
                   ) : null}
@@ -896,17 +1124,18 @@ export function Conversation({
                         <button
                           type="button"
                           onClick={openOfferEditor}
-                          className="h-9 sm:h-10 px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-semibold transition-all whitespace-nowrap"
+                          className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-[11px] font-semibold whitespace-nowrap"
                         >
-                          Modifier l’offre
+                          Modifier
                         </button>
                         <button
                           type="button"
                           onClick={secureAgreement}
-                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1 h-8 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs whitespace-nowrap"
                         >
-                          <LockKeyhole size={14} />
-                          <span>Séquestrer les fonds</span>
+                          <LockKeyhole size={12} />
+                          <span className="sm:hidden">Séquestrer</span>
+                          <span className="hidden sm:inline">Séquestrer les fonds</span>
                         </button>
                       </>
                     )}
@@ -919,10 +1148,11 @@ export function Conversation({
                         onNotice("");
                         setDelivery(true);
                       }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs whitespace-nowrap"
                     >
-                      <Camera size={14} />
-                      <span>Organiser la remise 1/2 (QR & Photo)</span>
+                      <Camera size={13} />
+                      <span className="sm:hidden">Remise 1/2</span>
+                      <span className="hidden sm:inline">Organiser la remise 1/2 (QR & Photo)</span>
                     </button>
                   )}
 
@@ -934,10 +1164,11 @@ export function Conversation({
                         onNotice("");
                         setDelivery(true);
                       }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs whitespace-nowrap"
                     >
-                      <KeyRound size={14} />
-                      <span>Confirmer la livraison (PIN / QR)</span>
+                      <KeyRound size={13} />
+                      <span className="sm:hidden">Livrer (PIN)</span>
+                      <span className="hidden sm:inline">Confirmer la livraison (PIN / QR)</span>
                     </button>
                   )}
 
@@ -945,10 +1176,10 @@ export function Conversation({
                     <button
                       type="button"
                       onClick={() => setTracking(true)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-all whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold whitespace-nowrap"
                     >
-                      <Check size={14} strokeWidth={2.5} />
-                      <span>Voir le certificat & les preuves</span>
+                      <Check size={13} strokeWidth={2.5} />
+                      <span>Preuves</span>
                     </button>
                   )}
                 </div>
@@ -963,23 +1194,7 @@ export function Conversation({
             aria-label={`Conversation avec ${c.name}`}
             aria-live="polite"
           >
-            <div className="chat-safety-note rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 mb-2 items-center">
-              <ShieldCheck
-                size={15}
-                className="text-emerald-600 dark:text-emerald-400 shrink-0"
-              />
-              <p className="text-[10px] sm:text-xs leading-snug text-neutral-700 dark:text-neutral-300">
-                <span className="sm:hidden">
-                  Échanges protégés · Ne partagez le code PIN qu&apos;à la
-                  remise.
-                </span>
-                <span className="hidden sm:inline">
-                  Gardez vos échanges et paiements ici. Ne partagez jamais votre
-                  code PIN 4 chiffres avant la remise effective.
-                </span>
-              </p>
-            </div>
-            <p className="chat-date">Votre échange à propos de cette annonce</p>
+            <p className="chat-date">Début de votre échange protégé</p>
 
             {c.messages.map((m, i) => {
               if (m.system || m.eventType) {
@@ -987,55 +1202,51 @@ export function Conversation({
                 return (
                   <div
                     key={m.id}
-                    className="my-3 flex justify-center"
+                    className="my-2 flex justify-center"
                     role="status"
                   >
-                    <div className="w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3.5 py-2.5 shadow-xs space-y-2">
-                      <div className="flex items-start gap-2.5">
+                    <div className="max-w-md rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-white/90 dark:bg-neutral-900/90 px-3 py-1.5 shadow-2xs">
+                      <div className="flex items-center gap-2">
                         <span
-                          className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}`}
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${badgeClass}`}
                         >
-                          <Icon size={14} aria-hidden="true" />
+                          <Icon size={11} aria-hidden="true" />
                         </span>
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <p className="text-xs font-bold text-neutral-900 dark:text-neutral-100 leading-snug">
-                            {m.text}
-                          </p>
-                          {(m.meta?.amount !== undefined ||
-                            m.meta?.sealNumber ||
-                            m.meta?.place) && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {m.meta.amount !== undefined && (
-                                <span className="inline-flex items-center text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                                  {euro(m.meta.amount)}
-                                </span>
-                              )}
-                              {m.meta.sealNumber && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-                                  <ShieldCheck size={10} aria-hidden="true" />
-                                  Scellé {m.meta.sealNumber}
-                                </span>
-                              )}
-                              {m.meta.place && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-                                  <MapPin size={10} aria-hidden="true" />
-                                  {m.meta.place}
-                                </span>
-                              )}
-                            </div>
+                        <p className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 leading-snug">
+                          {m.text}
+                        </p>
+                        {m.meta?.amount !== undefined && (
+                          <span className="shrink-0 text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                            {euro(m.meta.amount)}
+                          </span>
+                        )}
+                        <time className="shrink-0 text-[10px] text-neutral-400 dark:text-neutral-500 tabular-nums">
+                          {m.time}
+                        </time>
+                      </div>
+                      {(m.meta?.sealNumber || m.meta?.place || m.meta?.photo) && (
+                        <div className="mt-1.5 pl-7 flex flex-wrap items-center gap-1.5">
+                          {m.meta.sealNumber && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300">
+                              <ShieldCheck size={10} aria-hidden="true" />
+                              Scellé {m.meta.sealNumber}
+                            </span>
+                          )}
+                          {m.meta.place && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
+                              <MapPin size={10} aria-hidden="true" />
+                              {m.meta.place}
+                            </span>
                           )}
                           {m.meta?.photo && (
                             <img
                               src={m.meta.photo}
                               alt="Preuve photo de remise"
-                              className="mt-1.5 h-24 w-32 rounded-xl object-cover border border-neutral-200 dark:border-neutral-700"
+                              className="h-16 w-24 rounded-lg object-cover border border-neutral-200 dark:border-neutral-700"
                             />
                           )}
                         </div>
-                        <time className="shrink-0 text-[10px] font-medium text-neutral-400 dark:text-neutral-500 tabular-nums">
-                          {m.time}
-                        </time>
-                      </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -1191,17 +1402,26 @@ export function Conversation({
                 {c.name} écrit…
               </p>
             )}
-            <div
-              className="quick-replies"
-              role="group"
-              aria-label="Réponses rapides"
-            >
-              {quickReplies.map((reply) => (
-                <button type="button" key={reply} onClick={() => send(reply)}>
-                  {reply}
-                </button>
-              ))}
-            </div>
+            {showQuickReplies && (
+              <div
+                className="quick-replies"
+                role="group"
+                aria-label="Réponses rapides"
+              >
+                {quickReplies.map((reply) => (
+                  <button
+                    type="button"
+                    key={reply}
+                    onClick={() => {
+                      send(reply);
+                      setShowQuickReplies(false);
+                    }}
+                  >
+                    {reply}
+                  </button>
+                ))}
+              </div>
+            )}
             {hasOffPlatformRisk && (
               <div className="antifraud-warning rounded-2xl border border-amber-300 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 p-3">
                 <ShieldCheck
@@ -1294,6 +1514,20 @@ export function Conversation({
                 }}
               >
                 <Mic size={18} />
+              </button>
+              <button
+                type="button"
+                className={`h-10 w-10 rounded-xl shrink-0 inline-flex items-center justify-center border transition-colors ${
+                  showQuickReplies
+                    ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400"
+                    : "border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                }`}
+                aria-label="Réponses rapides"
+                aria-pressed={showQuickReplies}
+                title="Réponses rapides"
+                onClick={() => setShowQuickReplies((prev) => !prev)}
+              >
+                <Zap size={16} />
               </button>
               <div className="relative flex-1 min-w-0">
                 <MessageCircle
