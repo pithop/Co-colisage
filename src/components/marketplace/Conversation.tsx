@@ -229,12 +229,12 @@ export function Conversation({
   };
 
   return (
-    <section className={`messages-page bg-[#F8FAFC] ${c ? "has-conversation" : ""}`}>
-      <aside className="conversation-list bg-[#FFFFFF] border-r border-[#E2E8F0]">
+    <section className={`messages-page bg-neutral-50 dark:bg-neutral-950 ${c ? "has-conversation" : ""}`}>
+      <aside className="conversation-list bg-white dark:bg-neutral-900 border-r border-neutral-200 dark:border-neutral-800">
         <h1>Messages</h1>
         <p className="muted">Chaque rencontre commence ici.</p>
         {!conversations.length && (
-          <div className="empty-state rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-5">
+          <div className="empty-state rounded-2xl bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200 dark:border-neutral-800 p-5">
             <MessageCircle size={30} />
             <h2>La conversation est ouverte</h2>
             <p>
@@ -242,7 +242,7 @@ export function Conversation({
             </p>
             <a
               href="#bagandgo"
-              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-xs transition-colors"
+              className="mt-3 inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-colors"
             >
               <span>Explorer les annonces</span>
               <ArrowRight size={14} />
@@ -253,8 +253,8 @@ export function Conversation({
           <button
             className={`conversation-preview rounded-2xl border transition-all ${
               t.id === activeId
-                ? "selected border-[#2563EB] bg-[#F8FAFC]"
-                : "border-[#E2E8F0] bg-[#FFFFFF]"
+                ? "selected border-indigo-600 bg-neutral-50 dark:bg-neutral-800/60"
+                : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
             }`}
             key={t.id}
             onClick={() => onSelect(t.id)}
@@ -272,8 +272,8 @@ export function Conversation({
         ))}
       </aside>
       {c ? (
-        <div className="conversation-detail bg-[#F8FAFC]">
-          <header className="bg-[#FFFFFF] border-b border-[#E2E8F0]">
+        <div className="conversation-detail bg-neutral-50 dark:bg-neutral-950">
+          <header className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
             <button
               className="icon-button chat-back"
               aria-label="Retour aux conversations"
@@ -299,10 +299,10 @@ export function Conversation({
             <div
               role="region"
               aria-label="Action contextuelle de la mission"
-              className="mx-2.5 sm:mx-3 mt-1.5 sm:mt-3 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-2.5 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4 tabular-nums"
+              className="mx-2.5 sm:mx-3 mt-1.5 sm:mt-3 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-2.5 sm:p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4 tabular-nums"
             >
               <div className="flex items-start sm:items-center gap-2 sm:gap-3.5 min-w-0 w-full">
-                <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   {c.stage === "discussion" ? (
                     <LockKeyhole size={15} />
                   ) : c.stage === "secured" ? (
@@ -315,7 +315,7 @@ export function Conversation({
                 </div>
                 <div className="space-y-0.5 min-w-0 flex-1">
                   <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#059669]/20 whitespace-nowrap">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 whitespace-nowrap">
                       {c.resolution
                         ? c.resolution.outcome === "refund"
                           ? "Remboursé"
@@ -330,11 +330,11 @@ export function Conversation({
                                 ? "Étape 4/4 · Code PIN"
                                 : "Mission livrée"}
                     </span>
-                    <strong className="text-sm sm:text-base font-black text-[#059669] tabular-nums whitespace-nowrap">
+                    <strong className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">
                       {euro(c.amount)}
                     </strong>
                   </div>
-                  <p className="text-[11px] sm:text-xs text-slate-600 font-medium leading-snug break-words">
+                  <p className="text-[11px] sm:text-xs text-neutral-600 dark:text-neutral-400 font-medium leading-snug break-words">
                     {c.resolution
                       ? c.resolution.reason
                       : c.stage === "discussion" && !offerProposed
@@ -354,7 +354,7 @@ export function Conversation({
                 <div className="w-full sm:w-auto flex flex-wrap items-center justify-end gap-2 shrink-0">
                   {c.stage === "discussion" && editingOffer ? (
                     <form onSubmit={confirmOffer} className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                      <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#2563EB] bg-[#F8FAFC] text-slate-900">
+                      <label className="inline-flex items-center gap-1 h-11 px-3 rounded-xl border border-indigo-500 bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus-within:ring-2 focus-within:ring-indigo-500/20">
                         <input
                           type="number"
                           min={5}
@@ -365,11 +365,11 @@ export function Conversation({
                           onChange={(e) => setOfferInput(e.target.value)}
                           className="w-20 bg-transparent text-xs font-extrabold outline-none tabular-nums"
                         />
-                        <span className="text-xs font-bold text-slate-500">€</span>
+                        <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400">€</span>
                       </label>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 h-11 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
                       >
                         <Check size={14} />
                         Valider
@@ -377,7 +377,7 @@ export function Conversation({
                       <button
                         type="button"
                         onClick={() => setEditingOffer(false)}
-                        className="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer"
+                        className="h-11 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs font-semibold cursor-pointer"
                       >
                         Annuler
                       </button>
@@ -387,7 +387,7 @@ export function Conversation({
                       <button
                         type="button"
                         onClick={openOfferEditor}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
                       >
                         <span>Faire une offre</span>
                         <ArrowRight size={14} />
@@ -395,9 +395,9 @@ export function Conversation({
                       <button
                         type="button"
                         onClick={secureAgreement}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-800 text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-100 text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
                       >
-                        <LockKeyhole size={14} className="text-[#059669]" />
+                        <LockKeyhole size={14} className="text-emerald-600 dark:text-emerald-400" />
                         <span>Séquestrer les fonds</span>
                       </button>
                     </>
@@ -408,14 +408,14 @@ export function Conversation({
                       <button
                         type="button"
                         onClick={openOfferEditor}
-                        className="px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+                        className="h-11 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
                       >
                         Modifier l’offre
                       </button>
                       <button
                         type="button"
                         onClick={secureAgreement}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
                       >
                         <LockKeyhole size={14} />
                         <span>Séquestrer les fonds</span>
@@ -431,7 +431,7 @@ export function Conversation({
                         onNotice("");
                         setDelivery(true);
                       }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
                     >
                       <Camera size={14} />
                       <span>Valider prise en charge + photo</span>
@@ -446,7 +446,7 @@ export function Conversation({
                         onNotice("");
                         setDelivery(true);
                       }}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
                     >
                       <KeyRound size={14} />
                       <span>Saisir le code PIN 4 chiffres</span>
@@ -457,7 +457,7 @@ export function Conversation({
                     <button
                       type="button"
                       onClick={() => setTracking(true)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#059669]/30 bg-[#ECFDF5] text-[#059669] text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
                     >
                       <Check size={14} strokeWidth={2.5} />
                       <span>Mission livrée · Voir preuves</span>
@@ -475,9 +475,9 @@ export function Conversation({
             aria-label={`Conversation avec ${c.name}`}
             aria-live="polite"
           >
-            <div className="chat-safety-note rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] !px-3 !py-2 mb-1 items-center">
-              <ShieldCheck size={15} className="text-[#059669] shrink-0" />
-              <p className="text-[10px] sm:text-xs leading-snug">
+            <div className="chat-safety-note rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 !px-3 !py-2 mb-1 items-center">
+              <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <p className="text-[10px] sm:text-xs leading-snug text-neutral-700 dark:text-neutral-300">
                 <span className="sm:hidden">Échanges protégés · Ne partagez le code PIN qu&apos;à la remise.</span>
                 <span className="hidden sm:inline">
                   Gardez vos échanges et paiements ici. Ne partagez jamais votre code PIN 4 chiffres avant la remise effective.
@@ -503,9 +503,9 @@ export function Conversation({
                       />
                     )}
                     {m.qr ? (
-                      <div className="handover-pass-card rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-5">
+                      <div className="handover-pass-card rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5">
                         <div className="handover-pass-header">
-                          <ShieldCheck size={16} className="text-[#059669]" />
+                          <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                           <span>Pass de Remise Certifié BagVoyage</span>
                         </div>
                         <div className="handover-qr-container">
@@ -517,7 +517,7 @@ export function Conversation({
                               Code PIN 4 chiffres à usage unique :
                             </span>
                             <div className="flex items-center justify-center gap-2 mt-1">
-                              <code className="handover-pin-code tabular-nums text-[#059669]">
+                              <code className="handover-pin-code tabular-nums text-emerald-600 dark:text-emerald-400">
                                 {m.text.split(":").pop()?.trim()}
                               </code>
                               <button
@@ -531,19 +531,19 @@ export function Conversation({
                                     });
                                   }
                                 }}
-                                className="p-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer transition-colors"
+                                className="p-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs font-semibold cursor-pointer transition-colors"
                                 title="Copier le code PIN"
                                 aria-label="Copier le code PIN"
                               >
                                 {copiedPin === m.text.split(":").pop()?.trim() ? (
-                                  <Check size={14} className="text-[#059669]" />
+                                  <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
                                 ) : (
                                   <Copy size={14} />
                                 )}
                               </button>
                             </div>
                             {copiedPin === m.text.split(":").pop()?.trim() && (
-                              <span className="text-[10px] text-[#059669] font-semibold block mt-1">
+                              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-1">
                                 Code copié dans le presse-papier !
                               </span>
                             )}
@@ -577,7 +577,7 @@ export function Conversation({
                 </div>
               ))}
             </div>
-            <footer className="bg-[#FFFFFF] border-t border-[#E2E8F0]">
+            <footer className="bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
               {pendingReplies.includes(c.id) && (
                 <p className="typing-indicator" role="status">
                   {c.name} écrit…
@@ -626,9 +626,9 @@ export function Conversation({
               ))}
             </div>
             {hasOffPlatformRisk && (
-              <div className="antifraud-warning rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
-                <ShieldCheck size={20} className="text-[#059669]" aria-hidden="true" />
-                <p role="alert" className="tabular-nums">
+              <div className="antifraud-warning rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4">
+                <ShieldCheck size={20} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <p role="alert" className="tabular-nums text-neutral-700 dark:text-neutral-200">
                   Bouclier Séquestre BagVoyage : Ne communiquez pas hors
                   plateforme afin de garantir le séquestre et l’assurance de 1
                   500 €.
@@ -636,7 +636,7 @@ export function Conversation({
                 <button
                   type="button"
                   onClick={secureAgreement}
-                  className="!bg-[#2563EB] !text-white rounded-xl px-4 py-2 font-bold text-xs"
+                  className="!bg-indigo-600 hover:!bg-indigo-700 !text-white rounded-xl px-4 py-2 font-bold text-xs"
                 >
                   Séquestrer les fonds
                 </button>
@@ -644,7 +644,7 @@ export function Conversation({
             )}
             {recording && (
               <div
-                className="voice-recorder rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] p-5"
+                className="voice-recorder rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5"
                 role="region"
                 aria-label="Enregistrement de note vocale"
               >
@@ -682,7 +682,7 @@ export function Conversation({
                   <button
                     type="button"
                     onClick={sendVoice}
-                    className="!bg-[#2563EB] !text-white"
+                    className="!bg-indigo-600 hover:!bg-indigo-700 !text-white"
                   >
                     <ArrowUp size={16} aria-hidden="true" />
                     Envoyer la note vocale
@@ -700,7 +700,7 @@ export function Conversation({
               <button
                 ref={microphone}
                 type="button"
-                className="voice-microphone"
+                className="voice-microphone !h-11 !rounded-xl"
                 aria-label="Enregistrer une note vocale"
                 aria-expanded={recording}
                 onClick={() => {
@@ -710,18 +710,26 @@ export function Conversation({
               >
                 <Mic size={19} />
               </button>
-              <input
-                aria-label={`Message à ${c.name}`}
-                placeholder="Votre message…"
-                maxLength={2000}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
+              <div className="relative flex-1 min-w-0">
+                <MessageCircle
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                />
+                <input
+                  aria-label={`Message à ${c.name}`}
+                  placeholder="Votre message…"
+                  maxLength={2000}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  className="!w-full !h-11 !pl-10 !pr-3.5 !rounded-xl !border !border-neutral-200 dark:!border-neutral-800 !bg-neutral-50 dark:!bg-neutral-950/60 !text-sm !text-neutral-900 dark:!text-neutral-100 placeholder:!text-neutral-400 dark:placeholder:!text-neutral-500 focus:!outline-none focus:!ring-2 focus:!ring-indigo-500/20 focus:!border-indigo-500 transition-colors"
+                />
+              </div>
               <button
                 type="submit"
                 aria-label="Envoyer le message"
                 disabled={!draft.trim()}
-                className="!bg-[#2563EB] !text-white"
+                className="!h-11 !rounded-xl !bg-indigo-600 hover:!bg-indigo-700 !text-white"
               >
                 <ArrowUp size={19} />
               </button>
@@ -734,7 +742,7 @@ export function Conversation({
           </footer>
         </div>
       ) : (
-        <div className="chat-placeholder bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl m-4 p-8">
+        <div className="chat-placeholder bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl m-4 p-8">
           <MessageCircle size={40} />
           <h2>Vos échanges, au même endroit.</h2>
           <p>Sélectionnez une conversation pour la retrouver.</p>

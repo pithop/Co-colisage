@@ -3,17 +3,21 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Calendar,
   Check,
   CheckCircle2,
   Eye,
   EyeOff,
+  Lock,
   Luggage,
   Mail,
+  MapPin,
   Package,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
   Truck,
+  User,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import type {
@@ -24,6 +28,8 @@ import type { KycDocumentType, UserRole } from "../../types/auth";
 import { AuthPageShell } from "./LoginPage";
 import { Dialog } from "../marketplace/Dialog";
 import { CameraCapture } from "../common/CameraCapture";
+import { CountrySelect, PhoneInput } from "../common/PhoneInput";
+import { DEFAULT_COUNTRY_ISO } from "../../data/countries";
 import {
   apiSendEmailCode,
   apiSendSmsCode,
@@ -133,7 +139,7 @@ export function RegisterPage() {
     password: "",
     role: "voyageur",
   });
-  const [dialCode, setDialCode] = useState("+33");
+  const [countryIso, setCountryIso] = useState(DEFAULT_COUNTRY_ISO);
   const [confirmation, setConfirmation] = useState("");
   const [visible, setVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
@@ -206,8 +212,8 @@ export function RegisterPage() {
     if (busy) return;
     setError("");
     if (step === 1) {
-      if (!/^\d[\d\s().-]{5,18}$/.test(input.phone.trim())) {
-        setError("Saisissez un numéro national valide, sans indicatif.");
+      if (!/^\+[1-9]\d{6,14}$/.test(input.phone.trim())) {
+        setError("Saisissez un numéro de téléphone valide.");
         return;
       }
       if (
@@ -263,7 +269,7 @@ export function RegisterPage() {
               ? "sender"
               : "carrier",
         ],
-        phone: `${dialCode}${input.phone.replace(/^0/, "").replace(/[\s().-]/g, "")}`,
+        phone: input.phone.trim(),
         identityDocuments: docs,
       });
 
@@ -644,119 +650,149 @@ export function RegisterPage() {
                     <div className="bv-form-grid">
                       <label>
                         Prénom
-                        <input
-                          autoComplete="given-name"
-                          required
-                          maxLength={80}
-                          value={input.firstName}
-                          onChange={(e) => set("firstName", e.target.value)}
-                        />
+                        <div className="relative">
+                          <User
+                            size={15}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                          />
+                          <input
+                            autoComplete="given-name"
+                            required
+                            maxLength={80}
+                            placeholder="Amine"
+                            value={input.firstName}
+                            onChange={(e) => set("firstName", e.target.value)}
+                            className="!pl-9"
+                          />
+                        </div>
                       </label>
                       <label>
                         Nom
-                        <input
-                          autoComplete="family-name"
-                          required
-                          maxLength={80}
-                          value={input.lastName}
-                          onChange={(e) => set("lastName", e.target.value)}
-                        />
+                        <div className="relative">
+                          <User
+                            size={15}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                          />
+                          <input
+                            autoComplete="family-name"
+                            required
+                            maxLength={80}
+                            placeholder="Benali"
+                            value={input.lastName}
+                            onChange={(e) => set("lastName", e.target.value)}
+                            className="!pl-9"
+                          />
+                        </div>
                       </label>
                     </div>
                     <label>
                       Nom d’utilisateur
-                      <input
-                        autoComplete="username"
-                        required
-                        minLength={3}
-                        maxLength={40}
-                        value={input.username}
-                        onChange={(e) => set("username", e.target.value)}
-                      />
+                      <div className="relative">
+                        <User
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                        />
+                        <input
+                          autoComplete="username"
+                          required
+                          minLength={3}
+                          maxLength={40}
+                          placeholder="amine.benali"
+                          value={input.username}
+                          onChange={(e) => set("username", e.target.value)}
+                          className="!pl-9"
+                        />
+                      </div>
                     </label>
                     <label>
                       Adresse e-mail
-                      <input
-                        type="email"
-                        autoComplete="email"
-                        required
-                        maxLength={254}
-                        value={input.email}
-                        onChange={(e) => set("email", e.target.value)}
-                      />
+                      <div className="relative">
+                        <Mail
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                        />
+                        <input
+                          type="email"
+                          autoComplete="email"
+                          required
+                          maxLength={254}
+                          placeholder="vous@exemple.fr"
+                          value={input.email}
+                          onChange={(e) => set("email", e.target.value)}
+                          className="!pl-9"
+                        />
+                      </div>
                     </label>
                     <div className="bv-form-grid">
                       <label>
                         Date de naissance
-                        <input
-                          type="date"
-                          autoComplete="bday"
-                          max={new Date(Date.now() - 86400000)
-                            .toISOString()
-                            .slice(0, 10)}
-                          required
-                          value={input.birthDate}
-                          onChange={(e) => set("birthDate", e.target.value)}
-                        />
+                        <div className="relative">
+                          <Calendar
+                            size={15}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                          />
+                          <input
+                            type="date"
+                            autoComplete="bday"
+                            max={new Date(Date.now() - 86400000)
+                              .toISOString()
+                              .slice(0, 10)}
+                            required
+                            value={input.birthDate}
+                            onChange={(e) => set("birthDate", e.target.value)}
+                            className="!pl-9"
+                          />
+                        </div>
                       </label>
                       <label>
                         Ville
-                        <input
-                          autoComplete="address-level2"
-                          required
-                          maxLength={100}
-                          value={input.city}
-                          onChange={(e) => set("city", e.target.value)}
-                        />
-                      </label>
-                    </div>
-                    <div className="bv-phone-fields">
-                      <div className="bv-dial-selector">
-                        <span className="bv-dial-label">Indicatif</span>
-                        <div
-                          className="bv-dial-chips"
-                          role="group"
-                          aria-label="Indicatif téléphonique"
-                        >
-                          {[
-                            { code: "+33", label: "FR +33" },
-                            { code: "+213", label: "DZ +213" },
-                            { code: "+32", label: "BE +32" },
-                            { code: "+212", label: "MA +212" },
-                            { code: "+216", label: "TN +216" },
-                            { code: "+1", label: "CA/US +1" },
-                          ].map(({ code, label }) => (
-                            <button
-                              key={code}
-                              type="button"
-                              className={`bv-dial-chip ${dialCode === code ? "active" : ""}`}
-                              onClick={() => setDialCode(code)}
-                            >
-                              {label}
-                            </button>
-                          ))}
+                        <div className="relative">
+                          <MapPin
+                            size={15}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                          />
+                          <input
+                            autoComplete="address-level2"
+                            required
+                            maxLength={100}
+                            placeholder="Paris, Alger, Lyon…"
+                            value={input.city}
+                            onChange={(e) => set("city", e.target.value)}
+                            className="!pl-9"
+                          />
                         </div>
-                      </div>
-                      <label>
-                        Téléphone
-                        <input
-                          type="tel"
-                          autoComplete="tel-national"
-                          required
-                          maxLength={20}
-                          placeholder="6 12 34 56 78"
-                          value={input.phone}
-                          onChange={(e) => set("phone", e.target.value)}
-                        />
                       </label>
                     </div>
+                    <CountrySelect
+                      label="Pays de résidence"
+                      value={countryIso}
+                      onChange={(country) => setCountryIso(country.iso)}
+                      required
+                    />
+                    <PhoneInput
+                      label="Téléphone mobile"
+                      countryIso={countryIso}
+                      value={input.phone}
+                      onChange={(e164) => set("phone", e164)}
+                      onCountryChange={(country) => setCountryIso(country.iso)}
+                      required
+                      error={
+                        error && !/^\+[1-9]\d{6,14}$/.test(input.phone.trim())
+                          ? "Numéro requis au format international."
+                          : undefined
+                      }
+                    />
                   </>
                 )}
                 {step === 2 && (
                   <>
                     <label>
                       Mot de passe
-                      <span className="bv-password-field">
+                      <span className="bv-password-field relative">
+                        <Lock
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none z-10"
+                        />
                         <input
                           type={visible ? "text" : "password"}
                           autoComplete="new-password"
@@ -764,6 +800,7 @@ export function RegisterPage() {
                           value={input.password}
                           onChange={(e) => set("password", e.target.value)}
                           aria-describedby="bv-password-criteria"
+                          className="!pl-9"
                         />
                         <button
                           type="button"
@@ -811,13 +848,18 @@ export function RegisterPage() {
                     </ul>
                     <label>
                       Confirmer le mot de passe
-                      <span className="bv-password-field">
+                      <span className="bv-password-field relative">
+                        <Lock
+                          size={15}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none z-10"
+                        />
                         <input
                           type={confirmVisible ? "text" : "password"}
                           autoComplete="new-password"
                           required
                           value={confirmation}
                           onChange={(e) => setConfirmation(e.target.value)}
+                          className="!pl-9"
                         />
                         <button
                           type="button"
@@ -836,6 +878,11 @@ export function RegisterPage() {
                           )}
                         </button>
                       </span>
+                      {confirmation && input.password !== confirmation && (
+                        <span className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                          Les mots de passe ne correspondent pas.
+                        </span>
+                      )}
                     </label>
                   </>
                 )}

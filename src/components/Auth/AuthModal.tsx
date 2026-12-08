@@ -1,5 +1,14 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  Check,
+  Lock,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import type {
   Registration,
@@ -8,6 +17,7 @@ import type {
 import type { KycDocumentType } from "../../types/auth";
 import { Dialog } from "../marketplace/Dialog";
 import { CameraCapture } from "../common/CameraCapture";
+import { PhoneInput } from "../common/PhoneInput";
 
 const MAX_DATA_URL_BYTES = 2_800_000;
 
@@ -238,96 +248,139 @@ export function AuthModal({
               <>
                 <label>
                   Nom d’utilisateur
-                  <input
-                    required
-                    minLength={3}
-                    maxLength={40}
-                    autoComplete="username"
-                    value={profile.username}
-                    onChange={(e) => change("username", e.target.value)}
-                  />
+                  <div className="relative">
+                    <User
+                      size={15}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                    />
+                    <input
+                      required
+                      minLength={3}
+                      maxLength={40}
+                      autoComplete="username"
+                      value={profile.username}
+                      onChange={(e) => change("username", e.target.value)}
+                      className="!pl-9"
+                    />
+                  </div>
                 </label>
                 <div className="form-grid">
                   <label>
                     Prénom
-                    <input
-                      required
-                      maxLength={80}
-                      autoComplete="given-name"
-                      value={profile.firstName}
-                      onChange={(e) => change("firstName", e.target.value)}
-                    />
+                    <div className="relative">
+                      <User
+                        size={15}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                      />
+                      <input
+                        required
+                        maxLength={80}
+                        autoComplete="given-name"
+                        value={profile.firstName}
+                        onChange={(e) => change("firstName", e.target.value)}
+                        className="!pl-9"
+                      />
+                    </div>
                   </label>
                   <label>
                     Nom
-                    <input
-                      required
-                      maxLength={80}
-                      autoComplete="family-name"
-                      value={profile.lastName}
-                      onChange={(e) => change("lastName", e.target.value)}
-                    />
+                    <div className="relative">
+                      <User
+                        size={15}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                      />
+                      <input
+                        required
+                        maxLength={80}
+                        autoComplete="family-name"
+                        value={profile.lastName}
+                        onChange={(e) => change("lastName", e.target.value)}
+                        className="!pl-9"
+                      />
+                    </div>
                   </label>
                   <label>
                     Date de naissance
-                    <input
-                      required
-                      type="date"
-                      autoComplete="bday"
-                      max={new Date().toLocaleDateString("en-CA")}
-                      value={profile.birthDate}
-                      onChange={(e) => change("birthDate", e.target.value)}
-                    />
+                    <div className="relative">
+                      <Calendar
+                        size={15}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                      />
+                      <input
+                        required
+                        type="date"
+                        autoComplete="bday"
+                        max={new Date().toLocaleDateString("en-CA")}
+                        value={profile.birthDate}
+                        onChange={(e) => change("birthDate", e.target.value)}
+                        className="!pl-9"
+                      />
+                    </div>
                   </label>
                   <label>
                     Ville
-                    <input
-                      required
-                      maxLength={100}
-                      autoComplete="address-level2"
-                      value={profile.city}
-                      onChange={(e) => change("city", e.target.value)}
-                    />
+                    <div className="relative">
+                      <MapPin
+                        size={15}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                      />
+                      <input
+                        required
+                        maxLength={100}
+                        autoComplete="address-level2"
+                        value={profile.city}
+                        onChange={(e) => change("city", e.target.value)}
+                        className="!pl-9"
+                      />
+                    </div>
                   </label>
                 </div>
-                <label>
-                  Téléphone
-                  <input
-                    required
-                    type="tel"
-                    autoComplete="tel"
-                    minLength={6}
-                    maxLength={25}
-                    value={profile.phone}
-                    onChange={(e) => change("phone", e.target.value)}
-                  />
-                </label>
+                <PhoneInput
+                  label="Téléphone"
+                  required
+                  value={profile.phone}
+                  onChange={(e164) => change("phone", e164)}
+                />
               </>
             )}
             <label>
               Adresse e-mail
-              <input
-                required
-                name="email"
-                placeholder="vous@exemple.fr"
-                type="email"
-                autoComplete="email"
-                value={profile.email}
-                onChange={(e) => change("email", e.target.value)}
-              />
+              <div className="relative">
+                <Mail
+                  size={15}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                />
+                <input
+                  required
+                  name="email"
+                  placeholder="vous@exemple.fr"
+                  type="email"
+                  autoComplete="email"
+                  value={profile.email}
+                  onChange={(e) => change("email", e.target.value)}
+                  className="!pl-9"
+                />
+              </div>
             </label>
             <label>
               Mot de passe
-              <input
-                required
-                type="password"
-                minLength={tab === "register" ? 8 : undefined}
-                autoComplete={
-                  tab === "register" ? "new-password" : "current-password"
-                }
-                value={profile.password}
-                onChange={(e) => change("password", e.target.value)}
-              />
+              <div className="relative">
+                <Lock
+                  size={15}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 pointer-events-none"
+                />
+                <input
+                  required
+                  type="password"
+                  minLength={tab === "register" ? 8 : undefined}
+                  autoComplete={
+                    tab === "register" ? "new-password" : "current-password"
+                  }
+                  value={profile.password}
+                  onChange={(e) => change("password", e.target.value)}
+                  className="!pl-9"
+                />
+              </div>
               {tab === "register" && <small>Au moins 8 caractères.</small>}
             </label>
             {tab === "register" && (

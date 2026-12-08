@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import {
+  AlertCircle,
   ArrowDownLeft,
   ArrowUpRight,
   Check,
   CheckCircle2,
   CreditCard,
   Download,
+  Euro,
   Landmark,
   LockKeyhole,
   ShieldCheck,
@@ -62,19 +64,19 @@ export function WalletView({
   );
 
   return (
-    <section className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-white py-6 sm:py-8 px-4 sm:px-6 transition-colors">
+    <section className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 py-6 sm:py-8 px-4 sm:px-6 transition-colors">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* En-tête Néo-banque */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">
-              <ShieldCheck size={14} className="text-[#059669]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-bold text-neutral-700 dark:text-neutral-200 mb-3">
+              <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
               Portefeuille Séquestre &amp; Virements SEPA / RIB
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-100">
               Mon Portefeuille
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
               Gérez vos fonds disponibles, vos cautions sous séquestre et vos virements instantanés.
             </p>
           </div>
@@ -82,7 +84,7 @@ export function WalletView({
             type="button"
             onClick={() => setTransferOpen(true)}
             disabled={available <= 0}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:text-slate-500 dark:disabled:text-slate-400 disabled:border disabled:border-[#E2E8F0] dark:disabled:border-slate-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:cursor-not-allowed tabular-nums"
+            className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-neutral-100 dark:disabled:bg-neutral-800 disabled:text-neutral-500 dark:disabled:text-neutral-400 disabled:border disabled:border-neutral-200 dark:disabled:border-neutral-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:cursor-not-allowed tabular-nums"
           >
             <ArrowUpRight size={18} />
             {available > 0
@@ -195,60 +197,67 @@ export function WalletView({
           </div>
 
           {/* Carte Validation visuelle instantanée du RIB 20 chiffres / IBAN */}
-          <div className="lg:col-span-5 bg-[#FFFFFF] dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 tabular-nums">
+          <div className="lg:col-span-5 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 flex flex-col justify-between gap-4 tabular-nums">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <CreditCard size={14} className="text-slate-700 dark:text-slate-300" />
+                <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
+                  <CreditCard size={14} className="text-neutral-700 dark:text-neutral-300" />
                   Compte de versement
                 </span>
                 {isBankValid ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#059669]/10 text-[#059669] dark:text-emerald-400 text-xs font-bold whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold whitespace-nowrap shrink-0">
                     <CheckCircle2 size={13} className="shrink-0" />
                     {isRib20 ? "RIB 20 chiffres valide" : "IBAN valide"}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-xs font-semibold tabular-nums whitespace-nowrap shrink-0">
                     {/^\d+$/.test(cleanBank)
                       ? `${digitsOnly.length} / 20 chiffres`
                       : `${cleanBank.length} caractères`}
                   </span>
                 )}
               </div>
-              <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              <h2 className="text-base font-extrabold text-neutral-900 dark:text-neutral-100">
                 Validation instantanée RIB 20 chiffres / IBAN
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 Saisissez un RIB bancaire à 20 chiffres (Algérie / Maghreb) ou un IBAN européen (FR, ES, DE, IT…) pour vérifier instantanément vos coordonnées.
               </p>
             </div>
 
             <div className="space-y-3">
-              <label className="block">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 block">
                   Numéro RIB (20 chiffres) ou IBAN
                 </span>
-                <input
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={bankInput}
-                  onChange={(e) => setBankInput(e.target.value.toUpperCase())}
-                  placeholder="Ex: 00799999000123456789 ou FR76..."
-                  aria-label="Numéro RIB 20 chiffres ou IBAN"
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tabular-nums outline-none transition-colors ${
-                    isBankValid
-                      ? "border-[#059669] bg-[#059669]/5 text-slate-900 dark:text-white"
-                      : "border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-slate-900 dark:text-white focus:border-[#2563EB]"
-                  }`}
-                />
+                <div className="relative">
+                  <CreditCard
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                  />
+                  <input
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={bankInput}
+                    onChange={(e) => setBankInput(e.target.value.toUpperCase())}
+                    placeholder="Ex: 00799999000123456789 ou FR76..."
+                    aria-label="Numéro RIB 20 chiffres ou IBAN"
+                    className={`w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm font-mono tabular-nums focus:outline-none focus:ring-2 transition-colors ${
+                      isBankValid
+                        ? "border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 text-neutral-900 dark:text-neutral-100 focus:ring-emerald-500/20"
+                        : "border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 text-neutral-900 dark:text-neutral-100 focus:ring-indigo-500/20 focus:border-indigo-500"
+                    }`}
+                  />
+                </div>
               </label>
 
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setBankInput("00799999000123456789")}
-                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer tabular-nums"
+                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 cursor-pointer tabular-nums"
                 >
                   Tester RIB 20 chiffres
                 </button>
@@ -257,25 +266,27 @@ export function WalletView({
                   onClick={() =>
                     setBankInput("FR76 3000 6000 0112 3456 7890 189")
                   }
-                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer tabular-nums"
+                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 cursor-pointer tabular-nums"
                 >
                   Tester IBAN FR
                 </button>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
+            <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3">
               <div className="text-xs">
                 {isRib20 ? (
-                  <span className="font-bold text-[#059669]">
-                    ✓ Format RIB national 20 chiffres certifié
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                    <Check size={13} className="shrink-0" />
+                    <span>Format RIB national 20 chiffres certifié</span>
                   </span>
                 ) : isIbanValid ? (
-                  <span className="font-bold text-[#059669]">
-                    ✓ Clé IBAN ISO-13616 (Modulo 97) certifiée
+                  <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                    <Check size={13} className="shrink-0" />
+                    <span>Clé IBAN ISO-13616 (Modulo 97) certifiée</span>
                   </span>
                 ) : (
-                  <span className="text-slate-500">
+                  <span className="text-neutral-500 dark:text-neutral-400">
                     Attendu : 20 chiffres (RIB) ou IBAN valide
                   </span>
                 )}
@@ -284,7 +295,7 @@ export function WalletView({
                 type="button"
                 onClick={() => setTransferOpen(true)}
                 disabled={available <= 0}
-                className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 disabled:bg-slate-100 disabled:text-slate-500 disabled:border disabled:border-[#E2E8F0] text-white text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
+                className="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-neutral-100 dark:disabled:bg-neutral-800 disabled:text-neutral-500 dark:disabled:text-neutral-400 disabled:border disabled:border-neutral-200 dark:disabled:border-neutral-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed shrink-0"
               >
                 Virer
               </button>
@@ -299,88 +310,88 @@ export function WalletView({
         >
           {/* KPI 1 : Disponible */}
           <section
-            className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 flex flex-col justify-between gap-3"
+            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between gap-3"
             aria-label="Solde disponible"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Disponible
               </span>
-              <span className="w-8 h-8 rounded-xl bg-[#059669]/10 text-[#059669] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <Wallet size={16} />
               </span>
             </div>
             <strong
-              className="text-2xl sm:text-3xl font-extrabold text-[#059669] tracking-tight tabular-nums"
+              className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums"
               data-testid="available-balance"
             >
               {money(available)}
             </strong>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               Prêt pour virement immédiat vers votre RIB ou IBAN.
             </p>
           </section>
 
           {/* KPI 2 : Séquestre */}
           <section
-            className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 flex flex-col justify-between gap-3"
+            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between gap-3"
             aria-label="Fonds sous séquestre actifs"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Séquestre
               </span>
-              <span className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center">
                 <LockKeyhole size={16} />
               </span>
             </div>
             <strong
-              className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums"
+              className="text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-neutral-100 tracking-tight tabular-nums"
               data-testid="escrow-balance"
             >
               {money(escrow)}
             </strong>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               Fonds protégés débloqués dès validation du code PIN à 4 chiffres.
             </p>
           </section>
 
           {/* KPI 3 : Gains totaux */}
           <section
-            className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 flex flex-col justify-between gap-3"
+            className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between gap-3"
             aria-label="Gains totaux cumulés"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Gains totaux
               </span>
-              <span className="w-8 h-8 rounded-xl bg-[#059669]/10 text-[#059669] flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <TrendingUp size={16} />
               </span>
             </div>
             <strong
-              className="text-2xl sm:text-3xl font-extrabold text-[#059669] tracking-tight tabular-nums"
+              className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight tabular-nums"
               data-testid="total-gains-balance"
             >
               {money(totalGains)}
             </strong>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               Cumul des rémunérations débloquées sur vos missions livrées.
             </p>
           </section>
         </div>
 
-        {/* Historique de transactions aéré dans des cartes #FFFFFF (1px solid #E2E8F0, rounded-2xl) */}
+        {/* Historique de transactions aéré dans des cartes */}
         <section className="space-y-4 pt-2" aria-labelledby="history-title">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2
                 id="history-title"
-                className="text-lg font-extrabold text-slate-900"
+                className="text-lg font-extrabold text-neutral-900 dark:text-neutral-100"
               >
                 Historique des transactions
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Toutes vos opérations séquestrées, débloquées et virements bancaires ({transactions.length} opérations).
               </p>
             </div>
@@ -399,8 +410,8 @@ export function WalletView({
                   onClick={() => setFilter(status)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     filter === status
-                      ? "bg-[#0F172A] text-white border-[#0F172A]"
-                      : "bg-[#FFFFFF] text-slate-600 border-[#E2E8F0] hover:bg-slate-50"
+                      ? "bg-indigo-600 text-white border-indigo-600"
+                      : "bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800"
                   }`}
                 >
                   {status}
@@ -419,16 +430,16 @@ export function WalletView({
               return (
                 <li
                   key={t.id}
-                  className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 tabular-nums"
+                  className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 tabular-nums"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                     <span
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                         isReleased
-                          ? "bg-[#059669]/10 text-[#059669]"
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
                           : isHeld
-                            ? "bg-slate-100 text-slate-700"
-                            : "bg-slate-100 text-slate-600"
+                            ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+                            : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
                       }`}
                       aria-hidden="true"
                     >
@@ -441,13 +452,13 @@ export function WalletView({
                       )}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-slate-900 truncate">
+                      <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate">
                         {t.title}
                       </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">{t.detail}</p>
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{t.detail}</p>
                       <time
                         dateTime={t.at}
-                        className="block text-[11px] text-slate-400 mt-1 tabular-nums"
+                        className="block text-[11px] text-neutral-400 dark:text-neutral-500 mt-1 tabular-nums"
                       >
                         {new Date(t.at).toLocaleDateString("fr-FR", {
                           day: "numeric",
@@ -458,11 +469,11 @@ export function WalletView({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0]">
+                  <div className="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-neutral-200 dark:border-neutral-800">
                     <div className="text-left sm:text-right">
                       <strong
                         className={`block text-base font-extrabold tabular-nums ${
-                          isReleased ? "text-[#059669]" : "text-slate-900"
+                          isReleased ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-900 dark:text-neutral-100"
                         }`}
                       >
                         {isReleased ? "+" : ""}
@@ -471,10 +482,10 @@ export function WalletView({
                       <span
                         className={`inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                           isReleased
-                            ? "bg-[#059669]/10 text-[#059669]"
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
                             : isHeld
-                              ? "bg-slate-100 text-slate-700"
-                              : "bg-slate-100 text-slate-600"
+                              ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
                         }`}
                       >
                         {t.status}
@@ -482,7 +493,7 @@ export function WalletView({
                     </div>
                     <button
                       type="button"
-                      className="w-9 h-9 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-9 h-9 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       aria-label={`Télécharger le reçu de ${t.title}`}
                       title="Télécharger le relevé de l’opération (.txt)"
                       onClick={() => downloadReceipt(t)}
@@ -496,7 +507,7 @@ export function WalletView({
           </ul>
 
           {!visible.length && (
-            <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-8 text-center text-sm text-slate-500">
+            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
               Aucune transaction dans cette catégorie.
             </div>
           )}
@@ -576,30 +587,30 @@ function TransferDialog({
           className="transfer-success space-y-4 text-center tabular-nums"
           role="status"
         >
-          <span className="w-14 h-14 rounded-full bg-[#059669]/10 text-[#059669] mx-auto flex items-center justify-center">
+          <span className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
             <Check size={28} />
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900">
+          <h3 className="text-lg font-extrabold text-neutral-900 dark:text-neutral-100">
             Demande de virement enregistrée
           </h3>
-          <strong className="block text-3xl font-black text-[#059669] tabular-nums">
+          <strong className="block text-3xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
             {money(-receipt.cents)}
           </strong>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
             Vers le compte {masked}. Votre solde et votre historique ont été mis
             à jour.
           </p>
           <div className="flex flex-col sm:flex-row gap-2 pt-2">
             <button
               type="button"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] text-slate-700 text-xs font-bold"
+              className="flex-1 inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 text-xs font-bold cursor-pointer"
               onClick={() => downloadReceipt(receipt)}
             >
               <Download size={16} /> Télécharger le reçu
             </button>
             <button
               type="button"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#2563EB] text-white text-xs font-bold"
+              className="flex-1 inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
               onClick={onClose}
             >
               Terminer
@@ -631,14 +642,14 @@ function TransferDialog({
           }}
         >
           <div
-            className="bg-[#0F172A] text-white rounded-2xl p-5 border border-slate-800 space-y-4 tabular-nums"
+            className="bg-[#0F172A] text-white rounded-2xl p-5 border border-neutral-800 space-y-4 tabular-nums"
             aria-label="Aperçu de votre compte destinataire"
           >
             <div className="flex items-center justify-between text-xs">
-              <strong className="uppercase tracking-wider text-slate-300">
+              <strong className="uppercase tracking-wider text-neutral-300">
                 BagVoyage Metal
               </strong>
-              <span className="text-[#059669] font-bold">
+              <span className="text-emerald-400 font-bold">
                 {isRib20
                   ? "RIB ALGÉRIE (20 CHIFFRES)"
                   : isIbanValid
@@ -647,7 +658,7 @@ function TransferDialog({
               </span>
             </div>
             <div
-              className="flex flex-wrap gap-2 font-mono text-sm text-slate-100 tabular-nums"
+              className="flex flex-wrap gap-2 font-mono text-sm text-neutral-100 tabular-nums"
               aria-label="Coordonnées saisies"
             >
               {(() => {
@@ -664,11 +675,11 @@ function TransferDialog({
                 ));
               })()}
             </div>
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-neutral-400">
               <span>Virement sans frais (0,00 €)</span>
               <span
                 className={`inline-flex items-center gap-1 font-bold ${
-                  isAccountValid ? "text-[#059669]" : "text-amber-400"
+                  isAccountValid ? "text-emerald-400" : "text-amber-400"
                 }`}
               >
                 <ShieldCheck size={14} />
@@ -680,34 +691,34 @@ function TransferDialog({
           </div>
 
           {review ? (
-            <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 space-y-3 tabular-nums">
-              <h3 className="text-base font-extrabold text-slate-900">
+            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-5 space-y-3 tabular-nums">
+              <h3 className="text-base font-extrabold text-neutral-900 dark:text-neutral-100">
                 Vérifier votre virement
               </h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Compte destinataire</dt>
-                  <dd className="font-bold text-slate-900">{masked}</dd>
+                  <dt className="text-neutral-500 dark:text-neutral-400">Compte destinataire</dt>
+                  <dd className="font-bold text-neutral-900 dark:text-neutral-100">{masked}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Montant</dt>
-                  <dd className="font-extrabold text-[#059669]">
+                  <dt className="text-neutral-500 dark:text-neutral-400">Montant</dt>
+                  <dd className="font-extrabold text-emerald-600 dark:text-emerald-400">
                     {money(cents)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-500">Frais estimés</dt>
-                  <dd className="font-bold text-[#059669]">0,00 €</dd>
+                  <dt className="text-neutral-500 dark:text-neutral-400">Frais estimés</dt>
+                  <dd className="font-bold text-emerald-600 dark:text-emerald-400">0,00 €</dd>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#E2E8F0]">
-                  <dt className="text-slate-500">Solde après virement</dt>
-                  <dd className="font-bold text-slate-900">
+                <div className="flex justify-between pt-2 border-t border-neutral-200 dark:border-neutral-800">
+                  <dt className="text-neutral-500 dark:text-neutral-400">Solde après virement</dt>
+                  <dd className="font-bold text-neutral-900 dark:text-neutral-100">
                     {money(available - cents)}
                   </dd>
                 </div>
               </dl>
               <button
-                className="w-full py-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold text-slate-700"
+                className="w-full h-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 text-xs font-bold text-neutral-700 dark:text-neutral-200 cursor-pointer"
                 type="button"
                 onClick={() => setReview(false)}
               >
@@ -716,36 +727,52 @@ function TransferDialog({
             </div>
           ) : (
             <>
-              <label className="block space-y-1">
-                <span className="text-xs font-bold text-slate-700">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
                   IBAN ou RIB à 20 chiffres
                 </span>
-                <input
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={iban}
-                  onChange={(e) => {
-                    setIban(e.target.value.toUpperCase());
-                    if (error) setError("");
-                  }}
-                  placeholder="FR76 3000 6000 0112 3456 7890 189 ou RIB 20 chiffres"
-                  aria-invalid={!!error}
-                  aria-describedby={error ? "transfer-error" : undefined}
-                />
+                <div className="relative">
+                  <CreditCard
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                  />
+                  <input
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={iban}
+                    onChange={(e) => {
+                      setIban(e.target.value.toUpperCase());
+                      if (error) setError("");
+                    }}
+                    placeholder="FR76 3000 6000 0112 3456 7890 189 ou RIB 20 chiffres"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? "transfer-error" : undefined}
+                    className="!w-full !h-11 !pl-10 !pr-3.5 !rounded-xl !border !border-neutral-200 dark:!border-neutral-800 !bg-white dark:!bg-neutral-900 !text-sm !font-mono !text-neutral-900 dark:!text-neutral-100 placeholder:!text-neutral-400 dark:placeholder:!text-neutral-500 focus:!outline-none focus:!ring-2 focus:!ring-indigo-500/20 focus:!border-indigo-500 transition-colors"
+                  />
+                </div>
               </label>
-              <label className="block space-y-1">
-                <span className="text-xs font-bold text-slate-700">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
                   Code BIC/SWIFT (facultatif)
                 </span>
-                <input
-                  value={bic}
-                  onChange={(e) =>
-                    setBic(e.target.value.toUpperCase().replace(/\s/g, ""))
-                  }
-                  maxLength={11}
-                  placeholder="Ex. AGRIFRPP"
-                  autoComplete="off"
-                />
+                <div className="relative">
+                  <Landmark
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                  />
+                  <input
+                    value={bic}
+                    onChange={(e) =>
+                      setBic(e.target.value.toUpperCase().replace(/\s/g, ""))
+                    }
+                    maxLength={11}
+                    placeholder="Ex. AGRIFRPP"
+                    autoComplete="off"
+                    className="!w-full !h-11 !pl-10 !pr-3.5 !rounded-xl !border !border-neutral-200 dark:!border-neutral-800 !bg-white dark:!bg-neutral-900 !text-sm !font-mono !text-neutral-900 dark:!text-neutral-100 placeholder:!text-neutral-400 dark:placeholder:!text-neutral-500 focus:!outline-none focus:!ring-2 focus:!ring-indigo-500/20 focus:!border-indigo-500 transition-colors"
+                  />
+                </div>
               </label>
               <div
                 className="quick-withdrawals"
@@ -777,29 +804,42 @@ function TransferDialog({
                   Solde total
                 </button>
               </div>
-              <label className="block space-y-1">
-                <span className="text-xs font-bold text-slate-700">
+              <label className="block space-y-1.5">
+                <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
                   Montant du virement (€)
                 </span>
-                <input
-                  inputMode="decimal"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  aria-describedby="transfer-available"
-                />
+                <div className="relative">
+                  <Euro
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                  />
+                  <input
+                    inputMode="decimal"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    aria-describedby="transfer-available"
+                    className="!w-full !h-11 !pl-10 !pr-3.5 !rounded-xl !border !border-neutral-200 dark:!border-neutral-800 !bg-white dark:!bg-neutral-900 !text-sm !font-bold !text-neutral-900 dark:!text-neutral-100 focus:!outline-none focus:!ring-2 focus:!ring-indigo-500/20 focus:!border-indigo-500 tabular-nums transition-colors"
+                  />
+                </div>
               </label>
-              <p className="text-xs text-slate-500 tabular-nums" id="transfer-available">
-                Disponible : <strong className="text-[#059669]">{money(available)}</strong>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums" id="transfer-available">
+                Disponible : <strong className="text-emerald-600 dark:text-emerald-400">{money(available)}</strong>
               </p>
             </>
           )}
           {error && (
-            <p className="form-error" id="transfer-error" role="alert">
-              {error}
-            </p>
+            <div
+              className="rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-medium text-rose-700 dark:text-rose-200 flex items-start gap-2"
+              id="transfer-error"
+              role="alert"
+            >
+              <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+              <span>{error}</span>
+            </div>
           )}
           <button
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors cursor-pointer"
             type="submit"
           >
             <ArrowUpRight size={18} />

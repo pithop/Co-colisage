@@ -294,24 +294,39 @@ export function LoginPage() {
               <span>ou avec votre adresse e-mail</span>
             </div>
             <form className="bv-form" onSubmit={submit}>
-              <label>
-                Adresse e-mail
-                <input
-                  type="email"
-                  autoComplete="username"
-                  required
-                  maxLength={254}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="vous@exemple.fr"
-                />
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+                  Adresse e-mail
+                </span>
+                <div className="relative">
+                  <Mail
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                  />
+                  <input
+                    type="email"
+                    autoComplete="username"
+                    required
+                    maxLength={254}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="vous@exemple.fr"
+                    className="!h-11 !pl-10 !pr-3.5 !rounded-xl !border !border-neutral-200 dark:!border-neutral-800 !bg-white dark:!bg-neutral-900 !text-sm !text-neutral-900 dark:!text-neutral-100 placeholder:!text-neutral-400 dark:placeholder:!text-neutral-500 focus:!outline-none focus:!ring-2 focus:!ring-indigo-500/20 focus:!border-indigo-500 transition-colors"
+                  />
+                </div>
+                <small className="text-[11px] text-neutral-500 dark:text-neutral-400 font-normal">
+                  Saisissez l’adresse e-mail associée à votre compte.
+                </small>
               </label>
-              <label>
+              <label className="block space-y-1.5">
                 <div className="bv-label-row">
-                  <span>Mot de passe</span>
+                  <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+                    Mot de passe
+                  </span>
                   <a
                     href="#reset-password"
-                    className="bv-forgot-link"
+                    className="bv-forgot-link text-indigo-600 dark:text-indigo-400 hover:underline"
                     onClick={(e) => {
                       e.preventDefault();
                       openPasswordReset();
@@ -320,13 +335,20 @@ export function LoginPage() {
                     Mot de passe oublié ?
                   </a>
                 </div>
-                <span className="bv-password-field">
+                <span className="bv-password-field relative">
+                  <LockKeyhole
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 z-10"
+                  />
                   <input
                     type={visible ? "text" : "password"}
                     autoComplete="current-password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Votre mot de passe"
+                    className="!h-11 !pl-10 !pr-11 !rounded-xl !border !border-neutral-200 dark:!border-neutral-800 !bg-white dark:!bg-neutral-900 !text-sm !text-neutral-900 dark:!text-neutral-100 placeholder:!text-neutral-400 dark:placeholder:!text-neutral-500 focus:!outline-none focus:!ring-2 focus:!ring-indigo-500/20 focus:!border-indigo-500 transition-colors"
                   />
                   <button
                     type="button"
@@ -337,8 +359,9 @@ export function LoginPage() {
                     }
                     aria-pressed={visible}
                     onClick={() => setVisible(!visible)}
+                    className="text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-colors cursor-pointer"
                   >
-                    {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                    {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </span>
               </label>
@@ -351,11 +374,15 @@ export function LoginPage() {
                 Rester connecté sur cet appareil
               </label>
               {error && (
-                <p className="bv-error" role="alert">
-                  {error}
-                </p>
+                <div
+                  className="rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-medium text-rose-700 dark:text-rose-200 flex items-start gap-2"
+                  role="alert"
+                >
+                  <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  <span>{error}</span>
+                </div>
               )}
-              <button className="bv-primary" disabled={busy} type="submit">
+              <button className="bv-primary !h-11 !rounded-xl" disabled={busy} type="submit">
                 {busy ? "Connexion en cours…" : "Se connecter"}
                 <ArrowRight size={18} />
               </button>
@@ -380,35 +407,41 @@ export function LoginPage() {
           title="Réinitialiser votre mot de passe"
           onClose={() => setResetOpen(false)}
         >
-          <div className="space-y-4 text-slate-800 dark:text-slate-100">
+          <div className="space-y-4 text-neutral-900 dark:text-neutral-100">
             {resetStep === "request" && (
               <form onSubmit={handleRequestResetCode} className="space-y-4">
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                   Saisissez l’adresse e-mail associée à votre compte. Un code
                   de vérification à 6 chiffres valable 10 minutes vous sera
                   transmis.
                 </p>
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                    <Mail size={14} />
+                  <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
                     Adresse e-mail
                   </span>
-                  <input
-                    type="email"
-                    required
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="vous@exemple.fr"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
+                  <div className="relative">
+                    <Mail
+                      size={16}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      placeholder="vous@exemple.fr"
+                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
                 </label>
 
                 {resetError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2"
+                    className="rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-medium text-rose-700 dark:text-rose-200 flex items-start gap-2"
                   >
-                    <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                    <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                     <span>{resetError}</span>
                   </div>
                 )}
@@ -417,14 +450,14 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setResetOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    className="h-11 px-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
                   >
                     Annuler
                   </button>
                   <button
                     type="submit"
                     disabled={resetBusy}
-                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5"
+                    className="h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <KeyRound size={14} />
                     {resetBusy ? "Envoi…" : "Envoyer le code"}
@@ -438,7 +471,7 @@ export function LoginPage() {
                 {resetStatus && (
                   <div
                     role="status"
-                    className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2"
+                    className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2"
                   >
                     <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
                     <span>{resetStatus}</span>
@@ -446,33 +479,46 @@ export function LoginPage() {
                 )}
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
                     Code reçu par e-mail (6 chiffres)
                   </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    maxLength={10}
-                    value={resetCode}
-                    onChange={(e) => setResetCode(e.target.value)}
-                    placeholder="123456"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono tracking-widest text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
+                  <div className="relative">
+                    <KeyRound
+                      size={16}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                    />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      maxLength={10}
+                      value={resetCode}
+                      onChange={(e) => setResetCode(e.target.value)}
+                      placeholder="123456"
+                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm font-mono tracking-widest text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">
                     Nouveau mot de passe (min. 8 caractères)
                   </span>
                   <div className="relative flex items-center">
+                    <LockKeyhole
+                      size={16}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
+                    />
                     <input
                       type={resetPasswordVisible ? "text" : "password"}
                       required
                       minLength={8}
                       value={resetPasswordValue}
                       onChange={(e) => setResetPasswordValue(e.target.value)}
-                      className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Minimum 8 caractères"
+                      className="w-full h-11 pl-10 pr-10 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
                     />
                     <button
                       type="button"
@@ -480,7 +526,7 @@ export function LoginPage() {
                         setResetPasswordVisible(!resetPasswordVisible)
                       }
                       aria-label="Afficher le mot de passe"
-                      className="absolute right-2.5 text-slate-400 hover:text-slate-600"
+                      className="absolute right-3 text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300 cursor-pointer"
                     >
                       {resetPasswordVisible ? (
                         <EyeOff size={17} />
@@ -494,9 +540,9 @@ export function LoginPage() {
                 {resetError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2"
+                    className="rounded-xl border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-medium text-rose-700 dark:text-rose-200 flex items-start gap-2"
                   >
-                    <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                    <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                     <span>{resetError}</span>
                   </div>
                 )}
@@ -508,14 +554,14 @@ export function LoginPage() {
                       setResetStep("request");
                       setResetError("");
                     }}
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                    className="h-11 px-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
                   >
                     Renvoyer un code
                   </button>
                   <button
                     type="submit"
                     disabled={resetBusy}
-                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5"
+                    className="h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <CheckCircle2 size={14} />
                     {resetBusy
@@ -528,10 +574,10 @@ export function LoginPage() {
 
             {resetStep === "done" && (
               <div className="space-y-4 py-2">
-                <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 p-4 flex items-start gap-3">
+                <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/30 p-4 flex items-start gap-3">
                   <CheckCircle2
                     size={20}
-                    className="text-emerald-600 shrink-0 mt-0.5"
+                    className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
                   />
                   <div className="text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
                     <p className="font-bold">
@@ -546,7 +592,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setResetOpen(false)}
-                  className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                  className="w-full h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Revenir à la connexion
                 </button>

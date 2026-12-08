@@ -29,6 +29,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { ThemeToggle } from "../common/ThemeToggle";
+import { CountrySelect, PhoneInput } from "../common/PhoneInput";
 import { LanguageSelector } from "../../context/LanguageContext";
 import {
   apiSendEmailCode,
@@ -112,6 +113,7 @@ export function Profile({
     name: user?.name || userName || "",
     phone: user?.phone || "",
     city: user?.city || "",
+    country: user?.country || "",
     homeAirport: user?.homeAirport || "",
     bio: user?.bio || "",
     iban: user?.iban || "",
@@ -136,6 +138,7 @@ export function Profile({
         name: user.name || "",
         phone: user.phone || "",
         city: user.city || "",
+        country: user.country || "",
         homeAirport: user.homeAirport || "",
         bio: user.bio || "",
         iban: user.iban || "",
@@ -145,6 +148,7 @@ export function Profile({
         name: userName || "",
         phone: "",
         city: "",
+        country: "",
         homeAirport: "",
         bio: "",
         iban: "",
@@ -179,6 +183,7 @@ export function Profile({
         lastName: parts.slice(1).join(" ") || "",
         phone: profileForm.phone.trim(),
         city: profileForm.city.trim(),
+        country: profileForm.country.trim(),
         homeAirport: profileForm.homeAirport.trim().toUpperCase(),
         bio: profileForm.bio.trim(),
         iban: profileForm.iban.trim(),
@@ -849,7 +854,7 @@ export function Profile({
           <form onSubmit={handleSaveProfile} className="space-y-4 pt-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block">
                   Nom et prénom
                 </label>
                 <input
@@ -859,28 +864,36 @@ export function Profile({
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, name: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
-                  Téléphone
-                </label>
-                <input
-                  type="tel"
+                <PhoneInput
+                  label="Téléphone"
                   required
                   value={profileForm.phone}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, phone: e.target.value })
+                  onChange={(e164) =>
+                    setProfileForm((prev) => ({ ...prev, phone: e164 }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                <CountrySelect
+                  label="Pays de résidence"
+                  value={profileForm.country}
+                  onChange={(country) =>
+                    setProfileForm((prev) => ({
+                      ...prev,
+                      country: country.name,
+                    }))
+                  }
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block">
                   Ville de résidence
                 </label>
                 <input
@@ -889,11 +902,11 @@ export function Profile({
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, city: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 block">
                   Aéroport de rattachement
                 </label>
                 <input
@@ -906,7 +919,7 @@ export function Profile({
                       homeAirport: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -986,7 +999,11 @@ export function Profile({
                 Localisation
               </span>
               <strong className="text-xs text-slate-900 dark:text-white block">
-                {profileForm.city || "Ville non renseignée"}
+                {profileForm.city
+                  ? profileForm.country
+                    ? `${profileForm.city}, ${profileForm.country}`
+                    : profileForm.city
+                  : profileForm.country || "Ville non renseignée"}
               </strong>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
                 Hub aérien : {profileForm.homeAirport || "Non défini"}

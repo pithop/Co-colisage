@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
+  Euro,
   FileText,
   Home,
   MapPin,
@@ -292,27 +293,27 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
       )}
 
       {/* 2-Segment Control: Offres & Transporteurs (Default) vs Express Form */}
-      <div className="grid grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] sm:grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 max-w-lg mx-auto border border-slate-200 dark:border-slate-700 shadow-2xs">
+      <div className="grid grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] sm:grid-cols-2 p-1 rounded-2xl bg-neutral-100 dark:bg-neutral-800/80 max-w-lg mx-auto border border-neutral-200 dark:border-neutral-700 shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
-          className={`py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 cursor-pointer min-w-0 ${
+          className={`h-11 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
             activeView === 'browse'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-xs'
+              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
           }`}
         >
-          <Truck size={14} className={`shrink-0 ${activeView === 'browse' ? 'text-blue-600 dark:text-blue-400' : ''}`} />
+          <Truck size={14} className={`shrink-0 ${activeView === 'browse' ? 'text-indigo-600 dark:text-indigo-400' : ''}`} />
           <span className="truncate">Offres ({_trips.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveView('send')}
-          className={`py-2.5 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 cursor-pointer min-w-0 ${
+          className={`h-11 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
             activeView === 'send'
-              ? 'bg-gradient-to-r from-[#06B6D4] to-[#0284C7] text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
           }`}
         >
           <Plus size={14} className="shrink-0" />
@@ -330,8 +331,8 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
         return (
           <section className="space-y-4 animate-in fade-in duration-200">
             {/* Compact 1-Row Route Filter (Fits Cleanly on Mobile Above Publications!) */}
-            <div className="p-2.5 sm:p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs space-y-2">
-              <div className="grid grid-cols-[1fr,auto,1fr] gap-1.5 sm:gap-2.5 items-center">
+            <div className="p-3 sm:p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-xs space-y-2">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-1.5 sm:gap-2.5 items-center">
                 <CityAutocomplete
                   name="carrierOrigin"
                   value={carrierOrigin}
@@ -348,7 +349,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                   }}
                   title="Inverser les villes"
                   aria-label="Inverser les villes"
-                  className="w-8 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
+                  className="w-9 h-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
                 >
                   <ArrowLeftRight size={14} />
                 </button>
@@ -368,7 +369,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                       setCarrierOrigin('');
                       setCarrierDestination('');
                     }}
-                    className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                   >
                     Effacer les filtres
                   </button>
@@ -380,10 +381,10 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             {parcelRequests.length > 0 && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span className="w-1.5 h-4 bg-[#06B6D4] rounded-full inline-block" />
+                  <h2 className="text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                    <span className="w-1.5 h-4 bg-indigo-500 rounded-full inline-block" />
                     <span>Colis demandés récents</span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 tabular-nums">
                       {parcelRequests.length}
                     </span>
                   </h2>
@@ -402,24 +403,24 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             )}
 
             <div className="flex items-center justify-between pt-1">
-              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <span className="w-1.5 h-4 bg-[#0284C7] rounded-full inline-block" />
+              <h2 className="text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                <span className="w-1.5 h-4 bg-indigo-600 rounded-full inline-block" />
                 <span>Trajets &amp; transporteurs acceptant des colis</span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 tabular-nums">
                   {filteredTrips.length}
                 </span>
               </h2>
             </div>
 
             {filteredTrips.length === 0 ? (
-              <div className="p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-center space-y-2.5">
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+              <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center space-y-2.5">
+                <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
                   Aucun transporteur trouvé pour cet itinéraire précis
                 </h3>
                 <button
                   type="button"
                   onClick={() => setActiveView('send')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer transition-colors"
                 >
                   <Package size={14} />
                   <span>Publier mon colis sur ce trajet</span>
@@ -444,15 +445,15 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
       {/* 2. Express 30-Second Parcel Creation Form (Progressive Disclosure) */}
       <form onSubmit={handleSubmit} className={`space-y-4 ${activeView === 'browse' ? 'hidden' : ''}`}>
         {/* EXPRESS CORE CARD: 3 Essential Fields -> Post in < 30 seconds */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-4 sm:px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-850 border-b border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">
-              <span className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#2563EB]">
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs">
+          <div className="px-4 sm:px-5 py-3.5 bg-neutral-50 dark:bg-neutral-950/60 border-b border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-extrabold text-xs sm:text-sm text-neutral-900 dark:text-neutral-100">
+              <span className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                 <Zap size={13} />
               </span>
               <span>Publication Express · Moins de 30 secondes</span>
             </div>
-            <span className="text-[11px] bg-[#FFFFFF] border border-[#E2E8F0] px-2.5 py-0.5 rounded-full font-semibold text-slate-700 tabular-nums">
+            <span className="text-[11px] bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-2.5 py-0.5 rounded-full font-semibold text-neutral-700 dark:text-neutral-300 tabular-nums">
               Volume : {volumeLitres} L · Poids volumétrique : {volumetricWeightKg} kg
             </span>
           </div>
@@ -461,15 +462,15 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             {/* Step 1: Trajet (Départ ↔ Arrivée + 1-Tap Corridors) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <label className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                   1. Itinéraire du colis
                 </label>
-                <span className="text-[10px] font-semibold text-slate-400">Monde entier</span>
+                <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">Monde entier</span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-2.5 items-end">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-2.5 items-end">
+                <div className="min-w-0">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     Départ
                   </label>
                   <CityAutocomplete
@@ -491,14 +492,14 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                     }}
                     title="Inverser le sens du trajet"
                     aria-label="Inverser le sens du trajet"
-                    className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                    className="w-11 h-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-all cursor-pointer active:scale-95"
                   >
                     <ArrowLeftRight size={16} />
                   </button>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                <div className="min-w-0">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     Destination
                   </label>
                   <CityAutocomplete
@@ -513,8 +514,8 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             </div>
 
             {/* Step 2: Format en 1 clic + Poids */}
-            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <div className="space-y-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+              <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                 2. Format du colis en 1 clic (remplit poids, volume et prix)
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -527,20 +528,20 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                       onClick={() => handleSelectPreset(preset)}
                       className={`p-2.5 rounded-xl border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                         isSelected
-                          ? 'border-2 border-blue-600 bg-blue-50/50 dark:bg-blue-950/30 shadow-xs'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300'
+                          ? 'border-2 border-indigo-600 bg-indigo-50/60 dark:bg-indigo-950/30 shadow-xs'
+                          : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-800/40 hover:border-neutral-300 dark:hover:border-neutral-700'
                       }`}
                     >
                       {isSelected && (
-                        <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                        <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center">
                           <Check size={10} strokeWidth={3} />
                         </div>
                       )}
                       <div>
-                        <span className="font-extrabold text-xs text-slate-900 dark:text-white block pr-4">
+                        <span className="font-extrabold text-xs text-neutral-900 dark:text-neutral-100 block pr-4">
                           {preset.name}
                         </span>
-                        <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5 tabular-nums">
+                        <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold block mt-0.5 tabular-nums">
                           ~{preset.defaultKg} kg · {preset.recommendedPrice} €
                         </span>
                       </div>
@@ -552,10 +553,10 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
               {/* Compact Weight Slider */}
               <div className="pt-1">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                  <label className="text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                     Ajuster le poids réel
                   </label>
-                  <span className="text-xs font-black text-blue-600 dark:text-blue-400 tabular-nums">
+                  <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
                     {weightKg} kg (facturé IATA : {billableWeightKg} kg)
                   </span>
                 </div>
@@ -570,42 +571,42 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                     setWeightKg(val);
                     setProposedPrice(String(Math.round(18 + val * 11)));
                   }}
-                  className="w-full accent-blue-600 cursor-pointer"
+                  className="w-full accent-indigo-600 cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Step 3: Prix & Publication Immédiate */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tabular-nums">
+            <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 tabular-nums">
               <div className="flex items-center gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     3. Votre budget (€)
                   </label>
-                  <div className="relative w-28">
-                    <span className="absolute left-3 top-2 text-slate-400 font-bold text-sm">€</span>
+                  <div className="relative w-32">
+                    <Euro size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
                     <input
                       type="number"
                       min="10"
                       value={proposedPrice}
                       onChange={(e) => setProposedPrice(e.target.value)}
-                      className="w-full pl-7 pr-2 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-600 bg-[#F8FAFC] dark:bg-slate-800 font-black text-sm text-slate-900 dark:text-white outline-none focus:border-[#2563EB] text-center tabular-nums"
+                      className="w-full h-11 pl-9 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
                     />
                   </div>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="inline-block px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#059669]/20 text-[#059669] font-extrabold text-xs whitespace-nowrap">
+                  <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs whitespace-nowrap">
                     Gain voyageur : ~{travelerNetReward} €
                   </span>
-                  <span className="block text-[11px] text-slate-500">
-                    Total séquestre : <strong>{totalShipperCost} €</strong>
+                  <span className="block text-[11px] text-neutral-500 dark:text-neutral-400">
+                    Total séquestre : <strong className="text-neutral-900 dark:text-neutral-100">{totalShipperCost} €</strong>
                   </span>
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="py-3.5 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer shadow-sm whitespace-nowrap"
+                className="h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer shadow-sm whitespace-nowrap"
               >
                 <Send size={16} strokeWidth={2.4} />
                 <span>Publier ma demande de colis ({billableWeightKg} kg)</span>
@@ -615,42 +616,42 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
         </div>
 
         {/* COLLAPSIBLE ADVANCED OPTIONS (Dimensions exactes, Simulateur 3D, Logistique, Sécurité, Photo, Destinataire) */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden">
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
           <button
             type="button"
             onClick={() => setShowAdvancedOptions(!showAdvancedOptions)}
             aria-expanded={showAdvancedOptions}
-            className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <Maximize2 size={15} className="text-[#2563EB] shrink-0" />
+              <Maximize2 size={15} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
               <div className="min-w-0">
-                <span className="block text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                <span className="block text-xs sm:text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
                   Options avancées (facultatif)
                 </span>
-                <span className="block text-[11px] text-slate-500 truncate">
+                <span className="block text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
                   Dimensions exactes (L×l×H), simulateur 3D, enlèvement domicile, fragile, photo, destinataire
                 </span>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 shrink-0">
+            <span className="px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[11px] font-bold text-neutral-700 dark:text-neutral-300 shrink-0">
               {showAdvancedOptions ? 'Masquer' : 'Afficher'}
             </span>
           </button>
 
           {showAdvancedOptions && (
-            <div className="p-4 sm:p-5 pt-2 border-t border-[#E2E8F0] dark:border-slate-800 space-y-5">
+            <div className="p-4 sm:p-5 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-5">
               {/* Interactive 3D Parcel Visualizer */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-blue-600 dark:text-blue-400" />
+                  <span className="text-xs font-bold text-neutral-900 dark:text-neutral-200 flex items-center gap-1.5">
+                    <Sparkles size={14} className="text-indigo-600 dark:text-indigo-400" />
                     Simulateur de Colis Dynamique 3D
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowVisualizer(!showVisualizer)}
-                    className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
+                    className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
                     {showVisualizer ? 'Masquer 3D' : 'Ouvrir 3D'}
                   </button>
@@ -669,13 +670,13 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
 
               {/* Custom Dimensions (L x W x H) */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <Maximize2 size={13} className="text-blue-600" />
+                <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
+                  <Maximize2 size={13} className="text-indigo-600 dark:text-indigo-400" />
                   Dimensions exactes (cm)
                 </span>
                 <div className="grid grid-cols-3 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Longueur (cm)
                     </label>
                     <input
@@ -687,11 +688,11 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                         setIsCustomDimensions(true);
                         setLengthCm(Number(e.target.value) || 10);
                       }}
-                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                      className="w-full h-11 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Largeur (cm)
                     </label>
                     <input
@@ -703,11 +704,11 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                         setIsCustomDimensions(true);
                         setWidthCm(Number(e.target.value) || 10);
                       }}
-                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                      className="w-full h-11 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Hauteur (cm)
                     </label>
                     <input
@@ -719,7 +720,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                         setIsCustomDimensions(true);
                         setHeightCm(Number(e.target.value) || 5);
                       }}
-                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-bold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
+                      className="w-full h-11 px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
                     />
                   </div>
                 </div>
@@ -727,7 +728,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
 
               {/* Category Chips */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider mb-2">
                   Catégorie de contenu
                 </label>
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label="Catégorie de marchandise">
@@ -746,8 +747,8 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                       type="button"
                       className={`text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
                         category === catId
-                          ? "bg-blue-600 text-white border-blue-600 shadow-xs"
-                          : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300"
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                          : "bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-300"
                       }`}
                       aria-pressed={category === catId}
                       onClick={() => setCategory(catId)}
@@ -761,7 +762,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
               {/* Logistics: Pickup & Delivery */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                     Collecte (Départ)
                   </label>
                   <button
@@ -769,29 +770,29 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                     onClick={() => setPickupOption('station_dropoff')}
                     className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
                       pickupOption === 'station_dropoff'
-                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                        ? 'border-2 border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
+                        : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/40'
                     }`}
                   >
-                    <MapPin size={16} className="text-blue-600 shrink-0" />
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">Dépôt au voyageur (Gratuit)</span>
+                    <MapPin size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100">Dépôt au voyageur (Gratuit)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setPickupOption('home_pickup')}
                     className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
                       pickupOption === 'home_pickup'
-                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                        ? 'border-2 border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
+                        : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/40'
                     }`}
                   >
-                    <Home size={16} className="text-blue-600 shrink-0" />
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">Enlèvement à domicile (+8 €)</span>
+                    <Home size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100">Enlèvement à domicile (+8 €)</span>
                   </button>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                     Remise (Arrivée)
                   </label>
                   <button
@@ -799,91 +800,97 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                     onClick={() => setDeliveryOption('station_meetup')}
                     className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
                       deliveryOption === 'station_meetup'
-                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                        ? 'border-2 border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
+                        : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/40'
                     }`}
                   >
-                    <User size={16} className="text-blue-600 shrink-0" />
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">Remise en main propre (Inclus)</span>
+                    <User size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100">Remise en main propre (Inclus)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeliveryOption('home_delivery')}
                     className={`w-full p-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
                       deliveryOption === 'home_delivery'
-                        ? 'border-2 border-blue-600 bg-blue-50/40 dark:bg-blue-950/30'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40'
+                        ? 'border-2 border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/30'
+                        : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-800/40'
                     }`}
                   >
-                    <Home size={16} className="text-blue-600 shrink-0" />
-                    <span className="font-bold text-xs text-slate-900 dark:text-white">Livraison à domicile (+10 €)</span>
+                    <Home size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100">Livraison à domicile (+10 €)</span>
                   </button>
                 </div>
               </div>
 
               {/* Security Checkboxes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
-                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
                     <AlertTriangle size={15} className="text-amber-500" />
                     Colis Fragile
                   </span>
-                  <input type="checkbox" checked={isFragile} onChange={(e) => setIsFragile(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                  <input type="checkbox" checked={isFragile} onChange={(e) => setIsFragile(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
                 </label>
-                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
-                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
-                    <BatteryCharging size={15} className="text-blue-600" />
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
+                    <BatteryCharging size={15} className="text-indigo-600 dark:text-indigo-400" />
                     Batterie Lithium incluse
                   </span>
-                  <input type="checkbox" checked={hasLithiumBattery} onChange={(e) => setHasLithiumBattery(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                  <input type="checkbox" checked={hasLithiumBattery} onChange={(e) => setHasLithiumBattery(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
                 </label>
-                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
-                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
                     <ShieldCheck size={15} className="text-emerald-500" />
                     Scellé de sécurité numéroté
                   </span>
-                  <input type="checkbox" checked={isTamperSealed} onChange={(e) => setIsTamperSealed(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                  <input type="checkbox" checked={isTamperSealed} onChange={(e) => setIsTamperSealed(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
                 </label>
-                <label className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 cursor-pointer">
-                  <span className="flex items-center gap-2 font-bold text-xs text-slate-900 dark:text-white">
-                    <FileText size={15} className="text-slate-600" />
+                <label className="flex items-center justify-between p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 cursor-pointer">
+                  <span className="flex items-center gap-2 font-bold text-xs text-neutral-900 dark:text-neutral-100">
+                    <FileText size={15} className="text-neutral-600 dark:text-neutral-400" />
                     Facture / Justificatif joint
                   </span>
-                  <input type="checkbox" checked={hasInvoice} onChange={(e) => setHasInvoice(e.target.checked)} className="w-4 h-4 accent-blue-600" />
+                  <input type="checkbox" checked={hasInvoice} onChange={(e) => setHasInvoice(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
                 </label>
               </div>
 
               {/* Recipient, Notes & Photo */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     Destinataire (Nom &amp; Téléphone)
                   </label>
-                  <input
-                    type="text"
-                    value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
-                    placeholder="Nom du destinataire (code PIN)"
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
-                  />
+                  <div className="relative">
+                    <User size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                    <input
+                      type="text"
+                      value={recipient}
+                      onChange={(e) => setRecipient(e.target.value)}
+                      placeholder="Nom du destinataire (code PIN)"
+                      className="w-full h-11 pl-10 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-medium text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     Instructions / Description
                   </label>
-                  <input
-                    type="text"
-                    value={parcelNotes}
-                    onChange={(e) => setParcelNotes(e.target.value)}
-                    placeholder="Ex : Boîte scellée, cabine uniquement..."
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600"
-                  />
+                  <div className="relative">
+                    <FileText size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                    <input
+                      type="text"
+                      value={parcelNotes}
+                      onChange={(e) => setParcelNotes(e.target.value)}
+                      placeholder="Ex : Boîte scellée, cabine uniquement..."
+                      className="w-full h-11 pl-10 pr-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-medium text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* Urgence d'expédition */}
               <div>
-                <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5">
                   Urgence souhaitée
                 </span>
                 <div className="grid grid-cols-3 gap-2">
@@ -892,10 +899,10 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                       key={level}
                       type="button"
                       onClick={() => setUrgency(level)}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      className={`h-11 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                         urgency === level
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                          : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                          : 'bg-neutral-50 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800'
                       }`}
                     >
                       {level}
@@ -904,12 +911,12 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
                 </div>
               </div>
 
-              <label className="relative flex items-center justify-center p-3 h-20 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 hover:border-blue-500 cursor-pointer transition-all overflow-hidden">
+              <label className="relative flex items-center justify-center p-3 h-20 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/40 hover:border-indigo-500 cursor-pointer transition-all overflow-hidden">
                 {photoPreview ? (
                   <img src={photoPreview} alt="Colis" className="w-full h-full object-cover rounded-lg" />
                 ) : (
-                  <div className="flex items-center gap-2.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                    <Camera size={16} className="text-blue-600" />
+                  <div className="flex items-center gap-2.5 text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                    <Camera size={16} className="text-indigo-600 dark:text-indigo-400" />
                     <span>Ajouter une photo du colis (facultatif)</span>
                   </div>
                 )}
@@ -923,11 +930,11 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
       {/* 4. Section "Mes demandes récentes" */}
       <section className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <span className="w-1.5 h-5 bg-blue-600 rounded-full inline-block" />
+          <h2 className="text-base font-extrabold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+            <span className="w-1.5 h-5 bg-indigo-600 rounded-full inline-block" />
             <span>Mes demandes d'envoi récentes</span>
             {parcelRequests.length > 0 && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
                 {parcelRequests.length}
               </span>
             )}
@@ -937,7 +944,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             <button
               type="button"
               onClick={onTracking}
-              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>Voir tout</span>
               <ChevronRight size={14} />
@@ -957,16 +964,16 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
             ))}
           </div>
         ) : (
-          <div className="p-8 sm:p-10 rounded-3xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto shadow-xs">
+          <div className="p-8 sm:p-10 rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 flex items-center justify-center mx-auto shadow-xs">
               <Package size={26} />
             </div>
 
             <div className="max-w-md mx-auto space-y-1">
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100">
                 Aucune demande d'envoi pour le moment
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Remplissez les informations ci-dessus et cliquez sur « Publier ma demande » pour trouver un voyageur certifié.
               </p>
             </div>
@@ -976,9 +983,9 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
 
       {/* 5. Floating Native-Style Mobile Action Capsule */}
       {activeView === 'send' && (
-        <div className="fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] inset-x-3 z-30 px-3.5 py-2 rounded-2xl bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-xl text-white border border-white/10 flex items-center justify-between gap-2.5 sm:hidden shadow-xl">
+        <div className="fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] inset-x-3 z-30 px-3.5 py-2 rounded-2xl bg-neutral-900/95 dark:bg-neutral-800/95 backdrop-blur-xl text-white border border-white/10 flex items-center justify-between gap-2.5 sm:hidden shadow-xl">
           <div className="min-w-0 flex-1">
-            <span className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider tabular-nums">
+            <span className="block text-[10px] font-bold text-neutral-300 uppercase tracking-wider tabular-nums">
               {weightKg} kg · {category.split("&")[0].trim()}
             </span>
             <span className="text-xs font-extrabold text-white truncate block">
@@ -988,7 +995,7 @@ export const BagAndGoPlatform: React.FC<BagAndGoPlatformProps> = ({
           <button
             type="button"
             onClick={handleSubmit}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all shrink-0 cursor-pointer whitespace-nowrap tabular-nums"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all shrink-0 cursor-pointer whitespace-nowrap tabular-nums"
           >
             <Send size={13} />
             <span>Publier ({proposedPrice} €)</span>

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeftRight,
   Building2,
+  Calendar,
   Camera,
   CheckCircle2,
   ChevronRight,
@@ -18,7 +20,7 @@ import {
   Store,
   Tag,
   Trash2,
-  ArrowLeftRight,
+  User,
 } from 'lucide-react';
 import { PurchaseRequest, Trip } from '../../data/marketplace';
 import { products } from '../../data/mockData';
@@ -306,37 +308,37 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       )}
 
       {/* Slim Single-Line Receipt Guarantee Pill (Zero 180px Text Wall on Mobile!) */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#A7F3D0] dark:border-emerald-900/50 bg-[#ECFDF5]/60 dark:bg-emerald-950/30">
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight min-w-0">
-          <FileCheck2 size={14} className="text-[#059669] shrink-0" />
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-xs font-bold text-neutral-800 dark:text-neutral-100 leading-tight min-w-0">
+          <FileCheck2 size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Garantie Transparence : Reçu &amp; Ticket de caisse officiel</span>
         </span>
-        <span className="text-[10px] bg-white dark:bg-slate-900 text-[#059669] border border-[#059669]/25 px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
+        <span className="text-[10px] bg-white dark:bg-neutral-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
           Anti-Fraude
         </span>
       </div>
 
       {/* 2-Segment Mode Switcher */}
-      <div className="grid grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] sm:grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 max-w-md mx-auto w-full shadow-2xs">
+      <div className="grid grid-cols-[minmax(0,0.68fr)_minmax(0,1.32fr)] sm:grid-cols-2 p-1 bg-neutral-100 dark:bg-neutral-800/80 rounded-2xl border border-neutral-200 dark:border-neutral-700 max-w-md mx-auto w-full shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView('browse')}
-          className={`py-2 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 cursor-pointer tabular-nums min-w-0 ${
+          className={`h-11 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer tabular-nums min-w-0 ${
             activeView === 'browse'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white shadow-xs'
+              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
           }`}
         >
-          <Search size={13} className={`shrink-0 ${activeView === 'browse' ? 'text-[#0284C7]' : ''}`} />
+          <Search size={13} className={`shrink-0 ${activeView === 'browse' ? 'text-indigo-600 dark:text-indigo-400' : ''}`} />
           <span className="truncate">Offres ({shoppingRequests.length})</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveView('order')}
-          className={`py-2 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 cursor-pointer min-w-0 ${
+          className={`h-11 px-2 sm:px-4 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer min-w-0 ${
             activeView === 'order'
-              ? 'bg-gradient-to-r from-[#06B6D4] to-[#0284C7] text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
           }`}
         >
           <Plus size={13} className="shrink-0" />
@@ -348,24 +350,24 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       {activeView === 'browse' && (
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-0.5">
-            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <span className="w-1.5 h-4 bg-[#06B6D4] rounded-full inline-block" />
+            <h2 className="text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-100 tracking-tight flex items-center gap-2">
+              <span className="w-1.5 h-4 bg-indigo-500 rounded-full inline-block" />
               <span>La Boutique Inversée · Offres populaires</span>
             </h2>
-            <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[10px] font-bold tabular-nums shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold tabular-nums shrink-0">
               {filteredBrowseRequests.length} actives
             </span>
           </div>
 
-          <div className="p-2.5 sm:p-3.5 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 shadow-2xs space-y-2">
+          <div className="p-3 sm:p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xs space-y-2.5">
             <div className="relative">
-              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
               <input
                 type="text"
                 placeholder="Rechercher un parfum, smartphone, ville..."
                 value={browseSearch}
                 onChange={(e) => setBrowseSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 text-xs focus:outline-none focus:border-[#0284C7]"
+                className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
               />
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -380,10 +382,10 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setBrowseCategory(cat.id)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     browseCategory === cat.id
-                      ? 'bg-[#0C2340] text-white'
-                      : 'bg-[#F8FAFC] border border-[#E2E8F0] dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-700'
                   }`}
                 >
                   {cat.label}
@@ -404,15 +406,15 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
               ))}
             </div>
           ) : (
-            <div className="p-6 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/80 text-center space-y-2">
-              <p className="text-xs font-bold text-slate-800 dark:text-white">Aucune demande d'achat ne correspond à votre filtre</p>
+            <div className="p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center space-y-2">
+              <p className="text-xs font-bold text-neutral-800 dark:text-neutral-100">Aucune demande d'achat ne correspond à votre filtre</p>
               <button
                 type="button"
                 onClick={() => {
                   setBrowseSearch('');
                   setBrowseCategory('all');
                 }}
-                className="text-xs font-bold text-[#0284C7] hover:underline cursor-pointer"
+                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 Réinitialiser la recherche
               </button>
@@ -449,37 +451,37 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       {/* 2. Multi-Item Shopping Basket & Form */}
       <form onSubmit={handleSubmit} className={`space-y-4 ${activeView === 'browse' ? 'hidden' : ''}`}>
         {/* Block 1: Mon Panier d'Articles */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#E2E8F0] dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-between font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <div className="flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs">
+          <div className="px-4 sm:px-5 py-3.5 bg-neutral-50 dark:bg-neutral-950/60 border-b border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 flex items-center justify-between gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <ShoppingCart size={14} />
               </span>
-              <span className="tabular-nums">1. Mon Panier d'Articles ({basket.length})</span>
+              <span className="tabular-nums truncate">1. Mon Panier d'Articles ({basket.length})</span>
             </div>
-            <span className="text-[11px] normal-case bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 px-2.5 py-0.5 rounded-full font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+            <span className="text-[11px] normal-case bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-2.5 py-0.5 rounded-full font-bold text-neutral-700 dark:text-neutral-200 tabular-nums shrink-0">
               Sous-total articles : {itemsSubtotal} €
             </span>
           </div>
 
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             {/* Basket Items List */}
             <div className="space-y-3">
               {basket.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="p-4 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                  className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] text-slate-900 dark:text-slate-300 font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-200 font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
                       #{idx + 1}
                     </div>
-                    <div>
-                      <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">
+                    <div className="min-w-0">
+                      <h4 className="font-extrabold text-xs sm:text-sm text-neutral-900 dark:text-neutral-100">
                         {item.name}
                       </h4>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 tabular-nums">
+                        <span className="font-semibold text-neutral-700 dark:text-neutral-300">
                           {item.storeName}
                         </span>
                         <span>•</span>
@@ -495,14 +497,14 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto shrink-0">
-                    <span className="font-black text-sm text-slate-900 dark:text-white tabular-nums">
+                    <span className="font-black text-sm text-neutral-900 dark:text-neutral-100 tabular-nums">
                       {item.price * item.quantity} €
                     </span>
                     {basket.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleRemoveItem(item.id)}
-                        className="text-slate-400 hover:text-rose-500 transition-colors p-1 cursor-pointer"
+                        className="text-neutral-400 hover:text-rose-500 transition-colors p-1 cursor-pointer"
                         title="Supprimer cet article"
                       >
                         <Trash2 size={16} />
@@ -518,22 +520,22 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAddingItem(true)}
-                className="w-full py-3 px-4 rounded-2xl border-2 border-dashed border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/20 hover:border-slate-400 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full h-11 px-4 rounded-xl border-2 border-dashed border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/20 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Plus size={16} />
                 <span>Ajouter un autre article au panier</span>
               </button>
             ) : (
-              <div className="p-5 rounded-2xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/30 space-y-3">
+              <div className="p-4 sm:p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/60 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Plus size={14} className="text-[#059669]" />
+                  <span className="font-extrabold text-xs text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+                    <Plus size={14} className="text-emerald-600 dark:text-emerald-400" />
                     Nouvel article à faire acheter
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsAddingItem(false)}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
+                    className="text-xs font-semibold text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300 cursor-pointer"
                   >
                     Annuler
                   </button>
@@ -541,20 +543,23 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Nom de l'article &amp; référence précise
                     </label>
-                    <input
-                      type="text"
-                      value={newItemTitle}
-                      onChange={(e) => setNewItemTitle(e.target.value)}
-                      placeholder="Ex : Coffret Chocolat Pierre Hermé 24 pièces, iPad Air 128Go..."
-                      className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-800 font-semibold text-xs text-slate-900 dark:text-white outline-none"
-                    />
+                    <div className="relative">
+                      <ShoppingBag size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                      <input
+                        type="text"
+                        value={newItemTitle}
+                        onChange={(e) => setNewItemTitle(e.target.value)}
+                        placeholder="Ex : Coffret Chocolat Pierre Hermé 24 pièces, iPad Air 128Go..."
+                        className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-medium text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1.5">
                       Type d'enseigne / Boutique
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -569,13 +574,13 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                               setNewItemStoreCat(cat.label);
                               setNewItemStoreName(cat.label);
                             }}
-                            className={`p-2 rounded-xl text-left transition-all border flex items-center gap-2 cursor-pointer ${
+                            className={`p-2.5 rounded-xl text-left transition-all border flex items-center gap-2 cursor-pointer ${
                               isSelected
-                                ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
-                                : 'bg-[#FFFFFF] dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-[#E2E8F0] dark:border-slate-700 hover:border-slate-400'
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400'
                             }`}
                           >
-                            <CatIcon size={14} className={isSelected ? 'text-white' : 'text-slate-600 dark:text-slate-400'} />
+                            <CatIcon size={14} className={isSelected ? 'text-white' : 'text-neutral-600 dark:text-neutral-400'} />
                             <span className="text-[11px] font-bold truncate">{cat.label.split('(')[0].trim()}</span>
                           </button>
                         );
@@ -584,33 +589,39 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Nom du magasin spécifique (optionnel)
                     </label>
-                    <input
-                      type="text"
-                      value={newItemStoreName}
-                      onChange={(e) => setNewItemStoreName(e.target.value)}
-                      placeholder="Ex : Sephora Champs-Élysées, Duty Free Orly 3..."
-                      className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-800 font-semibold text-xs text-slate-900 dark:text-white outline-none"
-                    />
+                    <div className="relative">
+                      <Store size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                      <input
+                        type="text"
+                        value={newItemStoreName}
+                        onChange={(e) => setNewItemStoreName(e.target.value)}
+                        placeholder="Ex : Sephora Champs-Élysées, Duty Free Orly 3..."
+                        className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-medium text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Prix estimé (€)
                     </label>
-                    <input
-                      type="number"
-                      min="1"
-                      value={newItemPrice}
-                      onChange={(e) => setNewItemPrice(e.target.value)}
-                      className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-800 font-bold text-xs text-slate-900 dark:text-white outline-none tabular-nums"
-                    />
+                    <div className="relative">
+                      <Euro size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                      <input
+                        type="number"
+                        min="1"
+                        value={newItemPrice}
+                        onChange={(e) => setNewItemPrice(e.target.value)}
+                        className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Quantité
                     </label>
                     <div className="flex items-center gap-1">
@@ -621,10 +632,10 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                             key={q}
                             type="button"
                             onClick={() => setNewItemQuantity(q)}
-                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border tabular-nums ${
+                            className={`flex-1 h-11 rounded-xl text-xs font-bold transition-all cursor-pointer border tabular-nums ${
                               isSelected
-                                ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
-                                : 'bg-[#FFFFFF] dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-[#E2E8F0] dark:border-slate-700 hover:border-slate-300'
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-neutral-300'
                             }`}
                           >
                             {q}
@@ -635,23 +646,26 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                    <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                       Lien du produit ou note pour le voyageur
                     </label>
-                    <input
-                      type="text"
-                      value={newItemUrl}
-                      onChange={(e) => setNewItemUrl(e.target.value)}
-                      placeholder="Lien web direct ou précision de taille/couleur..."
-                      className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-800 font-semibold text-xs text-slate-900 dark:text-white outline-none"
-                    />
+                    <div className="relative">
+                      <LinkIcon size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                      <input
+                        type="text"
+                        value={newItemUrl}
+                        onChange={(e) => setNewItemUrl(e.target.value)}
+                        placeholder="Lien web direct ou précision de taille/couleur..."
+                        className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-medium text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                      />
+                    </div>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleAddItemToBasket}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs shadow-xs hover:shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                  className="w-full h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs hover:shadow-sm transition-all active:scale-[0.99] cursor-pointer"
                 >
                   Valider et ajouter au panier
                 </button>
@@ -661,24 +675,24 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
         </div>
 
         {/* Block 2: Trajet, Commission & Séquestre Express (< 30 s) */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden shadow-xs">
-          <div className="px-4 sm:px-5 py-3.5 bg-[#F8FAFC] dark:bg-slate-800/80 border-b border-[#E2E8F0] dark:border-slate-700 text-slate-900 dark:text-white flex items-center justify-between gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden shadow-xs">
+          <div className="px-4 sm:px-5 py-3.5 bg-neutral-50 dark:bg-neutral-950/60 border-b border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 flex items-center justify-between gap-2 font-bold text-xs sm:text-sm uppercase tracking-wider">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Euro size={14} />
               </span>
-              <span>2. Trajet, Commission &amp; Séquestre</span>
+              <span className="truncate">2. Trajet, Commission &amp; Séquestre</span>
             </div>
-            <span className="text-[10px] font-bold bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 px-2.5 py-0.5 rounded-full text-slate-600 dark:text-slate-300">
+            <span className="text-[10px] font-bold bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 px-2.5 py-0.5 rounded-full text-neutral-600 dark:text-neutral-300 shrink-0">
               Publication 30 s
             </span>
           </div>
 
           <div className="p-4 sm:p-5 space-y-4">
             {/* Compact Route Row */}
-            <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-2.5 items-end">
-              <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-2.5 items-end">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                   Ville d'achat
                 </label>
                 <CityAutocomplete
@@ -699,14 +713,14 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                   }}
                   title="Inverser les villes"
                   aria-label="Inverser les villes"
-                  className="w-9 h-9 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                  className="w-11 h-11 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 flex items-center justify-center transition-all cursor-pointer active:scale-95"
                 >
                   <ArrowLeftRight size={16} />
                 </button>
               </div>
 
-              <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <div className="min-w-0">
+                <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                   Ville de livraison
                 </label>
                 <CityAutocomplete
@@ -720,15 +734,15 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             </div>
 
             <div className="space-y-3">
-              <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                 Photo de référence du produit (optionnel)
               </span>
-              <label className="relative flex items-center justify-center p-3 h-16 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 hover:border-[#0284C7] cursor-pointer transition-all overflow-hidden">
+              <label className="relative flex items-center justify-center p-3 h-16 rounded-xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/40 hover:border-indigo-500 cursor-pointer transition-all overflow-hidden">
                 {photoPreview ? (
                   <img src={photoPreview} alt="Aperçu article" className="w-full h-full object-cover rounded-lg" />
                 ) : (
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
-                    <Camera size={15} className="text-[#0284C7]" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                    <Camera size={15} className="text-indigo-600 dark:text-indigo-400" />
                     <span>Joindre une photo produit</span>
                   </div>
                 )}
@@ -737,42 +751,42 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             </div>
 
             {/* Commission + Financial Recap */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2 border-t border-neutral-200 dark:border-neutral-800">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                   Commission proposée au voyageur (€)
                 </label>
                 <div className="relative flex items-center">
-                  <span className="absolute left-3.5 text-slate-400 font-bold text-sm">€</span>
+                  <Euro size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
                   <input
                     type="number"
                     min="10"
                     value={commission}
                     onChange={(e) => setCommission(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-black text-sm text-slate-900 dark:text-white outline-none tabular-nums"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-bold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
                   />
                 </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block tabular-nums">
-                  Recommandé : <strong className="text-[#059669]">{Math.max(15, Math.round(itemsSubtotal * 0.18))} €</strong>
+                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 block tabular-nums">
+                  Recommandé : <strong className="text-emerald-600 dark:text-emerald-400">{Math.max(15, Math.round(itemsSubtotal * 0.18))} €</strong>
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1 text-xs tabular-nums">
-                <div className="flex justify-between text-slate-600 dark:text-slate-300">
+              <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200 dark:border-neutral-800 space-y-1 text-xs tabular-nums">
+                <div className="flex justify-between text-neutral-600 dark:text-neutral-300">
                   <span>Sous-total boutique :</span>
                   <span className="font-bold">{itemsSubtotal} €</span>
                 </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                <div className="flex justify-between text-neutral-600 dark:text-neutral-300">
                   <span>Commission voyageur :</span>
-                  <span className="font-bold text-[#059669]">+{commNum} €</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">+{commNum} €</span>
                 </div>
-                <div className="flex justify-between text-slate-500 dark:text-slate-400 text-[11px]">
+                <div className="flex justify-between text-neutral-500 dark:text-neutral-400 text-[11px]">
                   <span>Séquestre Stripe (3%) :</span>
                   <span>{stripeEscrowFee} €</span>
                 </div>
-                <div className="pt-1.5 border-t border-[#E2E8F0] dark:border-slate-700 flex justify-between font-black text-sm text-slate-900 dark:text-white">
+                <div className="pt-1.5 border-t border-neutral-200 dark:border-neutral-800 flex justify-between font-black text-sm text-neutral-900 dark:text-neutral-100">
                   <span>Total bloqué sous séquestre :</span>
-                  <span className="text-[#059669]">{totalBudget} €</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">{totalBudget} €</span>
                 </div>
               </div>
             </div>
@@ -780,58 +794,64 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
         </div>
 
         {/* Collapsible Optional Advanced Options */}
-        <div className="rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/90 overflow-hidden">
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden">
           <button
             type="button"
             onClick={() => setShowAdvancedShopOptions(!showAdvancedShopOptions)}
             aria-expanded={showAdvancedShopOptions}
-            className="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC] dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition-colors cursor-pointer"
           >
             <div className="min-w-0">
-              <span className="block text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+              <span className="block text-xs sm:text-sm font-extrabold text-neutral-900 dark:text-neutral-100">
                 Options avancées (facultatif)
               </span>
-              <span className="block text-[11px] text-slate-500 truncate">
+              <span className="block text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
                 Date limite, nom du destinataire, négociation de commission
               </span>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300 shrink-0">
+            <span className="px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[11px] font-bold text-neutral-700 dark:text-neutral-300 shrink-0">
               {showAdvancedShopOptions ? 'Masquer' : 'Afficher'}
             </span>
           </button>
 
           {showAdvancedShopOptions && (
-            <div className="p-4 sm:p-5 pt-3 border-t border-[#E2E8F0] dark:border-slate-800 space-y-4">
+            <div className="p-4 sm:p-5 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     Date limite de réception
                   </label>
-                  <input
-                    type="date"
-                    value={deadlineDate}
-                    onChange={(e) => setDeadlineDate(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none tabular-nums"
-                  />
+                  <div className="relative">
+                    <Calendar size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                    <input
+                      type="date"
+                      value={deadlineDate}
+                      onChange={(e) => setDeadlineDate(e.target.value)}
+                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-semibold text-sm text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 tabular-nums transition-colors"
+                    />
+                  </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400 mb-1">
                     Destinataire (Nom &amp; Contact)
                   </label>
-                  <input
-                    type="text"
-                    value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
-                    placeholder="Personne qui recevra la livraison"
-                    className="w-full p-2.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/60 font-semibold text-xs text-slate-900 dark:text-white outline-none"
-                  />
+                  <div className="relative">
+                    <User size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+                    <input
+                      type="text"
+                      value={recipient}
+                      onChange={(e) => setRecipient(e.target.value)}
+                      placeholder="Personne qui recevra la livraison"
+                      className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-medium text-sm text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/40 border border-[#E2E8F0] dark:border-slate-800">
+              <div className="flex items-center justify-between p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200 dark:border-neutral-800">
                 <div className="flex items-center gap-2">
-                  <Handshake size={16} className="text-[#059669]" />
-                  <span className="font-bold text-xs text-slate-900 dark:text-slate-200">
+                  <Handshake size={16} className="text-emerald-600 dark:text-emerald-400" />
+                  <span className="font-bold text-xs text-neutral-900 dark:text-neutral-200">
                     Accepter les contre-propositions de commission ?
                   </span>
                 </div>
@@ -842,17 +862,17 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
                     onChange={(e) => setAcceptNegotiation(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#059669]" />
+                  <div className="w-11 h-6 bg-neutral-200 peer-focus:outline-none rounded-full peer dark:bg-neutral-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600" />
                 </label>
               </div>
             </div>
           )}
         </div>
 
-        {/* Big Oceanic Blue Pill CTA Button */}
+        {/* Big Indigo Pill CTA Button */}
         <button
           type="submit"
-          className="w-full py-3.5 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer tabular-nums"
+          className="w-full h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all active:scale-[0.99] cursor-pointer tabular-nums"
         >
           <Send size={17} strokeWidth={2.4} />
           <span>Publier ma commande d'achat ({basket.length} articles · {totalBudget} €)</span>
@@ -862,11 +882,11 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
       {/* 3. Section "Mes commandes récentes" */}
       <section className={`space-y-4 pt-2 ${activeView === 'browse' ? 'hidden' : ''}`}>
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <span className="w-1.5 h-5 bg-[#059669] rounded-full inline-block" />
+          <h2 className="text-base font-extrabold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+            <span className="w-1.5 h-5 bg-emerald-600 rounded-full inline-block" />
             <span>Mes commandes d'achat récentes</span>
             {shoppingRequests.length > 0 && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 tabular-nums">
                 {shoppingRequests.length}
               </span>
             )}
@@ -875,7 +895,7 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
           {shoppingRequests.length > 0 && (
             <button
               type="button"
-              className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-neutral-600 dark:text-neutral-400 hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>Voir tout</span>
               <ChevronRight size={14} />
@@ -895,16 +915,16 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             ))}
           </div>
         ) : (
-          <div className="p-8 sm:p-10 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 bg-[#FFFFFF] dark:bg-slate-900/60 text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto shadow-xs">
+          <div className="p-8 sm:p-10 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-center space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 flex items-center justify-center mx-auto shadow-xs">
               <ShoppingCart size={26} />
             </div>
 
             <div className="max-w-md mx-auto space-y-1">
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100">
                 Aucune commande d'achat pour le moment
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Remplissez vos articles ci-dessus et cliquez sur « Publier ma commande » pour trouver un voyageur acheteur.
               </p>
             </div>
@@ -914,9 +934,9 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
 
       {/* 5. Floating Native-Style Mobile Shopping Capsule */}
       {activeView === 'order' && (
-        <div className="fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] inset-x-3 z-30 px-3.5 py-2 rounded-2xl bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-xl text-white border border-white/10 flex items-center justify-between gap-2.5 sm:hidden shadow-xl tabular-nums">
+        <div className="fixed bottom-[calc(70px+env(safe-area-inset-bottom,0px))] inset-x-3 z-30 px-3.5 py-2 rounded-2xl bg-neutral-900/95 dark:bg-neutral-800/95 backdrop-blur-xl text-white border border-white/10 flex items-center justify-between gap-2.5 sm:hidden shadow-xl tabular-nums">
           <div className="min-w-0 flex-1">
-            <span className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+            <span className="block text-[10px] font-bold text-neutral-300 uppercase tracking-wider">
               {basket.length} article(s) · {itemsSubtotal} €
             </span>
             <span className="text-xs font-extrabold text-emerald-400 truncate block">
@@ -927,7 +947,7 @@ export const ShopAndGoPlatform: React.FC<ShopAndGoPlatformProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={basket.length === 0}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all shrink-0 cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all shrink-0 cursor-pointer whitespace-nowrap"
           >
             <ShoppingCart size={13} />
             <span>Commander ({totalBudget} €)</span>
