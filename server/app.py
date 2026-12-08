@@ -92,8 +92,15 @@ MAX_KYC_FILE_BYTES = 3 * 1024 * 1024
 SESSION_TTL_SECONDS = 30 * 24 * 3600
 OTP_TTL_SECONDS = 10 * 60
 OTP_MAX_ATTEMPTS = 5
+PIN_MAX_ATTEMPTS = 5
+PIN_LOCK_SECONDS = 300
 PBKDF2_ITERATIONS = 210_000
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+HANDOVER_HMAC_SECRET = (
+    os.environ.get("BAGVOYAGE_HANDOVER_HMAC_SECRET")
+    or os.environ.get("VITE_HANDOVER_HMAC_SECRET")
+    or "bv_handover_hmac_dev_key_2026"
+)
 
 
 class ProviderNotConfiguredError(Exception):
@@ -2022,6 +2029,35 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
             }
         )
 
+    def _verify_handover_token(self, token: str, conv_id: str, pin_type: str) -> bool:
+        if not token.startswith("BV-SEC1:"):
+            return False
+        try:
+            raw_b64 = token[len("BV-SEC1:") :]
+            decoded = base64.b64decode(raw_b64).decode("utf-8")
+            signed_token = json.loads(decoded)
+            if not isinstance(signed_token, dict):
+                return False
+            token_payload = signed_token.get("payload")
+            signature = signed_token.get("signature")
+            if not isinstance(token_payload, dict) or not isinstance(signature, str):
+                return False
+            if str(token_payload.get("orderId") or "") != conv_id:
+                return False
+            if str(token_payload.get("stage") or "") != pin_type:
+                return False
+            if int(token_payload.get("expiresAt") or 0) < int(time.time() * 1000):
+                return False
+            serialized = json.dumps(token_payload, separators=(",", ":"), ensure_ascii=False)
+            expected_sig = hmac.new(
+                HANDOVER_HMAC_SECRET.encode("utf-8"),
+                serialized.encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+            return hmac.compare_digest(expected_sig, signature.lower())
+        except Exception:
+            return False
+
     def _handle_conversation_message(self, conv_id: str, payload: dict | list | None) -> None:
         if not conv_id or not isinstance(payload, dict):
             self._send_json({"error": "invalid_request"}, HTTPStatus.BAD_REQUEST)
@@ -2037,11 +2073,27 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
             except json.JSONDecodeError:
                 conv = {"id": conv_id, "messages": []}
 
-            msg = payload.get("message") if isinstance(payload.get("message"), dict) else dict(payload)
-            if not msg.get("id"):
-                msg["id"] = f"msg_{uuid.uuid4().hex[:12]}"
-            if not msg.get("time"):
-                msg["time"] = dt.datetime.now(dt.timezone.utc).strftime("%H:%M")
+            raw_msg = payload.get("message") if isinstance(payload.get("message"), dict) else payload
+            msg: dict[str, object] = {
+                "id": str(raw_msg.get("id") or f"msg_{uuid.uuid4().hex[:12]}"),
+                "text": str(raw_msg.get("text") or ""),
+                "mine": bool(raw_msg.get("mine", True)),
+                "time": str(raw_msg.get("time") or dt.datetime.now(dt.timezone.utc).strftime("%H:%M")),
+            }
+            if raw_msg.get("system") is not None:
+                msg["system"] = bool(raw_msg.get("system"))
+            event_type = raw_msg.get("eventType")
+            if isinstance(event_type, str) and event_type.strip():
+                msg["eventType"] = event_type.strip()
+            if isinstance(raw_msg.get("meta"), dict):
+                msg["meta"] = raw_msg.get("meta")
+            qr_val = raw_msg.get("qr")
+            if isinstance(qr_val, str) and qr_val.strip():
+                msg["qr"] = qr_val
+            if raw_msg.get("official") is not None:
+                msg["official"] = bool(raw_msg.get("official"))
+            if isinstance(raw_msg.get("audio"), dict):
+                msg["audio"] = raw_msg.get("audio")
 
             messages = conv.get("messages")
             if not isinstance(messages, list):
@@ -2049,6 +2101,7 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
             messages.append(msg)
             conv["messages"] = messages
             now_iso = utc_now_iso()
+            conv["lastUpdatedAt"] = now_iso
             conn.execute(
                 "UPDATE conversations SET payload_json = ?, updated_at = ? WHERE id = ?",
                 (json.dumps(conv, ensure_ascii=False), now_iso, conv_id),
@@ -2063,8 +2116,15 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
             return
         pin = str(payload.get("pin") or payload.get("code") or "").strip()
         if not pin:
-            self._send_json({"error": "missing_pin"}, HTTPStatus.BAD_REQUEST)
+            self._send_json(
+                {"error": "missing_pin", "message": "Code PIN ou jeton manquant."},
+                HTTPStatus.BAD_REQUEST,
+            )
             return
+
+        method = str(payload.get("method") or "pin").strip().lower()
+        if method not in ("camera", "pin", "import", "simulation"):
+            method = "pin"
 
         with DB_LOCK, get_conn() as conn:
             row = conn.execute("SELECT * FROM conversations WHERE id = ?", (conv_id,)).fetchone()
@@ -2081,23 +2141,151 @@ class BagVoyageHandler(BaseHTTPRequestHandler):
             if pin_type not in ("pickup", "delivery"):
                 pin_type = "delivery" if current_stage == "collected" else "pickup"
 
-            expected = str(row["pickup_code"] if pin_type == "pickup" else row["delivery_code"] or "")
-            if not expected or not hmac.compare_digest(pin, expected):
-                self._send_json({"error": "invalid_pin", "message": "Code PIN incorrect."}, HTTPStatus.BAD_REQUEST)
+            pin_security = conv.get("pinSecurity")
+            if not isinstance(pin_security, dict):
+                pin_security = {}
+            if pin_security.get("type") and pin_security.get("type") != pin_type:
+                pin_security = {}
+
+            now_epoch = int(time.time())
+            locked_until_iso = str(pin_security.get("lockedUntil") or "")
+            locked_until_epoch = iso_to_epoch(locked_until_iso)
+            if locked_until_epoch > now_epoch:
+                self._send_json(
+                    {
+                        "error": "pin_locked",
+                        "message": "Trop de tentatives erronées. Nouvel essai possible dans quelques minutes.",
+                        "lockedUntil": locked_until_iso,
+                        "remainingAttempts": 0,
+                    },
+                    HTTPStatus.TOO_MANY_REQUESTS,
+                )
                 return
 
+            expected = str((row["pickup_code"] if pin_type == "pickup" else row["delivery_code"]) or "")
+            is_valid = False
+            if method in ("camera", "import") and pin.startswith("BV-SEC1:"):
+                is_valid = self._verify_handover_token(pin, conv_id, pin_type)
+            elif pin.startswith(f"entre-particuliers:{conv_id}:{pin_type}:"):
+                candidate_pin = pin.split(":")[-1]
+                is_valid = bool(expected) and hmac.compare_digest(candidate_pin, expected)
+            else:
+                is_valid = bool(expected) and hmac.compare_digest(pin, expected)
+
+            if not is_valid:
+                prev_attempts = 0 if locked_until_epoch > 0 else int(pin_security.get("attempts") or 0)
+                attempts = prev_attempts + 1
+                now_iso = utc_now_iso()
+                if attempts >= PIN_MAX_ATTEMPTS:
+                    lock_until_dt = dt.datetime.now(dt.timezone.utc).replace(microsecond=0) + dt.timedelta(
+                        seconds=PIN_LOCK_SECONDS
+                    )
+                    lock_until_str = lock_until_dt.isoformat().replace("+00:00", "Z")
+                    conv["pinSecurity"] = {
+                        "attempts": attempts,
+                        "lockedUntil": lock_until_str,
+                        "type": pin_type,
+                    }
+                    conn.execute(
+                        "UPDATE conversations SET payload_json = ?, updated_at = ? WHERE id = ?",
+                        (json.dumps(conv, ensure_ascii=False), now_iso, conv_id),
+                    )
+                    conn.commit()
+                    self._send_json(
+                        {
+                            "error": "pin_locked",
+                            "message": "Trop de tentatives erronées. Nouvel essai possible dans quelques minutes.",
+                            "lockedUntil": lock_until_str,
+                            "remainingAttempts": 0,
+                        },
+                        HTTPStatus.TOO_MANY_REQUESTS,
+                    )
+                    return
+
+                remaining = PIN_MAX_ATTEMPTS - attempts
+                conv["pinSecurity"] = {
+                    "attempts": attempts,
+                    "type": pin_type,
+                }
+                conn.execute(
+                    "UPDATE conversations SET payload_json = ?, updated_at = ? WHERE id = ?",
+                    (json.dumps(conv, ensure_ascii=False), now_iso, conv_id),
+                )
+                conn.commit()
+                self._send_json(
+                    {
+                        "error": "invalid_pin",
+                        "message": f"Code PIN incorrect. Il vous reste {remaining} tentative{'s' if remaining > 1 else ''}.",
+                        "remainingAttempts": remaining,
+                    },
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return
+
+            conv["pinSecurity"] = {"attempts": 0}
             new_stage = "collected" if pin_type == "pickup" else "delivered"
             conv["stage"] = new_stage
+            now_iso = utc_now_iso()
+
+            seal_number = str(payload.get("sealNumber") or "").strip() or None
+            place = str(payload.get("place") or "").strip() or None
+            location = payload.get("location") if isinstance(payload.get("location"), dict) else None
+            photo_sha256 = str(payload.get("photoSha256") or "").strip() or None
+            checklist = payload.get("checklist") if isinstance(payload.get("checklist"), dict) else None
+
+            if seal_number and pin_type == "pickup":
+                conv["sealNumber"] = seal_number
+
+            handover_record: dict[str, object] = {
+                "stage": pin_type,
+                "at": now_iso,
+                "method": method,
+            }
+            if seal_number:
+                handover_record["sealNumber"] = seal_number
+            if place:
+                handover_record["place"] = place
+            if location:
+                handover_record["location"] = location
+            if photo_sha256:
+                handover_record["photoSha256"] = photo_sha256
+            if checklist:
+                handover_record["checklist"] = checklist
+
             handovers = conv.get("handovers") if isinstance(conv.get("handovers"), list) else []
-            handovers.append(
+            handovers.append(handover_record)
+            conv["handovers"] = handovers
+
+            audit_time = dt.datetime.now(dt.timezone.utc).strftime("%H:%M")
+            if pin_type == "pickup":
+                audit_text = "Prise en charge validée : le voyageur a récupéré le colis."
+            else:
+                audit_text = "Livraison confirmée : colis remis au destinataire."
+            if seal_number:
+                audit_text += f" Scellé {seal_number} vérifié."
+            if place:
+                audit_text += f" Lieu : {place}."
+            audit_meta: dict[str, object] = {}
+            if seal_number:
+                audit_meta["sealNumber"] = seal_number
+            if place:
+                audit_meta["place"] = place
+
+            messages = conv.get("messages") if isinstance(conv.get("messages"), list) else []
+            messages.append(
                 {
-                    "id": f"hnd_{uuid.uuid4().hex[:10]}",
-                    "type": pin_type,
-                    "verifiedAt": utc_now_iso(),
+                    "id": f"msg_{uuid.uuid4().hex[:12]}",
+                    "text": audit_text,
+                    "mine": False,
+                    "system": True,
+                    "eventType": pin_type,
+                    "time": audit_time,
+                    "meta": audit_meta,
                 }
             )
-            conv["handovers"] = handovers
-            now_iso = utc_now_iso()
+            conv["messages"] = messages
+            conv["lastUpdatedAt"] = now_iso
+
             conn.execute(
                 "UPDATE conversations SET stage = ?, payload_json = ?, updated_at = ? WHERE id = ?",
                 (new_stage, json.dumps(conv, ensure_ascii=False), now_iso, conv_id),

@@ -124,12 +124,19 @@ export interface BackendNotification {
 export class BackendApiError extends Error {
   status: number;
   code: string;
+  details?: Record<string, unknown>;
 
-  constructor(message: string, status: number, code = "api_error") {
+  constructor(
+    message: string,
+    status: number,
+    code = "api_error",
+    details?: Record<string, unknown>,
+  ) {
     super(message);
     this.name = "BackendApiError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -261,6 +268,8 @@ const DEFAULT_ERROR_MESSAGES: Record<string, string> = {
   code_expired: "Ce code a expiré. Demandez un nouveau code.",
   too_many_attempts: "Trop de tentatives. Demandez un nouveau code.",
   invalid_code: "Code de vérification incorrect.",
+  invalid_pin: "Code PIN incorrect.",
+  pin_locked: "Trop de tentatives erronées. Nouvel essai possible dans quelques minutes.",
   missing_file_data: "Le fichier justificatif est manquant.",
   file_too_large: "Le document ne doit pas dépasser 3 Mo.",
 };
@@ -321,7 +330,7 @@ async function apiRequest<T>(
         ? parsed.message.trim()
         : DEFAULT_ERROR_MESSAGES[code] ||
           `Erreur serveur (${res.status}${code ? ` · ${code}` : ""}).`;
-    throw new BackendApiError(rawMessage, res.status, code);
+    throw new BackendApiError(rawMessage, res.status, code, parsed ?? undefined);
   }
 
   if (parsed === null) {
@@ -667,9 +676,25 @@ export async function apiSendChatMessage(
   });
 }
 
+export interface VerifyConversationPinPayload {
+  pin?: string;
+  code?: string;
+  type?: "pickup" | "delivery";
+  method?: "camera" | "pin" | "import" | "simulation";
+  sealNumber?: string;
+  place?: string;
+  location?: { latitude: number; longitude: number; accuracy: number };
+  photoSha256?: string;
+  checklist?: {
+    idChecked: boolean;
+    contentChecked: boolean;
+    sealIntact: boolean;
+  };
+}
+
 export async function apiVerifyConversationPin(
   convId: string,
-  payload: { pin?: string; code?: string; type?: "pickup" | "delivery" },
+  payload: VerifyConversationPinPayload,
 ): Promise<{
   ok: boolean;
   stage: string;

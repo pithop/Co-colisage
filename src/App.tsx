@@ -20,6 +20,7 @@ import {
   apiFetchNotifications,
   apiMarkNotificationsRead,
   apiSendChatMessage,
+  checkBackendAvailable,
   fetchRemoteState,
   mergeById,
   pushCollectionItems,
@@ -45,10 +46,12 @@ import { RequestDetails, TripDetails } from "./components/marketplace/Details";
 import { Profile, Intention } from "./components/marketplace/Profile";
 import { Publish } from "./components/marketplace/Publish";
 import {
+  ChatMessage,
   Conversation,
   ConversationData,
   createMessage,
 } from "./components/marketplace/Conversation";
+import type { HandoverRecord } from "./components/marketplace/handover";
 import {
   CurrencyConverterModal,
 } from "./components/CurrencyConverter/CurrencyConverterModal";
@@ -94,6 +97,184 @@ const safeLazy = <T,>(loader: () => Promise<T>): Promise<T> =>
     }
     throw err;
   });
+
+type SharedChatMessage = ChatMessage & {
+  system?: boolean;
+  eventType?: "offer" | "escrow" | "pickup" | "delivery" | "delay" | "dispute";
+  meta?: {
+    amount?: number;
+    sealNumber?: string;
+    photo?: string;
+    place?: string;
+  };
+};
+
+type SharedHandoverRecord = HandoverRecord & {
+  photoSha256?: string;
+  sealNumber?: string;
+  checklist?: {
+    idChecked: boolean;
+    contentChecked: boolean;
+    sealIntact: boolean;
+  };
+};
+
+type SharedConversation = ConversationData & {
+  myRole?: "sender" | "traveler";
+  senderName?: string;
+  travelerName?: string;
+  origin?: string;
+  destination?: string;
+  sealNumber?: string;
+  offerProposed?: boolean;
+  lastUpdatedAt?: string;
+};
+
+interface OpenChatMeta {
+  myRole?: "sender" | "traveler";
+  senderName?: string;
+  travelerName?: string;
+  origin?: string;
+  destination?: string;
+}
+
+const STAGE_ORDER: Record<ConversationData["stage"], number> = {
+  discussion: 0,
+  secured: 1,
+  collected: 2,
+  delivered: 3,
+};
+
+function mergeChatMessages(
+  localMsgs: SharedChatMessage[] = [],
+  remoteMsgs: SharedChatMessage[] = [],
+): SharedChatMessage[] {
+  const byId = new Map<string, SharedChatMessage>();
+  for (const m of localMsgs) {
+    if (m?.id) byId.set(m.id, m);
+  }
+  for (const rm of remoteMsgs) {
+    if (rm?.id && !byId.has(rm.id)) {
+      byId.set(rm.id, rm);
+    }
+  }
+  return Array.from(byId.values());
+}
+
+function mergeHandoverLists(
+  localHandovers?: SharedHandoverRecord[],
+  remoteHandovers?: SharedHandoverRecord[],
+): SharedHandoverRecord[] | undefined {
+  const local = localHandovers || [];
+  const remote = remoteHandovers || [];
+  if (!local.length && !remote.length) return undefined;
+
+  const result: SharedHandoverRecord[] = [];
+  const seenKeys = new Set<string>();
+
+  const toKey = (h: SharedHandoverRecord & { id?: string; type?: string; verifiedAt?: string }) =>
+    h.id || `${h.stage || h.type || ""}:${h.at || h.verifiedAt || ""}:${h.method || ""}`;
+
+  for (const h of local) {
+    const k = toKey(h);
+    if (!seenKeys.has(k)) {
+      seenKeys.add(k);
+      result.push(h);
+    }
+  }
+
+  for (const raw of remote) {
+    const r = raw as SharedHandoverRecord & { id?: string; type?: "pickup" | "delivery"; verifiedAt?: string };
+    const normalized: SharedHandoverRecord = {
+      ...r,
+      stage: r.stage ?? r.type ?? "pickup",
+      at: r.at ?? r.verifiedAt ?? new Date().toISOString(),
+      method: r.method ?? "pin",
+    };
+    const k = toKey(r);
+    if (seenKeys.has(k)) continue;
+    // Skip redundant server PIN stub if local already holds a full PIN handover for the same stage
+    if (
+      r.id?.startsWith("hnd_") &&
+      result.some((existing) => existing.stage === normalized.stage && existing.method === "pin")
+    ) {
+      continue;
+    }
+    seenKeys.add(k);
+    result.push(normalized);
+  }
+
+  return result.length ? result : undefined;
+}
+
+function mergeRemoteConversations(
+  current: ConversationData[],
+  remoteList: ConversationData[],
+): ConversationData[] {
+  if (!remoteList.length) return current;
+  const remoteById = new Map<string, SharedConversation>();
+  for (const r of remoteList) {
+    if (r?.id) remoteById.set(r.id, r as SharedConversation);
+  }
+
+  const seenIds = new Set<string>();
+  const merged: ConversationData[] = current.map((rawLocal) => {
+    const local = rawLocal as SharedConversation;
+    seenIds.add(local.id);
+    const remote = remoteById.get(local.id);
+    if (!remote) return local;
+
+    const localNewer =
+      Boolean(local.lastUpdatedAt) &&
+      (!remote.lastUpdatedAt || local.lastUpdatedAt! > remote.lastUpdatedAt);
+
+    const nextStage =
+      STAGE_ORDER[remote.stage] >= STAGE_ORDER[local.stage]
+        ? remote.stage
+        : local.stage;
+
+    const nextMessages = mergeChatMessages(local.messages, remote.messages);
+    const nextHandovers = mergeHandoverLists(local.handovers, remote.handovers);
+
+    const nextConv: SharedConversation = {
+      ...local,
+      stage: nextStage,
+      messages: nextMessages,
+      handovers: nextHandovers,
+      sealNumber: localNewer
+        ? local.sealNumber ?? remote.sealNumber
+        : remote.sealNumber ?? local.sealNumber,
+      amount: localNewer
+        ? (local.amount ?? remote.amount)
+        : (remote.amount ?? local.amount),
+      offerProposed: Boolean(local.offerProposed || remote.offerProposed),
+      myRole: local.myRole ?? remote.myRole,
+      senderName: local.senderName ?? remote.senderName,
+      travelerName: local.travelerName ?? remote.travelerName,
+      origin: local.origin ?? remote.origin,
+      destination: local.destination ?? remote.destination,
+      securedAt: local.securedAt ?? remote.securedAt,
+      resolution: remote.resolution ?? local.resolution,
+      dispute: remote.dispute ?? local.dispute,
+      ratings: remote.ratings?.length ? remote.ratings : local.ratings,
+      delays: remote.delays?.length ? remote.delays : local.delays,
+      lastUpdatedAt:
+        remote.lastUpdatedAt && (!local.lastUpdatedAt || remote.lastUpdatedAt > local.lastUpdatedAt)
+          ? remote.lastUpdatedAt
+          : local.lastUpdatedAt,
+    };
+    return nextConv;
+  });
+
+  for (const r of remoteList) {
+    if (r?.id && !seenIds.has(r.id)) {
+      seenIds.add(r.id);
+      merged.push(r);
+    }
+  }
+
+  return JSON.stringify(merged) === JSON.stringify(current) ? current : merged;
+}
 
 const AwwwardsLanding = lazy(() =>
   safeLazy(() =>
@@ -382,6 +563,27 @@ function Marketplace() {
     }, 600);
     return () => window.clearTimeout(t);
   }, [trips, requests, conversations, storageReady]);
+
+  // Synchronisation live des conversations actives (Messages / Suivi)
+  useEffect(() => {
+    if (!storageReady || (route !== "messages" && route !== "tracking")) return;
+    if (!remoteHydratedRef.current) return;
+
+    let cancelled = false;
+    const intervalId = window.setInterval(() => {
+      void fetchRemoteState().then((remote) => {
+        if (cancelled || !remote?.conversations?.length) return;
+        setConversations((current) =>
+          mergeRemoteConversations(current, remote.conversations),
+        );
+      });
+    }, 6000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [storageReady, route, setConversations]);
   const balance = walletBalances(transactions);
   const [backendNotifications, setBackendNotifications] = useState<AppNotificationItem[]>([]);
   useEffect(() => {
@@ -452,7 +654,12 @@ function Marketplace() {
           : c,
       ),
     );
-    void apiSendChatMessage(id, msg).catch(() => undefined);
+    void checkBackendAvailable()
+      .then((ok) => {
+        if (ok) return apiSendChatMessage(id, msg);
+        return undefined;
+      })
+      .catch(() => undefined);
   };
   const [activeChat, setActiveChat] = useState<string | null>(null);
   const [publish, setPublish] = useState(false);
@@ -591,30 +798,55 @@ function Marketplace() {
     const timer = setTimeout(() => setNotice(""), 4500);
     return () => clearTimeout(timer);
   }, [notice]);
-  const updateConversation = (conversation: ConversationData) =>
+  const updateConversation = (conversation: ConversationData) => {
+    const incoming = conversation as SharedConversation;
+    let didSchedulePush = false;
     setConversations((current) =>
-      current.map((c) =>
-        c.id === conversation.id
-          ? {
-              ...conversation,
-              participantIds:
-                conversation.participantIds ??
-                c.participantIds ??
-                (user &&
-                c.stage === "discussion" &&
-                conversation.stage === "secured"
-                  ? [user.id]
-                  : undefined),
-              messages: [
-                ...c.messages,
-                ...conversation.messages.filter(
-                  (m) => !c.messages.some((existing) => existing.id === m.id),
-                ),
-              ],
-            }
-          : c,
-      ),
+      current.map((raw) => {
+        if (raw.id !== incoming.id) return raw;
+        const c = raw as SharedConversation;
+        const mergedHandovers = mergeHandoverLists(c.handovers, incoming.handovers);
+        const mergedMessages = mergeChatMessages(c.messages, incoming.messages);
+        const nextStage = incoming.stage ?? c.stage;
+        const nextOfferProposed = incoming.offerProposed ?? c.offerProposed;
+        const merged: SharedConversation = {
+          ...c,
+          ...incoming,
+          stage: nextStage,
+          amount: incoming.amount ?? c.amount,
+          sealNumber: incoming.sealNumber ?? c.sealNumber,
+          offerProposed: nextOfferProposed,
+          myRole: incoming.myRole ?? c.myRole,
+          senderName: incoming.senderName ?? c.senderName,
+          travelerName: incoming.travelerName ?? c.travelerName,
+          origin: incoming.origin ?? c.origin,
+          destination: incoming.destination ?? c.destination,
+          lastUpdatedAt: new Date().toISOString(),
+          participantIds:
+            incoming.participantIds ??
+            c.participantIds ??
+            (user &&
+            c.stage === "discussion" &&
+            nextStage === "secured"
+              ? [user.id]
+              : undefined),
+          handovers: mergedHandovers,
+          messages: mergedMessages,
+        };
+        const shouldPushImmediately =
+          nextStage !== c.stage ||
+          Boolean(nextOfferProposed) !== Boolean(c.offerProposed) ||
+          (mergedHandovers?.length ?? 0) !== (c.handovers?.length ?? 0);
+        if (shouldPushImmediately && !didSchedulePush) {
+          didSchedulePush = true;
+          queueMicrotask(() => {
+            void pushCollectionItems("conversations", [merged]);
+          });
+        }
+        return merged;
+      }),
     );
+  };
   const openChat = (
     id: string,
     name: string,
@@ -624,57 +856,76 @@ function Marketplace() {
     serviceAmount?: number,
     parcel = false,
     ownerId?: string,
+    meta?: OpenChatMeta,
   ) => {
     const offerText = parcel
       ? `Bonjour ${name}, je propose de transporter votre colis : ${subject}. Confirmons son contenu et les points de remise.`
       : `Bonjour ${name}, je propose d’acheter et livrer votre article : ${subject}. Pouvons-nous confirmer sa disponibilité et les modalités ?`;
     setConversations((current) => {
-      const existing = current.find((c) => c.id === id);
+      const existing = current.find((c) => c.id === id) as SharedConversation | undefined;
       if (existing) {
-        if (
-          !offer ||
-          existing.messages.some(
+        const needsMetaFill =
+          Boolean(meta?.myRole && !existing.myRole) ||
+          Boolean(meta?.senderName && !existing.senderName) ||
+          Boolean(meta?.travelerName && !existing.travelerName) ||
+          Boolean(meta?.origin && !existing.origin) ||
+          Boolean(meta?.destination && !existing.destination);
+        const shouldAppendOffer =
+          offer &&
+          !existing.messages.some(
             (m) =>
               m.mine &&
               (m.text.includes("je propose d’acheter et livrer") ||
                 m.text.includes("je propose de transporter")),
-          )
-        )
-          return current;
-        return current.map((c) =>
-          c.id === id
-            ? {
-                ...c,
-                messages: [...c.messages, createMessage(offerText)],
-              }
-            : c,
-        );
+          );
+        if (!needsMetaFill && !shouldAppendOffer) return current;
+        return current.map((raw) => {
+          if (raw.id !== id) return raw;
+          const c = raw as SharedConversation;
+          const updated: SharedConversation = {
+            ...c,
+            myRole: c.myRole ?? meta?.myRole,
+            senderName: c.senderName ?? meta?.senderName,
+            travelerName: c.travelerName ?? meta?.travelerName,
+            origin: c.origin ?? meta?.origin,
+            destination: c.destination ?? meta?.destination,
+            lastUpdatedAt: new Date().toISOString(),
+            messages: shouldAppendOffer
+              ? [...c.messages, createMessage(offerText)]
+              : c.messages,
+          };
+          return updated;
+        });
       }
       const { pickupCode, deliveryCode } = createCodes();
-      return [
-        ...current,
-        {
-          id,
-          name,
-          subject,
-          amount,
-          serviceAmount,
-          participantIds: [
-            ...new Set([actorId, ...(ownerId ? [ownerId] : [])]),
-          ],
-          stage: "discussion",
-          pickupCode,
-          deliveryCode,
-          messages: offer
-            ? [createMessage(offerText)]
-            : [
-                createMessage(
-                  `Bonjour ! Merci de votre intérêt pour « ${subject} ». Quels sont vos besoins et vos disponibilités ?`,
-                  false,
-                ),
-              ],
-        },
-      ];
+      const created: SharedConversation = {
+        id,
+        name,
+        subject,
+        amount,
+        serviceAmount,
+        participantIds: [
+          ...new Set([actorId, ...(ownerId ? [ownerId] : [])]),
+        ],
+        myRole: meta?.myRole,
+        senderName: meta?.senderName,
+        travelerName: meta?.travelerName,
+        origin: meta?.origin,
+        destination: meta?.destination,
+        lastUpdatedAt: new Date().toISOString(),
+        stage: "discussion",
+        pickupCode,
+        deliveryCode,
+        messages: offer
+          ? [createMessage(offerText)]
+          : [
+              createMessage(
+                `Bonjour ! Merci de votre intérêt pour « ${subject} ». Quels sont vos besoins et vos disponibilités ?`,
+                false,
+              ),
+            ],
+      };
+      return [...current, created];
     });
     setActiveChat(id);
     navigate("messages");
@@ -922,6 +1173,13 @@ function Marketplace() {
                 selectedRequest.serviceGross ?? selectedRequest.reward,
                 selectedRequest.kind === "parcel",
                 selectedRequest.ownerId,
+                {
+                  myRole: "traveler",
+                  senderName: selectedRequest.buyer,
+                  travelerName: user?.name || "Voyageur",
+                  origin: selectedRequest.origin,
+                  destination: selectedRequest.destination,
+                },
               )
             }
           />
@@ -936,6 +1194,17 @@ function Marketplace() {
                 selectedTrip.title,
                 selectedTrip.startingPrice ||
                   selectedTrip.pricePerKg * selectedTrip.availableKg,
+                false,
+                undefined,
+                false,
+                selectedTrip.ownerId,
+                {
+                  myRole: "sender",
+                  senderName: user?.name || "Expéditeur",
+                  travelerName: selectedTrip.travelerName,
+                  origin: selectedTrip.origin,
+                  destination: selectedTrip.destination,
+                },
               )
             }
             onScan={() => setScanner(true)}
@@ -1358,14 +1627,14 @@ function Marketplace() {
           activeOrder={(() => {
             const active = conversations.find(
               (c) => c.stage === "secured" || c.stage === "collected",
-            );
+            ) as SharedConversation | undefined;
             if (!active) return null;
             return {
               id: active.id,
               subject: active.subject,
-              carrierName: active.name,
-              origin: "France",
-              destination: "Algérie",
+              carrierName: active.travelerName || active.name,
+              origin: active.origin || "France",
+              destination: active.destination || "Algérie",
               amount: active.amount,
               pin: active.deliveryCode || "4821",
             };
@@ -1385,12 +1654,50 @@ function Marketplace() {
       {inspectionOpen && (
         <DepartureInspectionModal
           isOpen={inspectionOpen}
-          missionSubject={conversations[0]?.subject}
+          missionSubject={
+            conversations.find((c) => c.stage === "secured")?.subject ??
+            conversations[0]?.subject
+          }
+          meetingPlace={
+            (conversations.find((c) => c.stage === "secured") as SharedConversation | undefined)
+              ?.origin
+          }
           participantName={user?.name}
           onInspectionComplete={(proof) => {
+            const securedConv = conversations.find(
+              (c) => c.stage === "secured",
+            ) as SharedConversation | undefined;
+            const sealNumber =
+              (proof as { sealNumber?: string }).sealNumber?.trim() ||
+              securedConv?.sealNumber ||
+              `STEB-${proof.sha256.slice(0, 8).toUpperCase()}`;
+
+            if (securedConv) {
+              const inspectionMsg: SharedChatMessage = {
+                ...createMessage(
+                  `Inspection au départ validée · Scellé ${sealNumber} · Preuve ${proof.fileName} (SHA-256 ${proof.sha256.slice(0, 12)}...).`,
+                  true,
+                ),
+                system: true,
+                eventType: "pickup",
+                meta: {
+                  sealNumber,
+                  photo: proof.previewUrl,
+                  place: securedConv.origin,
+                },
+              };
+              const updatedConv: SharedConversation = {
+                ...securedConv,
+                sealNumber,
+                lastUpdatedAt: new Date().toISOString(),
+                messages: [...securedConv.messages, inspectionMsg],
+              };
+              updateConversation(updatedConv);
+            }
+
             setInspectionOpen(false);
             setNotice(
-              `Preuve d’inspection enregistrée (${proof.fileName} · SHA-256 ${proof.sha256.slice(0, 12)}…).`,
+              `Preuve d’inspection enregistrée · Scellé ${sealNumber} (${proof.fileName} · SHA-256 ${proof.sha256.slice(0, 12)}…).`,
             );
           }}
           onClose={() => setInspectionOpen(false)}
@@ -1414,25 +1721,68 @@ function Marketplace() {
       )}
       {pinModalOpen && (
         <PinDeliveryModal
-          conversation={conversations.find((c) => c.stage === "secured" || c.stage === "collected") || conversations[0] || null}
+          conversation={
+            conversations.find((c) => c.stage === "collected") ||
+            conversations.find((c) => c.stage === "secured") ||
+            conversations[0] ||
+            null
+          }
           product={products[0] || null}
           onClose={() => setPinModalOpen(false)}
           onSuccessFinished={(releasedAmount) => {
-            const activeOrder = conversations.find((c) => c.stage === "secured" || c.stage === "collected") || conversations[0];
+            const activeOrder = (
+              conversations.find((c) => c.stage === "collected") ||
+              conversations.find((c) => c.stage === "secured") ||
+              conversations[0]
+            ) as SharedConversation | undefined;
+            const isPickupStep = activeOrder?.stage === "secured";
             if (activeOrder) {
-              updateConversation({
+              const now = new Date().toISOString();
+              const handoverStage: HandoverRecord["stage"] = isPickupStep
+                ? "pickup"
+                : "delivery";
+              const nextStage: ConversationData["stage"] = isPickupStep
+                ? "collected"
+                : "delivered";
+              const handoverRecord: SharedHandoverRecord = {
+                stage: handoverStage,
+                at: now,
+                method: "pin",
+                place: isPickupStep
+                  ? activeOrder.origin || "Point de prise en charge"
+                  : activeOrder.destination || "Point de livraison",
+                sealNumber: activeOrder.sealNumber,
+                checklist: {
+                  idChecked: true,
+                  contentChecked: true,
+                  sealIntact: true,
+                },
+              };
+              const sysMessage: SharedChatMessage = {
+                ...createMessage(
+                  isPickupStep
+                    ? `Prise en charge confirmée par code PIN. Colis en acheminement vers ${activeOrder.destination || "destination"}.`
+                    : `Remise confirmée par code PIN. Montant de ${euro(releasedAmount)} libéré avec succès.`,
+                  false,
+                ),
+                system: true,
+                eventType: isPickupStep ? "pickup" : "delivery",
+                meta: {
+                  amount: isPickupStep ? undefined : releasedAmount,
+                  sealNumber: activeOrder.sealNumber,
+                  place: handoverRecord.place,
+                },
+              };
+              const updatedConv: SharedConversation = {
                 ...activeOrder,
-                stage: "delivered",
-                messages: [
-                  ...activeOrder.messages,
-                  createMessage(
-                    `Remise confirmée par code PIN. Montant de ${euro(releasedAmount)} libéré avec succès.`,
-                    false,
-                  ),
-                ],
-              });
+                stage: nextStage,
+                lastUpdatedAt: now,
+                handovers: [...(activeOrder.handovers || []), handoverRecord],
+                messages: [...activeOrder.messages, sysMessage],
+              };
+              updateConversation(updatedConv);
             }
-            if (user) {
+            if (user && !isPickupStep) {
               const updatedUser = {
                 ...user,
                 stripeBalance: (user.stripeBalance || 0) + releasedAmount,
@@ -1442,7 +1792,11 @@ function Marketplace() {
               void saveRecord("users", updatedUser);
             }
             setPinModalOpen(false);
-            setNotice(`Remise validée ! ${euro(releasedAmount)} crédités sur votre solde disponible.`);
+            setNotice(
+              isPickupStep
+                ? "Prise en charge validée par PIN ! Le colis est en cours d’acheminement."
+                : `Remise validée ! ${euro(releasedAmount)} crédités sur votre solde disponible.`,
+            );
           }}
         />
       )}

@@ -7,6 +7,7 @@ import {
   FileText,
   KeyRound,
   Landmark,
+  Lock,
   LogIn,
   MapPin,
   Package,
@@ -20,7 +21,8 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import type { ConversationData } from "./Conversation";
+import type { ChatMessage, ConversationData } from "./Conversation";
+import type { HandoverRecord } from "./handover";
 import type { PurchaseRequest, Trip } from "../../data/marketplace";
 import {
   requestTransportContext,
@@ -40,6 +42,38 @@ import {
 } from "../logistics/LogisticsTools";
 import { releaseEscrowToCarrier } from "../../services/stripeConnectService";
 import { saveRecord } from "../../services/productionDb";
+
+type SharedConversation = ConversationData & {
+  myRole?: "sender" | "traveler";
+  senderName?: string;
+  travelerName?: string;
+  origin?: string;
+  destination?: string;
+  sealNumber?: string;
+  offerProposed?: boolean;
+  lastUpdatedAt?: string;
+};
+
+type SharedHandoverRecord = HandoverRecord & {
+  photoSha256?: string;
+  sealNumber?: string;
+  checklist?: {
+    idChecked: boolean;
+    contentChecked: boolean;
+    sealIntact: boolean;
+  };
+};
+
+type SharedChatMessage = ChatMessage & {
+  system?: boolean;
+  eventType?: "offer" | "escrow" | "pickup" | "delivery" | "delay" | "dispute";
+  meta?: {
+    amount?: number;
+    sealNumber?: string;
+    photo?: string;
+    place?: string;
+  };
+};
 
 const stageLabels: Record<ConversationData["stage"], string> = {
   discussion: "En discussion",
@@ -92,6 +126,7 @@ export function TrackingPage({
   );
 
   const contextFor = (c: ConversationData): TransportContext => {
+    const shared = c as SharedConversation;
     const request = requests.find((r) => r.id === c.id);
     const trip = trips.find((t) => t.id === c.id);
     const known: Partial<TransportContext> = request
@@ -103,13 +138,13 @@ export function TrackingPage({
     return {
       id: c.id,
       subject: c.subject,
-      sender: known.sender ?? "Expéditeur BagVoyage",
+      sender: known.sender ?? shared.senderName ?? "Expéditeur BagVoyage",
       senderAddress: request?.pickupLocation ?? "Point de retrait certifié",
-      carrier: known.carrier ?? c.name,
+      carrier: known.carrier ?? shared.travelerName ?? c.name,
       recipient: known.recipient ?? "Destinataire vérifié",
       recipientAddress: request?.location ?? "Point de livraison sécurisé",
-      origin: known.origin ?? "Départ à préciser",
-      destination: known.destination ?? "Arrivée à préciser",
+      origin: known.origin ?? shared.origin ?? "Départ à préciser",
+      destination: known.destination ?? shared.destination ?? "Arrivée à préciser",
       reference: known.reference ?? c.id,
       date:
         known.date ??
@@ -344,6 +379,7 @@ export function TrackingPage({
       ) : (
         <div className="bv-shipment-list">
           {visible.map((c) => {
+            const shared = c as SharedConversation;
             const context = contextFor(c);
             const request = requests.find((r) => r.id === c.id);
             const trip = trips.find((t) => t.id === c.id);
@@ -356,6 +392,13 @@ export function TrackingPage({
               request?.buyerAvatar ||
               "/images/portraits/photo-1507003211169-0a1dd7228f2d.jpg";
             const latestHandover = c.handovers?.[c.handovers.length - 1];
+            const pickupDone =
+              c.stage === "collected" ||
+              c.stage === "delivered" ||
+              Boolean(c.handovers?.some((h) => h.stage === "pickup"));
+            const deliveryDone =
+              c.stage === "delivered" ||
+              Boolean(c.handovers?.some((h) => h.stage === "delivery"));
 
             const stage =
               c.stage === "delivered"
@@ -397,17 +440,23 @@ export function TrackingPage({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="bv-eyebrow tabular-nums">RÉF. {c.id}</span>
+                      {shared.sealNumber && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-mono">
+                          <Lock size={11} aria-hidden="true" />
+                          Scellé {shared.sealNumber}
+                        </span>
+                      )}
                     </div>
                     <h2>{c.subject}</h2>
                     <p className="flex items-center gap-1.5 tabular-nums">
                       <span>Transporté par</span>
                       <strong className="text-slate-900 dark:text-white font-semibold">
-                        {c.name}
+                        {shared.travelerName || c.name}
                       </strong>
                     </p>
                   </div>
 
-                  <span className="bv-status-pill !bg-[#ECFDF5] !text-[#059669] !border-[#059669]/20">
+                  <span className="bv-status-pill !bg-[#ECFDF5] dark:!bg-emerald-950/60 !text-[#059669] dark:!text-emerald-300 !border-[#059669]/20 dark:!border-emerald-500/30">
                     {c.resolution
                       ? "Clôturé par le support"
                       : stageLabels[c.stage]}
@@ -443,16 +492,59 @@ export function TrackingPage({
                 >
                   {latestHandover?.place && (
                     <span className="bv-telemetry-pill">
-                      <MapPin size={12} className="text-slate-600" />
+                      <MapPin size={12} className="text-slate-600 dark:text-slate-300" />
                       {latestHandover.place}
                     </span>
                   )}
-                  <span className="bv-telemetry-pill verified !text-[#059669]">
+                  {shared.sealNumber && (
+                    <span className="bv-telemetry-pill font-mono text-blue-700 dark:text-blue-300">
+                      <Lock size={12} aria-hidden="true" />
+                      Scellé {shared.sealNumber}
+                    </span>
+                  )}
+                  <span className="bv-telemetry-pill verified !text-[#059669] dark:!text-emerald-300">
                     <ShieldCheck size={12} />
                     Remise protégée par PIN
                   </span>
-                  <span className="bv-telemetry-pill verified !text-[#059669] font-bold">
+                  <span className="bv-telemetry-pill verified !text-[#059669] dark:!text-emerald-300 font-bold">
                     Séquestre Stripe : {context.value} {context.currency}
+                  </span>
+                </div>
+
+                {/* 2-Step Handover Status Pills */}
+                <div
+                  className="flex flex-wrap items-center gap-2 mt-2"
+                  aria-label="Étapes de remise sécurisée"
+                >
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                      pickupDone
+                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                        : "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-400/40"
+                    }`}
+                  >
+                    {pickupDone ? (
+                      <Check size={12} aria-hidden="true" />
+                    ) : (
+                      <Clock3 size={12} aria-hidden="true" />
+                    )}
+                    1. Dépôt &amp; Photo
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                      deliveryDone
+                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                        : c.stage === "collected"
+                          ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-400/40"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                    }`}
+                  >
+                    {deliveryDone ? (
+                      <Check size={12} aria-hidden="true" />
+                    ) : (
+                      <KeyRound size={12} aria-hidden="true" />
+                    )}
+                    2. Livraison &amp; PIN
                   </span>
                 </div>
 
@@ -555,7 +647,7 @@ export function TrackingPage({
                         setDetail(undefined);
                         setActiveSheet({ tab: "waybill", context });
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-800 font-bold text-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs cursor-pointer"
                     >
                       <FileText size={15} />
                       Lettre de Voiture
@@ -567,7 +659,7 @@ export function TrackingPage({
                         setDetail(undefined);
                         setActiveSheet({ tab: "customs", context });
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-800 font-bold text-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs cursor-pointer"
                     >
                       <Landmark size={15} />
                       Calculateur Douanier
@@ -575,12 +667,12 @@ export function TrackingPage({
                     <button
                       type="button"
                       onClick={() => setRadarRef(context.reference || "AH1021")}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs cursor-pointer"
                     >
                       <Radio size={15} />
                       Radar Méditerranée
                     </button>
-                    {c.stage !== "discussion" && (
+                    {(c.stage === "secured" || c.stage === "collected") && !c.resolution && (
                       <button
                         type="button"
                         onClick={() =>
@@ -589,10 +681,10 @@ export function TrackingPage({
                             amount: context.value || 85,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#059669]/30 bg-[#ECFDF5] !text-[#059669] font-bold text-xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#059669]/30 dark:border-emerald-500/40 bg-[#ECFDF5] dark:bg-emerald-950/50 !text-[#059669] dark:!text-emerald-300 font-bold text-xs cursor-pointer"
                       >
                         <KeyRound size={15} />
-                        Code PIN
+                        {c.stage === "secured" ? "PIN Prise en charge" : "PIN Livraison"}
                       </button>
                     )}
                   </div>
@@ -631,25 +723,25 @@ export function TrackingPage({
             if (e.target === e.currentTarget) setActiveSheet(null);
           }}
         >
-          <aside className="w-full md:max-w-xl max-h-[90dvh] md:max-h-none md:h-full bg-[#FFFFFF] border-t md:border-t-0 md:border-l border-[#E2E8F0] rounded-t-2xl md:rounded-t-none md:rounded-l-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom md:slide-in-from-right duration-200">
+          <aside className="w-full md:max-w-xl max-h-[90dvh] md:max-h-none md:h-full bg-[#FFFFFF] dark:bg-slate-900 border-t md:border-t-0 md:border-l border-[#E2E8F0] dark:border-slate-800 rounded-t-2xl md:rounded-t-none md:rounded-l-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom md:slide-in-from-right duration-200">
             {/* Poignée mobile Apple HIG */}
             <div className="pt-2.5 pb-1 flex justify-center md:hidden" aria-hidden="true">
-              <div className="w-10 h-1.5 rounded-full bg-slate-300" />
+              <div className="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
             </div>
 
             {/* En-tête du Sheet avec Segmented Control unifié */}
-            <header className="p-5 bg-[#FFFFFF] border-b border-[#E2E8F0] space-y-4 shrink-0">
+            <header className="p-5 bg-[#FFFFFF] dark:bg-slate-900 border-b border-[#E2E8F0] dark:border-slate-800 space-y-4 shrink-0">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#059669]/20">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-emerald-950/60 text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-500/30">
                     DOSSIER LOGISTIQUE · {activeSheet.context.id}
                   </span>
-                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-1">
                     {activeSheet.context.subject}
                   </h2>
-                  <p className="text-xs text-slate-500 tabular-nums">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     {activeSheet.context.origin} → {activeSheet.context.destination} · Valeur :{" "}
-                    <strong className="text-[#059669]">
+                    <strong className="text-[#059669] dark:text-emerald-400">
                       {activeSheet.context.value} {activeSheet.context.currency}
                     </strong>
                   </p>
@@ -658,7 +750,7 @@ export function TrackingPage({
                   type="button"
                   onClick={() => setActiveSheet(null)}
                   aria-label="Fermer le tiroir logistique"
-                  className="w-9 h-9 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <X size={18} />
                 </button>
@@ -668,7 +760,7 @@ export function TrackingPage({
               <div
                 role="tablist"
                 aria-label="Outils documentaires et douaniers"
-                className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]"
+                className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700"
               >
                 <button
                   type="button"
@@ -680,7 +772,7 @@ export function TrackingPage({
                   className={`py-2 px-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     activeSheet.tab === "cargopass"
                       ? "bg-[#2563EB] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   <QrCode size={14} />
@@ -696,7 +788,7 @@ export function TrackingPage({
                   className={`py-2 px-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     activeSheet.tab === "waybill"
                       ? "bg-[#2563EB] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   <FileCheck2 size={14} />
@@ -712,7 +804,7 @@ export function TrackingPage({
                   className={`py-2 px-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     activeSheet.tab === "customs"
                       ? "bg-[#2563EB] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   <Landmark size={14} />
@@ -722,7 +814,7 @@ export function TrackingPage({
             </header>
 
             {/* Contenu scrollable du Sheet */}
-            <div className="flex-1 overflow-y-auto p-5 bg-[#F8FAFC]">
+            <div className="flex-1 overflow-y-auto p-5 bg-[#F8FAFC] dark:bg-slate-950">
               {activeSheet.tab === "cargopass" && (
                 <DigitalCargoPassModal
                   isOpen={true}
@@ -769,47 +861,73 @@ export function TrackingPage({
         <PinDeliveryModal
           conversation={pinModalContext.conversation}
           onClose={() => setPinModalContext(null)}
-          onSuccessFinished={async () => {
-            const targetConv = pinModalContext.conversation;
+          onSuccessFinished={async (releasedAmount) => {
+            const targetConv = pinModalContext.conversation as SharedConversation;
             const cid = targetConv.id;
             const now = new Date().toISOString();
+            const isPickupStep = targetConv.stage === "secured";
+            const nextStage: ConversationData["stage"] = isPickupStep
+              ? "collected"
+              : "delivered";
+            const handoverStage: HandoverRecord["stage"] = isPickupStep
+              ? "pickup"
+              : "delivery";
+
             try {
-              await releaseEscrowToCarrier(cid);
+              if (!isPickupStep) {
+                await releaseEscrowToCarrier(cid);
+              }
               await saveRecord("orders", {
                 id: `ord-${cid}`,
                 conversationId: cid,
-                status: "delivered",
+                status: nextStage,
                 updatedAt: now,
               });
             } catch (err) {
               console.warn("Failed to update order state after PIN release:", err);
             }
+
             if (conversations.some((c) => c.id === cid) && onUpdateConversation) {
-              onUpdateConversation({
+              const handoverProof: SharedHandoverRecord = {
+                stage: handoverStage,
+                at: now,
+                place: isPickupStep
+                  ? "Validation PIN prise en charge"
+                  : "Validation PIN destinataire",
+                method: "pin",
+                sealNumber: targetConv.sealNumber,
+                checklist: {
+                  idChecked: true,
+                  contentChecked: true,
+                  sealIntact: true,
+                },
+              };
+              const sysMessage: SharedChatMessage = {
+                id: crypto.randomUUID(),
+                text: isPickupStep
+                  ? "Code PIN de prise en charge validé dans le suivi logistique : colis en acheminement."
+                  : "Code PIN à 4 chiffres validé dans le suivi logistique : livraison confirmée et séquestre libéré.",
+                mine: true,
+                system: true,
+                eventType: isPickupStep ? "pickup" : "delivery",
+                meta: {
+                  amount: isPickupStep ? undefined : releasedAmount,
+                  sealNumber: targetConv.sealNumber,
+                  place: handoverProof.place,
+                },
+                time: new Date().toLocaleTimeString("fr-FR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              };
+              const updatedConv: SharedConversation = {
                 ...targetConv,
-                stage: "delivered",
-                handovers: [
-                  ...(targetConv.handovers || []),
-                  {
-                    stage: "delivery",
-                    at: now,
-                    place: "Validation PIN destinataire",
-                    method: "pin",
-                  },
-                ],
-                messages: [
-                  ...targetConv.messages,
-                  {
-                    id: crypto.randomUUID(),
-                    text: "Code PIN à 4 chiffres validé dans le suivi logistique : livraison confirmée et séquestre libéré.",
-                    mine: true,
-                    time: new Date().toLocaleTimeString("fr-FR", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    }),
-                  },
-                ],
-              });
+                stage: nextStage,
+                lastUpdatedAt: now,
+                handovers: [...(targetConv.handovers || []), handoverProof],
+                messages: [...targetConv.messages, sysMessage],
+              };
+              onUpdateConversation(updatedConv);
             }
             setPinModalContext(null);
           }}
